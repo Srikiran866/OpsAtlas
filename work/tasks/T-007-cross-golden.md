@@ -3,7 +3,7 @@ id: T-007
 title: Build golden_cross.jsonl (30 items)
 owner: common-data-gen
 step: 1
-status: review
+status: in_progress
 depends_on: ['T-004', 'T-005']
 needs_approval: null
 review_round: 0
@@ -75,3 +75,4 @@ OK: all checks passed
 2. Long-answer items GX-011/GX-013: tester defines count-plus-sample scoring in the Step 2 rubric.
 3. Business days ignore holidays: documented assumption, no holiday calendar exists.
 Review of T-007 is folded into T-008 (tester).
+- Manager correction (2026-12-22, after test-T-007-r1): decision 1 above was wrong. APR-001 §4 sets 40/40/20 for each set, golden_cross included. Rebalance to 12/12/6 (round 2) rather than amend the spec. Also add `acceptable_doc_ids` (GX-004: FAQ-001).
