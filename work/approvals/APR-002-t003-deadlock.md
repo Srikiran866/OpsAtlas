@@ -1,7 +1,7 @@
 ---
 id: APR-002
 gate: G7
-status: pending
+status: approved
 requested_by: manager
 blocks: [T-003]
 ---
@@ -22,4 +22,4 @@ Option 1. The reviewer says neither item blocks golden-set writing.
 - All hard rules (C-DOC-1..8, C-LINK-1..2) pass on all 150 docs.
 
 ## Human response
-(To approve: change `status` above to `approved`, then run `/manage` again.)
+Approved by kiran via decision card (option 1), 2026-12-21 15:31 IST.

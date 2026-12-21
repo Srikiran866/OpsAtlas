@@ -57,7 +57,7 @@ refusing them, so our requests waited for the full 8-second client timeout.
 
 ## What made it worse
 Routing weights were part of the payments-api deploy. Moving traffic needed a build and a deploy, which took
-15 minutes. Detection to mitigation took 31 minutes in total, against the SEV1 aim of 15.
+15 minutes. Detection to mitigation took 43 minutes in total (10:37 to 11:20), against the SEV1 aim of 15.
 
 ## Action items
 | ID | Action | Owner team | Due | Status |
@@ -96,7 +96,7 @@ _ACQ_PUBLIC = derive(
         ("| 13:01 | Corvane confirms a failed load balancer on its side. |", "| 13:01 | The partner confirms a failed component on its side. |"),
         ("A load balancer in front of Corvane Acquiring's US endpoint failed and held connections open instead of\nrefusing them, so our requests waited for the full 8-second client timeout.",
          "A network component at a processing partner failed and held connections open instead of refusing them,\nso our requests waited until they timed out."),
-        ("## What made it worse\nRouting weights were part of the payments-api deploy. Moving traffic needed a build and a deploy, which took\n15 minutes. Detection to mitigation took 31 minutes in total, against the SEV1 aim of 15.",
+        ("## What made it worse\nRouting weights were part of the payments-api deploy. Moving traffic needed a build and a deploy, which took\n15 minutes. Detection to mitigation took 43 minutes in total (10:37 to 11:20), against the SEV1 aim of 15.",
          "## What made it worse\nMoving traffic to other routes took longer than it should have."),
         ("## Action items\n| ID | Action | Owner team | Due | Status |\n|---|---|---|---|---|\n"
          "| AI-0141 | Make routing profiles switchable at runtime (`payctl routing set`) | tm_eng_payments | 2026-03-21 | Done |\n"
@@ -217,6 +217,10 @@ A routing configuration change sent order API traffic to the wrong backend pool.
 | 14:23 | Correct configuration re-applied manually. |
 | 14:26 | 502 rate back under 0.1%. |
 | 14:28 | Incident mitigated. |
+
+## Severity
+SEV1 under POL-010 section 2: api-gateway is tier 1 and order endpoints were unavailable. It was not downgraded
+under POL-010 section 5: although it was mitigated within 30 minutes, more than 1,000 checkout payment attempts failed.
 
 ## Cause
 The new configuration referenced the order backend pool by an old name that still existed but was empty.
@@ -676,8 +680,8 @@ not the problem; the 19 minutes were spent on promotion.
 - Payments Support had status page wording within 9 minutes.
 
 ## Customer communications
-The status page was updated at 00:23 UTC (14 minutes after impact began), within the SEV2 target of 60
-minutes. A public incident report was not published, because the outage happened at night in all main
+The status page was updated at 00:23 UTC (14 minutes after impact began), within the SEV1 target of 30
+minutes, which applied until the downgrade at 00:40. A public incident report was not published, because the outage happened at night in all main
 regions and affected fewer than 400 payment attempts; 5 linked tickets were received the next morning.
 
 ## Lessons
@@ -869,7 +873,7 @@ mostly on `evb-broker-4` because of unlucky partition placement.
             "exact_code_or_id": {"codes": ["INC-0906", "ORD-5133"]},
             "split_fact": {
                 "sections": ["Impact", "Cleanup"],
-                "fact": "1,083 duplicate orders at 211 merchants ('Impact'); 1,029 cancelled automatically and 54 had already shipped ('Cleanup').",
+                "fact": "1,083 duplicate orders at 211 merchants ('Impact'); 1,029 not yet shipped were cancelled with the duplicate cleanup procedure and refunded, 54 had already shipped ('Cleanup').",
             },
         },
         body="""

@@ -987,15 +987,15 @@ VENDORS: list[tuple[str, str, str, float, str, str, str | None, bool, date, int]
     ("Glintmetrics", "observability", "tm_sre", 210_000, "monthly", "observability", None, False, date(2023, 10, 1), 24),
     ("Pagerpost Alerting", "observability", "tm_sre", 38_000, "annual", "observability", None, False, date(2024, 2, 1), 12),
     ("Helpdeskly", "saas", "tm_sup_payments", 84_000, "annual", "saas_license", None, False, date(2023, 5, 1), 12),
-    ("Quillcode Repos", "saas", "tm_eng_platform", 61_000, "annual", "saas_license", None, False, date(2024, 1, 1), 12),
-    ("Tallyledger ERP", "saas", "tm_finance", 72_000, "quarterly", "saas_license", None, False, date(2022, 7, 1), 36),
+    ("Cobblecode Repos", "saas", "tm_eng_platform", 61_000, "annual", "saas_license", None, False, date(2024, 1, 1), 12),
+    ("Abacora ERP", "saas", "tm_finance", 72_000, "quarterly", "saas_license", None, False, date(2022, 7, 1), 36),
     ("Peoplewise HRIS", "saas", "tm_people", 45_000, "annual", "saas_license", None, False, date(2024, 9, 1), 12),
     ("Keystone Directory", "saas", "tm_security", 39_000, "annual", "saas_license", None, False, date(2024, 4, 1), 12),
     ("Slateboard Docs", "saas", "tm_people", 28_000, "monthly", "saas_license", None, False, date(2024, 6, 1), 12),
     ("Vaultline Secrets", "saas", "tm_security", 33_000, "annual", "saas_license", None, False, date(2023, 11, 1), 24),
     ("Chatterbox Team Chat", "saas", "tm_people", 52_000, "annual", "saas_license", None, False, date(2024, 8, 1), 12),
-    ("Formfield Surveys", "saas", "tm_sup_enterprise", 14_000, "monthly", "saas_license", None, False, date(2024, 5, 1), 24),
-    ("Quillmail Delivery", "communications", "tm_eng_platform", 66_000, "monthly", "communications", "svc_notification", True, date(2024, 1, 1), 12),
+    ("Askmere Surveys", "saas", "tm_sup_enterprise", 14_000, "monthly", "saas_license", None, False, date(2024, 5, 1), 24),
+    ("Ottermail Delivery", "communications", "tm_eng_platform", 66_000, "monthly", "communications", "svc_notification", True, date(2024, 1, 1), 12),
     ("Brightquill Messaging", "communications", "tm_eng_identity", 41_000, "monthly", "communications", "svc_mfa_sender", True, date(2025, 4, 1), 12),
     ("Corvane Acquiring", "payments_processing", "tm_eng_payments", 640_000, "monthly", "payments_processing", "svc_payments_api", True, date(2022, 1, 1), 36),
     ("Harbor Bank Payout Rails", "payments_processing", "tm_eng_payments", 180_000, "monthly", "payments_processing", "svc_payout_scheduler", True, date(2023, 4, 1), 24),
@@ -1004,7 +1004,7 @@ VENDORS: list[tuple[str, str, str, float, str, str, str | None, bool, date, int]
     ("Northgate Pen Testing", "professional_services", "tm_security", 48_000, "annual", "professional_services", None, False, date(2025, 2, 1), 12),
     ("Bellwether Recruiting", "professional_services", "tm_people", 90_000, "quarterly", "professional_services", None, False, date(2024, 7, 1), 12),
 ]
-TERMINATIONS = {"Formfield Surveys": date(2025, 8, 31), "Bellwether Recruiting": date(2026, 2, 28)}
+TERMINATIONS = {"Askmere Surveys": date(2025, 8, 31), "Bellwether Recruiting": date(2026, 2, 28)}
 NOT_RENEWED = {"Northgate Pen Testing"}  # single term, expired, not renewed
 
 
@@ -1233,6 +1233,8 @@ def apply_pinned_links(w: World, path: Path = PINNED_YAML) -> dict[str, int]:
             changed[field_] = changed.get(field_, 0) + 1
 
     by_tid = {r[0]: r for r in w.tickets}
+    svc_by_name = {str(s["name"]): str(s["service_id"]) for s in SERVICES}
+    inc_by_id = {i.incident_id: i for i in w.incidents}
     for tid, p in pins["tickets"].items():
         r = by_tid.get(tid)
         if r is None:
@@ -1261,6 +1263,22 @@ def apply_pinned_links(w: World, path: Path = PINNED_YAML) -> dict[str, int]:
             r[14] = last
         if r[7] == "closed" and r[14] > SNAPSHOT - timedelta(days=4):
             raise SystemExit(f"pinned_links: {tid} would no longer be 'closed' under the status rule")
+        # T-011 r2: primary service and the incident the doc names (data-T-011-r1 N1).
+        svc = svc_by_name.get(str(p["service_name"]))
+        if svc is None:
+            raise SystemExit(f"pinned_links: {tid} service {p['service_name']!r} is not a service name")
+        if r[9] not in (None, svc):
+            raise SystemExit(f"pinned_links: {tid} doc service {svc} contradicts generated {r[9]}")
+        note("tickets.service_id", r[9], svc)
+        r[9] = svc
+        if p.get("incident_id"):
+            linked = inc_by_id.get(p["incident_id"])
+            if linked is None or linked.started_at > created:
+                raise SystemExit(f"pinned_links: {tid} incident {p['incident_id']} missing or starts after the ticket")
+            if r[10] not in (None, linked.incident_id):
+                raise SystemExit(f"pinned_links: {tid} doc incident {linked.incident_id} contradicts generated {r[10]}")
+            note("tickets.incident_id", r[10], linked.incident_id)
+            r[10] = linked.incident_id
 
     by_iid = {i.incident_id: i for i in w.incidents}
     dep_by_id = {d.deployment_id: d for d in w.deployments}
@@ -1300,7 +1318,9 @@ def apply_pinned_links(w: World, path: Path = PINNED_YAML) -> dict[str, int]:
             inc.acknowledged_at = inc.acknowledged_at + (inc.detected_at - old_det)
         note("incidents.acknowledged_at", old_ack, inc.acknowledged_at)
         old_res = inc.resolved_at
-        if p["resolved_at"]["value"]:
+        if p["resolved_at"].get("relative_to") == "started_at":  # doc states the impact duration
+            inc.resolved_at = inc.started_at + timedelta(minutes=int(p["resolved_at"]["offset_minutes"]))
+        elif p["resolved_at"]["value"]:
             inc.resolved_at = _pin_minute(p["resolved_at"]["value"], inc.resolved_at,
                                           inc.acknowledged_at or inc.detected_at, f"{iid} resolved_at")
         note("incidents.resolved_at", old_res, inc.resolved_at)

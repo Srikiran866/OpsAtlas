@@ -10,6 +10,8 @@ tickets:
     first_response_at: 2025-12-17 22:50
     last_note_at: 2025-12-31 13:10
     notes: 2
+    service_name: payout-scheduler
+    incident_id: INC-0481
   TKT-006459:
     doc_id: TKT-048
     subject: Daily settlement missed, need confirmation for treasury
@@ -18,6 +20,8 @@ tickets:
     first_response_at: 2025-12-18 05:50
     last_note_at: 2025-12-18 06:20
     notes: 2
+    service_name: payout-scheduler
+    incident_id: INC-0481
   TKT-006690:
     doc_id: TKT-007
     subject: Nobody in our team can sign in with SSO
@@ -26,6 +30,8 @@ tickets:
     first_response_at: 2026-01-01 23:03
     last_note_at: 2026-01-02 00:09
     notes: 3
+    service_name: sso-gateway
+    incident_id: INC-0497
   TKT-006718:
     doc_id: TKT-008
     subject: SSO outage, 200 staff locked out of dashboard
@@ -34,6 +40,8 @@ tickets:
     first_response_at: 2026-01-02 20:19
     last_note_at: 2026-01-02 21:23
     notes: 2
+    service_name: sso-gateway
+    incident_id: INC-0497
   TKT-006970:
     doc_id: TKT-041
     subject: Mobile app keeps logging us out
@@ -42,6 +50,8 @@ tickets:
     first_response_at: 2026-01-17 07:55
     last_note_at: 2026-01-17 09:55
     notes: 2
+    service_name: auth-service
+    incident_id: INC-0519
   TKT-006976:
     doc_id: TKT-042
     subject: Card reader app signs out during sales
@@ -50,6 +60,8 @@ tickets:
     first_response_at: 2026-01-17 15:14
     last_note_at: 2026-01-17 17:44
     notes: 2
+    service_name: auth-service
+    incident_id: INC-0519
   TKT-007145:
     doc_id: TKT-037
     subject: Export download link expired
@@ -58,6 +70,8 @@ tickets:
     first_response_at: 2026-01-25 12:46
     last_note_at: 2026-01-25 12:50
     notes: 2
+    service_name: user-profile
+    incident_id: null
   TKT-007367:
     doc_id: TKT-038
     subject: Need data export split into smaller files
@@ -66,6 +80,8 @@ tickets:
     first_response_at: 2026-02-04 13:46
     last_note_at: 2026-02-04 14:01
     notes: 2
+    service_name: user-profile
+    incident_id: null
   TKT-007488:
     doc_id: TKT-001
     subject: User-created webhooks missing for two days
@@ -74,6 +90,8 @@ tickets:
     first_response_at: 2026-02-11 00:58
     last_note_at: 2026-02-11 01:55
     notes: 3
+    service_name: notification-service
+    incident_id: null
   TKT-007736:
     doc_id: TKT-021
     subject: Invoices fail to generate PDF
@@ -82,6 +100,8 @@ tickets:
     first_response_at: 2026-02-23 04:50
     last_note_at: 2026-02-23 04:50
     notes: 1
+    service_name: invoice-worker
+    incident_id: null
   TKT-007906:
     doc_id: TKT-018
     subject: Thousands of SKUs unmapped after warehouse migration
@@ -90,6 +110,8 @@ tickets:
     first_response_at: 2026-02-28 23:51
     last_note_at: 2026-03-01 00:36
     notes: 2
+    service_name: api-gateway
+    incident_id: null
   TKT-007935:
     doc_id: TKT-033
     subject: Error PAY-4090 on some payments
@@ -98,6 +120,8 @@ tickets:
     first_response_at: 2026-03-03 03:40
     last_note_at: 2026-03-03 03:40
     notes: 1
+    service_name: payments-api
+    incident_id: null
   TKT-007936:
     doc_id: TKT-017
     subject: New products show zero stock
@@ -106,6 +130,8 @@ tickets:
     first_response_at: 2026-03-03 04:59
     last_note_at: 2026-03-03 05:11
     notes: 2
+    service_name: inventory-sync
+    incident_id: null
   TKT-007944:
     doc_id: TKT-005
     subject: Customers cannot pay, PAY-5031 everywhere
@@ -114,6 +140,8 @@ tickets:
     first_response_at: 2026-03-03 10:51
     last_note_at: 2026-03-03 11:30
     notes: 3
+    service_name: payments-api
+    incident_id: INC-0578
   TKT-007946:
     doc_id: TKT-034
     subject: Retries rejected with PAY-4090 after timeout
@@ -122,6 +150,8 @@ tickets:
     first_response_at: 2026-03-03 11:35
     last_note_at: 2026-03-03 11:50
     notes: 2
+    service_name: api-gateway
+    incident_id: null
   TKT-007954:
     doc_id: TKT-006
     subject: Checkout failures during peak, request credit
@@ -130,6 +160,8 @@ tickets:
     first_response_at: 2026-03-03 12:44
     last_note_at: 2026-04-02 09:26
     notes: 3
+    service_name: payments-api
+    incident_id: INC-0578
   TKT-008061:
     doc_id: TKT-022
     subject: Invoice PDFs broken after footer change
@@ -138,6 +170,8 @@ tickets:
     first_response_at: 2026-03-09 06:21
     last_note_at: 2026-03-09 06:21
     notes: 1
+    service_name: invoice-worker
+    incident_id: null
   TKT-008172:
     doc_id: TKT-002
     subject: Order webhooks delayed for hours, some marked failed
@@ -146,6 +180,8 @@ tickets:
     first_response_at: 2026-03-13 15:56
     last_note_at: 2026-03-14 08:59
     notes: 3
+    service_name: notification-service
+    incident_id: INC-0593
   TKT-008257:
     doc_id: TKT-031
     subject: We pushed our live API key to a public repo
@@ -154,6 +190,8 @@ tickets:
     first_response_at: 2026-03-18 08:10
     last_note_at: 2026-03-18 08:30
     notes: 3
+    service_name: auth-service
+    incident_id: null
   TKT-008298:
     doc_id: TKT-032
     subject: Payments failing after key change
@@ -162,6 +200,8 @@ tickets:
     first_response_at: 2026-03-20 13:12
     last_note_at: 2026-03-20 13:20
     notes: 2
+    service_name: payments-api
+    incident_id: null
   TKT-008517:
     doc_id: TKT-012
     subject: Locked out, cannot issue urgent refund
@@ -170,6 +210,8 @@ tickets:
     first_response_at: 2026-03-31 15:52
     last_note_at: 2026-03-31 15:59
     notes: 3
+    service_name: auth-service
+    incident_id: null
   TKT-008554:
     doc_id: TKT-011
     subject: Only administrator locked out repeatedly
@@ -178,6 +220,8 @@ tickets:
     first_response_at: 2026-04-02 05:55
     last_note_at: 2026-04-02 06:15
     notes: 3
+    service_name: auth-service
+    incident_id: null
   TKT-009119:
     doc_id: TKT-003
     subject: Stock update job failing with 429 every night
@@ -186,6 +230,8 @@ tickets:
     first_response_at: 2026-04-30 06:55
     last_note_at: 2026-04-30 07:25
     notes: 3
+    service_name: inventory-sync
+    incident_id: null
   TKT-009302:
     doc_id: TKT-044
     subject: Search shows old prices
@@ -194,6 +240,8 @@ tickets:
     first_response_at: 2026-05-08 22:17
     last_note_at: 2026-05-08 22:19
     notes: 2
+    service_name: search-indexer
+    incident_id: INC-0672
   TKT-009306:
     doc_id: TKT-043
     subject: New products not appearing in storefront search
@@ -202,6 +250,8 @@ tickets:
     first_response_at: 2026-05-09 15:08
     last_note_at: 2026-05-09 15:08
     notes: 1
+    service_name: inventory-sync
+    incident_id: INC-0672
   TKT-009409:
     doc_id: TKT-040
     subject: Warehouse manager email change fails
@@ -210,6 +260,8 @@ tickets:
     first_response_at: 2026-05-14 11:34
     last_note_at: 2026-05-14 11:39
     notes: 2
+    service_name: user-profile
+    incident_id: null
   TKT-009422:
     doc_id: TKT-039
     subject: Cannot change user email, already in use
@@ -218,6 +270,8 @@ tickets:
     first_response_at: 2026-05-14 22:35
     last_note_at: 2026-05-14 22:40
     notes: 2
+    service_name: user-profile
+    incident_id: null
   TKT-009506:
     doc_id: TKT-027
     subject: Refund rejected as too late
@@ -226,6 +280,8 @@ tickets:
     first_response_at: 2026-05-20 13:09
     last_note_at: 2026-05-20 13:34
     notes: 3
+    service_name: payments-api
+    incident_id: null
   TKT-009898:
     doc_id: TKT-009
     subject: Payout on hold after changing bank account
@@ -234,6 +290,8 @@ tickets:
     first_response_at: 2026-06-09 03:50
     last_note_at: 2026-06-09 03:53
     notes: 2
+    service_name: payout-scheduler
+    incident_id: null
   TKT-009917:
     doc_id: TKT-010
     subject: Large payout held without explanation
@@ -242,6 +300,8 @@ tickets:
     first_response_at: 2026-06-09 20:44
     last_note_at: 2026-06-10 13:57
     notes: 3
+    service_name: payout-scheduler
+    incident_id: null
   TKT-010232:
     doc_id: TKT-013
     subject: Orders waiting for warehouse for an hour
@@ -250,6 +310,8 @@ tickets:
     first_response_at: 2026-06-24 18:07
     last_note_at: 2026-06-24 18:29
     notes: 3
+    service_name: order-service
+    incident_id: null
   TKT-010293:
     doc_id: TKT-014
     subject: Hundreds of orders not allocating
@@ -258,6 +320,8 @@ tickets:
     first_response_at: 2026-06-26 18:32
     last_note_at: 2026-06-27 14:34
     notes: 3
+    service_name: order-service
+    incident_id: INC-0736
   TKT-010675:
     doc_id: TKT-028
     subject: Buyer returned goods after refund window
@@ -266,6 +330,8 @@ tickets:
     first_response_at: 2026-07-15 18:07
     last_note_at: 2026-07-16 12:52
     notes: 3
+    service_name: returns-service
+    incident_id: null
   TKT-010822:
     doc_id: TKT-029
     subject: Missed dispute evidence deadline
@@ -274,6 +340,8 @@ tickets:
     first_response_at: 2026-07-21 21:08
     last_note_at: 2026-07-21 21:13
     notes: 2
+    service_name: fraud-scorer
+    incident_id: null
   TKT-010859:
     doc_id: TKT-030
     subject: Dispute fee higher than expected
@@ -282,6 +350,8 @@ tickets:
     first_response_at: 2026-07-23 14:36
     last_note_at: 2026-07-23 14:36
     notes: 1
+    service_name: payments-api
+    incident_id: null
   TKT-011053:
     doc_id: TKT-023
     subject: Cannot finalise invoices for Canadian buyers
@@ -290,6 +360,8 @@ tickets:
     first_response_at: 2026-08-03 06:11
     last_note_at: 2026-08-03 06:11
     notes: 1
+    service_name: invoice-worker
+    incident_id: null
   TKT-011158:
     doc_id: TKT-024
     subject: Orders shipped but invoices missing tax region
@@ -298,6 +370,8 @@ tickets:
     first_response_at: 2026-08-07 14:27
     last_note_at: 2026-08-07 14:52
     notes: 2
+    service_name: invoice-worker
+    incident_id: null
   TKT-011233:
     doc_id: TKT-025
     subject: Sign-in codes not arriving by SMS
@@ -306,6 +380,8 @@ tickets:
     first_response_at: 2026-08-11 14:54
     last_note_at: 2026-08-11 16:47
     notes: 2
+    service_name: mfa-sender
+    incident_id: INC-0814
   TKT-011242:
     doc_id: TKT-026
     subject: Warehouse staff cannot get codes to log in
@@ -314,6 +390,8 @@ tickets:
     first_response_at: 2026-08-11 17:06
     last_note_at: 2026-08-11 18:40
     notes: 2
+    service_name: mfa-sender
+    incident_id: INC-0814
   TKT-011263:
     doc_id: TKT-035
     subject: Cannot create return for order delivered 6 weeks ago
@@ -322,6 +400,8 @@ tickets:
     first_response_at: 2026-08-12 14:01
     last_note_at: 2026-08-12 14:09
     notes: 2
+    service_name: returns-service
+    incident_id: null
   TKT-011318:
     doc_id: TKT-036
     subject: Refund for returned item blocked
@@ -330,6 +410,8 @@ tickets:
     first_response_at: 2026-08-14 16:12
     last_note_at: 2026-08-14 16:17
     notes: 2
+    service_name: payments-api
+    incident_id: null
   TKT-011421:
     doc_id: TKT-045
     subject: Authenticator codes rejected randomly
@@ -338,6 +420,8 @@ tickets:
     first_response_at: 2026-08-20 21:10
     last_note_at: 2026-08-20 21:10
     notes: 1
+    service_name: auth-service
+    incident_id: INC-0825
   TKT-011442:
     doc_id: TKT-046
     subject: Admins failing two-step sign-in
@@ -346,6 +430,8 @@ tickets:
     first_response_at: 2026-08-22 02:39
     last_note_at: 2026-08-22 04:29
     notes: 2
+    service_name: auth-service
+    incident_id: INC-0825
   TKT-011558:
     doc_id: TKT-004
     subject: 429 errors while still under our contracted limit
@@ -354,6 +440,8 @@ tickets:
     first_response_at: 2026-08-28 03:05
     last_note_at: 2026-08-28 03:41
     notes: 3
+    service_name: api-gateway
+    incident_id: null
   TKT-011691:
     doc_id: TKT-019
     subject: Tracking frozen for all parcels since yesterday
@@ -362,6 +450,8 @@ tickets:
     first_response_at: 2026-09-02 00:29
     last_note_at: 2026-09-02 01:04
     notes: 2
+    service_name: shipping-tracker
+    incident_id: INC-0843
   TKT-011712:
     doc_id: TKT-020
     subject: Buyers complaining tracking is wrong
@@ -370,6 +460,8 @@ tickets:
     first_response_at: 2026-09-02 17:53
     last_note_at: 2026-09-03 16:18
     notes: 2
+    service_name: shipping-tracker
+    incident_id: INC-0843
   TKT-012481:
     doc_id: TKT-049
     subject: Many genuine buyers blocked as fraud
@@ -378,6 +470,8 @@ tickets:
     first_response_at: 2026-10-08 15:01
     last_note_at: 2026-10-08 17:26
     notes: 3
+    service_name: fraud-scorer
+    incident_id: null
   TKT-012501:
     doc_id: TKT-050
     subject: Orders cancelled because payment was blocked
@@ -386,6 +480,8 @@ tickets:
     first_response_at: 2026-10-09 14:22
     last_note_at: 2026-10-09 14:27
     notes: 2
+    service_name: order-service
+    incident_id: null
   TKT-012633:
     doc_id: TKT-015
     subject: Buyers received two identical orders
@@ -394,6 +490,8 @@ tickets:
     first_response_at: 2026-10-14 02:24
     last_note_at: 2026-10-14 20:13
     notes: 3
+    service_name: order-service
+    incident_id: INC-0906
   TKT-012654:
     doc_id: TKT-016
     subject: Customers charged twice for the same basket
@@ -402,6 +500,8 @@ tickets:
     first_response_at: 2026-10-14 07:50
     last_note_at: 2026-10-15 01:38
     notes: 3
+    service_name: payments-api
+    incident_id: INC-0906
 incidents:
   INC-0481:
     postmortem_ref: PM-2025-095
@@ -694,8 +794,9 @@ incidents:
       value: null
       basis: not_stated
     resolved_at:
-      value: null
-      basis: not_stated
+      value: 2026-07-30 03:40
+      basis: stated
+      evidence: from 02:26 to 03:40 UTC
   INC-0814:
     postmortem_ref: PM-2026-064
     doc_ids:
@@ -754,7 +855,10 @@ incidents:
       basis: not_stated
     resolved_at:
       value: null
-      basis: not_stated
+      basis: stated_relative
+      relative_to: started_at
+      offset_minutes: 125
+      evidence: failed on the first attempt for 2 hours 5 minutes
   INC-0843:
     postmortem_ref: PM-2026-068
     doc_ids:
@@ -793,4 +897,7 @@ incidents:
       basis: not_stated
     resolved_at:
       value: null
-      basis: not_stated
+      basis: stated_relative
+      relative_to: started_at
+      offset_minutes: 26
+      evidence: During 26 minutes of slow responses

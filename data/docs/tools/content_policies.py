@@ -1021,7 +1021,8 @@ unrealised saving for that quarter, unless the CFO agrees otherwise.
 ## Renewal calendar
 - VC-2025-019 (ParcelTrail): notice deadline **2027-01-01**. Fulfilment Engineering to confirm by 2026-12-18.
 - VC-2025-003 (Brightquill Messaging): notice deadline **2026-12-30**. Identity Engineering confirmed
-  renewal; Tallyhop SMS (VC-2026-004) stays the secondary SMS provider it added after INC-0814.
+  renewal; Tallyhop SMS (VC-2026-004) stays the secondary SMS provider; automatic failover to it was
+  enabled after INC-0814.
 
 ## Usage rates referenced by runbooks
 Runbooks name these vendors but point here for prices.

@@ -151,7 +151,7 @@
   },
   "db_links": {
     "tickets_linked": 50,
-    "tickets_whose_db_row_links_the_incident": 10,
+    "tickets_whose_db_row_links_the_incident": 20,
     "postmortems_linked": 20,
     "distinct_postmortem_refs": 19,
     "postmortem_refs_shared_by_near_duplicate_pair": {
@@ -177,7 +177,7 @@
   },
   "near_duplicate_pairs_jaccard5": {
     "FAQ-007/FAQ-008": 0.649,
-    "PM-001/PM-011": 0.26,
+    "PM-001/PM-011": 0.258,
     "POL-001/POL-002": 0.74,
     "POL-011/POL-012": 0.72,
     "POL-015/POL-016": 0.43,
@@ -216,23 +216,23 @@
       "n": 15,
       "min": 173,
       "p25": 202,
-      "median": 218,
-      "p75": 257,
+      "median": 222,
+      "p75": 261,
       "p90": 272,
       "max": 630,
-      "mean": 249,
-      "total": 3733
+      "mean": 250,
+      "total": 3752
     },
     "postmortem": {
       "n": 20,
       "min": 228,
       "p25": 261,
-      "median": 292,
-      "p75": 331,
-      "p90": 449,
-      "max": 910,
-      "mean": 337,
-      "total": 6734
+      "median": 299,
+      "p75": 338,
+      "p90": 450,
+      "max": 919,
+      "mean": 340,
+      "total": 6795
     },
     "policy": {
       "n": 25,
@@ -243,18 +243,18 @@
       "p90": 627,
       "max": 1095,
       "mean": 380,
-      "total": 9491
+      "total": 9496
     },
     "runbook": {
       "n": 40,
       "min": 153,
-      "p25": 215,
+      "p25": 218,
       "median": 244,
       "p75": 296,
       "p90": 352,
       "max": 887,
-      "mean": 290,
-      "total": 11598
+      "mean": 291,
+      "total": 11635
     },
     "ticket": {
       "n": 50,
@@ -270,13 +270,13 @@
     "all": {
       "n": 150,
       "min": 153,
-      "p25": 204,
+      "p25": 206,
       "median": 243,
       "p75": 288,
       "p90": 399,
       "max": 1095,
-      "mean": 282,
-      "total": 42344
+      "mean": 283,
+      "total": 42466
     }
   },
   "token_histogram_all": {

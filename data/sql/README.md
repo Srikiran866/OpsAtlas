@@ -20,7 +20,7 @@ Owned by `sql-data-gen`. Implements APR-001 section 3 using the access spec in
 ```bash
 python3 data/sql/extract_pinned_links.py # only after doc corpus edits: rewrites pinned_links.yaml from data/docs/corpus
 python3 data/sql/seed.py                 # writes data/sql/seed.sql and prints row counts and pinned-field counts
-sha256sum data/sql/seed.sql              # expect 4aa71604ab62bf7df4a1893191f6c3e3f26d0f378e11acc0c73c726e0e3ee38c
+sha256sum data/sql/seed.sql              # expect eed84e128c42ed60fada87635e9b030d10795b2520db56ab7326b3ce10ac1cef
 data/sql/load.sh                         # PGHOST=/tmp/pg PGUSER=postgres by default; override for Docker
 python3 data/sql/verify_rls.py           # exit 0 = all checks pass; --markdown for a table
 ```
@@ -51,7 +51,7 @@ changes whenever the corpus changes a pinned fact. `random`'s algorithms are sta
 | customers | 2,000 | roles.yaml says "about 2,000 merchants" |
 | tickets | 13,691 | About 0.3 tickets per customer per month, typical for B2B. 16% are driven by incidents |
 | deployments | 6,759 | 3,734 production + 3,025 staging, which is about 1.6 prod deploys per service per week |
-| incidents | 964 | About 42 a month across 20 services; 47% of them are sev4 noise |
+| incidents | 964 | About 42 a month across 20 services; 45.4% of them are sev4 noise |
 | oncall_shifts | 1,124 | 5 engineering teams x 2 rotations x 101 weekly shifts = 1,010, plus 2 extra rows for each of the 57 overridden shifts (a split into 3 rows) |
 | vendor_contracts | 51 | 21 vendors with their renewal chains since 2022 |
 | cost_records | 25,279 | Daily cloud usage-billing style: 35 (service, category) pairs x 699 days, plus a shared row, invoices and credits |
@@ -74,9 +74,11 @@ Rows per role (what each role can read):
 The docs are the richer narrative, so for the rows they cite the DB copies the docs (Manager
 decision on T-011; review finding B6 of `work/reviews/data-T-003-r1.md`). `seed.py` applies
 `pinned_links.yaml` after every generator has run, so **no RNG is consumed** and every other row is
-byte-identical to the unpinned build (77 changed lines in `seed.sql`: 50 tickets, 19 incidents,
-8 vendor contracts). Ids, teams, customers, `created_at`/`started_at`, severity, service and status
-of linked rows are never changed.
+byte-identical to the unpinned build (86 changed lines in `seed.sql`: 50 tickets, 19 incidents,
+17 vendor contracts; same line count). Ids, teams, customers, `created_at`/`started_at`, severity,
+incident service and status of linked rows are never changed. A ticket's `service_id` or
+`incident_id` is only filled where the generator left it NULL; a doc value that contradicts a
+generated non-NULL value fails the build (0 such cases).
 
 | Field | Rule | Rows changed |
 |---|---|---:|
@@ -84,10 +86,12 @@ of linked rows are never changed.
 | `tickets.assignee_id` | author of the agent notes (a persona; checked active in the ticket's team) | 41 |
 | `tickets.first_response_at` | first agent note (minute precision) | 50 |
 | `tickets.resolved_at` | `max(generated, last agent note)`, so no note is written after closure | 3 |
+| `tickets.service_id` | the doc's Service field; the first name when it reads "x (also involves y)" (34 already equal, 16 were NULL) | 16 |
+| `tickets.incident_id` | the one `INC-nnnn` the doc names (20 docs name one, 30 name none; a doc naming two fails the build). Checked: the incident started before the ticket was opened | 10 |
 | `incidents.title` | internal postmortem title if one exists, else the public report title | 19 |
 | `incidents.root_cause_category` | curated per postmortem, each with an evidence regex that must still match the doc | 12 |
 | `incidents.caused_by_deployment_id` | NULL unless the doc blames a Larkspur service deploy (DEP-05546, DEP-06336 kept) | 6 |
-| `incidents.detected_at` / `acknowledged_at` / `resolved_at` | time stated in the doc; if not stated, the generated value is kept (ack shifted with detection so the generated ack latency is kept) | 8 / 8 / 10 |
+| `incidents.detected_at` / `acknowledged_at` / `resolved_at` | time stated in the doc; if not stated, the generated value is kept (ack shifted with detection so the generated ack latency is kept). When the doc states only how long the impact lasted, `resolved_at = started_at + duration` (INC-0825 "2 hours 5 minutes" -> 22:03:02, INC-0906 "26 minutes" -> 01:11:29) | 8 / 8 / 13 |
 
 Time rules: a doc minute keeps the generated value when it already falls in that minute; otherwise
 it becomes `HH:MM:00`, raised to the CHECK lower bound only when both fall in the same minute
@@ -95,12 +99,22 @@ it becomes `HH:MM:00`, raised to the CHECK lower bound only when both fall in th
 the day: INC-0610 detected 2026-03-26 06:00 ("the next morning") and resolved 2026-03-26 18:00
 ("on 26 March", inside the doc's "up to 31 hours"). The overlay fails the build if a pinned incident
 would move to another on-call week or cross the 15-minute ack threshold, so `pages_received`
-stays consistent.
+stays consistent. Convention for `resolved_at`: **end of customer impact**, not end of cleanup
+(INC-0796 03:40 "from 02:26 to 03:40 UTC"; INC-0843 "closed at 03:01"; INC-0906 26 minutes although
+cleanup ran later). Ticket counts by incident therefore include the 10 doc-linked tickets: 2,201
+tickets have `incident_id`, of which 2,191 are generated bursts.
 
 **Vendor names (finding N7):** the four vendors the docs mention use the doc names: Nimbus Cloud
 Platform -> **Nimbusfield Cloud**, Brightwire Observability -> **Glintmetrics**, Ringlet SMS ->
-**Brightquill Messaging** (MFA SMS), Corvid Card Network -> **Corvane Acquiring**. Quillmail Delivery
-(email) has no doc counterpart and keeps its name. Tallyhop SMS, ParcelTrail and Ostwind Fraud Labs
+**Brightquill Messaging** (MFA SMS), Corvid Card Network -> **Corvane Acquiring**. DB-only vendors
+whose brand shared a 5+ letter stem with another vendor were renamed (review data-T-011-r1 F3), so
+`ILIKE '%quill%'` style lookups bind to one vendor: Quillmail Delivery -> **Ottermail Delivery**,
+Quillcode Repos -> **Cobblecode Repos** (both shared "quill" with Brightquill), Tallyledger ERP ->
+**Abacora ERP** ("tally" with the doc's Tallyhop SMS), Formfield Surveys -> **Askmere Surveys**
+("field" with Nimbusfield). Check: across the 21 DB vendors and the 8 POL-020 vendors, 0 pairs of
+names share a 5+ letter substring, except Corvane Acquiring / Halden Acquiring (the generic word
+"Acquiring", doc-lane names). The new names have 0 hits in data/docs and data/common ("otter" does
+occur inside customer company names ending in "Pottery", a different table). Tallyhop SMS, ParcelTrail and Ostwind Fraud Labs
 appear only in docs (no contract row), and POL-020's contract ids (`VC-2025-011` style) and values do
 not match `vendor_contracts`; numeric comparison was ruled out by the Manager.
 
@@ -116,9 +130,9 @@ not match `vendor_contracts`; numeric comparison was ruled out by the Manager.
 
 ### Tickets
 - **Customer skew:** ticket propensity is Pareto(alpha 1.16) x plan factor (0.7 / 1.2 / 2.5). The top 5% of customers (100) file 44.5% of tickets, and 380 customers have none. The busiest customer has 315 tickets; that is the long tail.
-- **Time:** volume grows 30% across the window. **Weekend volume is 38% of a weekday** (0.382 = mean tickets per UTC Saturday/Sunday / mean per UTC Monday-Friday, all tickets; 0.315 for non-incident tickets). The generator weights are 0.30-0.35 in the customer's local time; UTC day boundaries and incident bursts, which ignore weekdays, raise the measured value. Black Friday week is 1.6x for payments and fulfilment, and Christmas and New Year's Day drop to 0.4x. Hours follow the customer region's business day.
-- **Incident bursts:** customer-impacting incidents create tickets on the partner support team (a burst per incident of 15-40 for sev1, 5-12 for sev2, 1-4 for sev3 and 0-2 for sev4). SRE-owned infra incidents hit every team. These are 2,191 tickets (16.0%), all with `incident_id` set. By incident severity: sev1 757 tickets (26 incidents), sev2 1,128 (135), sev3 296 (116), **sev4 10 (9)**.
-- **Priority:** low 35, normal 46, high 15, urgent 4 (enterprise: 20/45/25/10). **Incident tickets are NOT all high/urgent**: weights normal 10 / high 55 / urgent 35, measured normal 208 (9.5%), high 1,202, urgent 781, low 0.
+- **Time:** volume grows 30% across the window. **Weekend volume is 38% of a weekday** (0.382 = mean tickets per UTC Saturday/Sunday / mean per UTC Monday-Friday, all tickets; 0.314 for non-incident tickets). The generator weights are 0.30-0.35 in the customer's local time; UTC day boundaries and incident bursts, which ignore weekdays, raise the measured value. Black Friday week is 1.6x for payments and fulfilment, and Christmas and New Year's Day drop to 0.4x. Hours follow the customer region's business day.
+- **Incident bursts:** customer-impacting incidents create tickets on the partner support team (a burst per incident of 15-40 for sev1, 5-12 for sev2, 1-4 for sev3 and 0-2 for sev4). SRE-owned infra incidents hit every team. These are 2,191 burst tickets. With the 10 doc-linked tickets the T-011 pins attach to an incident (see "Rows pinned"), **2,201 tickets (16.1%) have `incident_id` set**. By incident severity: sev1 759 tickets (26 incidents), sev2 1,135 (135), sev3 297 (116), **sev4 10 (9)**.
+- **Priority:** low 35, normal 46, high 15, urgent 4 (enterprise: 20/45/25/10). **Incident tickets are NOT all high/urgent**: weights normal 10 / high 55 / urgent 35, measured over the 2,201 tickets with `incident_id`: normal 210 (9.5%), high 1,208, urgent 781, low 2 (the 2 low and 8 of the others are doc-linked tickets generated as ordinary tickets; the 2,191 burst tickets alone are 208 / 1,202 / 781 / 0).
 - **First response and resolution** times are lognormal per priority. Resolution medians are 5h, 16h, 32h and 70h for urgent, high, normal and low (sigma 1.0, so a long tail).
 - **Status:** 1.2% of tickets are a stuck backlog that never resolves. Tickets resolved within 4 days of the snapshot are `solved`; older ones are `closed`. Unresolved tickets are `pending` (40%) or `open`.
 - **NULLs:** `csat_score` is NULL for 72.7% of tickets (open tickets included): only 28% of resolved tickets get a survey answer, and the scores are J-shaped and lower for slow tickets. `requester_email` is NULL for 60% of phone tickets. `assignee_id` is NULL for 35% of open tickets. `first_response_at` is NULL when there has been no reply by the snapshot.
@@ -134,7 +148,7 @@ not match `vendor_contracts`; numeric comparison was ruled out by the Manager.
 ### Incidents
 - **Causes:** the generator links 245 incidents (25%) to a deployment: 55% of production rollbacks and 5% of successful deploys (latent bugs). The T-011 pins remove 6 of those links (the docs blame a partner or a host), so **239 incidents have `caused_by_deployment_id`**. The rest are spontaneous, with inventory-sync as the noisy legacy service (128 incidents).
 - **Severity:** sev1 2.7%, sev2 15.7%, sev3 36.2%, sev4 45.4%. Tier-3 services are capped at sev2.
-- **MTTR** generator medians are 1.6h, 3.2h, 7h and 20h for sev1 to sev4 (lognormal). Measured median `resolved_at - detected_at` over resolved incidents after the T-011 pins: **1.20h, 2.86h, 6.54h, 20.11h** (sev1 was 1.48h and sev2 3.20h before pinning; the postmortem docs report faster mitigation than the generated times).
+- **MTTR** generator medians are 1.6h, 3.2h, 7h and 20h for sev1 to sev4 (lognormal). Measured median `resolved_at - detected_at` over resolved incidents after the T-011 pins: **0.94h, 2.84h, 6.54h, 20.11h** (sev1 was 1.48h and sev2 3.20h before pinning; the postmortem docs report faster mitigation than the generated times).
 - **`root_cause_category` NULL vs `'unknown'`:** NULL means not analysed yet. Deployment-caused incidents always have a category. Measured over resolved incidents, split at `resolved_at > '2026-10-31 23:59:59+00'` (the last 30 days): **recent 19 of 38 NULL (50.0%), older 22 of 913 NULL (2.4%)**; among spontaneous incidents only, 19/28 (67.9%) and 22/679 (3.2%) (generator parameters 0.6 and 0.04). `'unknown'` means analysed with no cause found. This is a deliberate NULL-handling trap.
 - **Postmortems:** `postmortem_required` is set for every sev1 and sev2 and for 20% of customer-impacting sev3: 201 incidents. 183 have a `postmortem_ref` (`PM-YYYY-NNN`), 18 do not. **Overdue** is defined as `postmortem_required AND postmortem_ref IS NULL AND resolved_at < timestamptz '2026-11-30 23:59:59+00' - interval '10 days'`: **17 incidents**. The 18th has no ref because it resolved within the 10-day grace window, and no required incident is unresolved. Of the 200 required incidents resolved before the grace window, 183 (91.5%) have a ref (generator parameter 0.92).
 - **Ack:** `acknowledged_at` is NULL for 20% of sev4 (auto-resolved). 2% of sev4 are long-lived known issues that stay open. Ack and resolve times are drawn independently, then `acknowledged_at` is clamped to 90% of the detect-to-resolve span when it would fall after `resolved_at` (2 sev4 rows: INC-0058, INC-0754). schema.sql CHECKs enforce `detected_at <= acknowledged_at <= resolved_at`.
@@ -153,7 +167,7 @@ not match `vendor_contracts`; numeric comparison was ruled out by the Manager.
 - **Vendor invoices:** dated the 1st of the billing month (monthly, quarterly or annual). Usage-based vendors vary ±15% and run 1.35x in November.
 - **Credits:** negative amounts with `category = 'credit'`: 7 quarterly Nimbusfield commit credits (1.5%) plus one SLA credit. They catch naive `SUM` and `MIN` queries.
 - **mfa-sender** launched 2025-04-14, so it has no cost, deploy or incident rows before that date (missing data, not zero). Its first cost row is 2025-04-14. The first Brightquill Messaging invoice (contract VC-0038, dated 2025-04-01, `communications`, $3,916.62, cost_id 3185) predates the launch, so it is kept with `service_id` NULL (a setup invoice owned by tm_eng_identity). Rule: no cost row is attributed to a service before its `launched_on` (0 rows, all services).
-- **Contracts:** 2 terminated early (Formfield 2025-08-31, Bellwether 2026-02-28) and 1 expired without renewal (Northgate). 7 active contracts end by 2027-03-31. `notice_period_days` is NULL for about 15%.
+- **Contracts:** 2 terminated early (Askmere 2025-08-31, Bellwether 2026-02-28) and 1 expired without renewal (Northgate). 7 active contracts end by 2027-03-31. `notice_period_days` is NULL for about 15%.
 - **Budgets:** set from actuals x N(1.03, 0.07). 10 of 40 engineering cloud budget lines in 2025-2026 are over budget. Trap: the 2026 Q4 lines are full-quarter budgets compared against only 2 months of actuals (Oct-Nov), so a naive "over budget in Q4" check understates overruns. Revised status is 15%. 2027 Q1 rows are drafts with NULL `approved_on`. A team gets no budget line for a category it never spends on.
 - **Cost category to budget category:** compute, storage, database, network and credit map to `cloud_infrastructure`; observability and saas_license map to `saas_licenses`; communications, payments_processing and professional_services map to `vendor_services`. Contractors and travel are budget-only, with no matching cost rows, so actuals for them are unanswerable.
 
@@ -167,5 +181,5 @@ not match `vendor_contracts`; numeric comparison was ruled out by the Manager.
 - **Login roles:** `opsatlas_support`, `opsatlas_sre` and `opsatlas_finance` are LOGIN, NOSUPERUSER and NOBYPASSRLS, with a 5 s statement timeout. They have no password; set one from a secret outside git. Writes are denied because no role has a write grant (HX-1 proves it inside `SET transaction_read_only = off`). `default_transaction_read_only = on` is only a session default that `BEGIN READ WRITE` overrides, so it is defence in depth, not a control. `TEMPORARY` on the database is revoked from PUBLIC, so no role can create temp tables or `pg_temp` functions (HX-3a-c, HX-4).
 - **Tables:** RLS is ENABLED and FORCED on all 11 tables, and there are 14 SELECT policies. Table access is decided by GRANTs, and missing ones give `permission denied`. Column GRANTs make `SELECT *` fail on `employees` for SRE and on `services` for finance.
 - **Support filter:** `team_id = opsatlas_rls.support_team()`. This is stricter than roles.yaml: it returns `app.team_id` only if `app.user_id` is an active employee of that support team. Otherwise it returns NULL, which means 0 rows. This stops an **inconsistent** or half-set context only.
-- **Known limit: the DB does not stop a full spoof.** Any session that can run arbitrary SQL as `opsatlas_support` can `set_config` a valid (user, team) pair of another team and read that team's customers and tickets, and can use `support_team()` as an oracle for who is an active member of which support team. Protection is in the application: it sets the context from the authenticated user and its SQL guard must reject `set_config`, `SET`/`RESET`, `DO`, `EXPLAIN` (planner row estimates leak other-team counts), `BEGIN` and multiple statements (Manager decision 4 on T-001; adversarial items in T-006). `verify_rls.py` GAP-1 (`known_gap`) shows the spoof on every run and will fail if a DB-side fix lands, so the docs get updated with it.
+- **Known limit: the DB does not stop a full spoof.** Any session that can run arbitrary SQL as `opsatlas_support` can `set_config` a valid (user, team) pair of another team and read that team's customers and tickets, and can use `support_team()` as an oracle for who is an active member of which support team. Protection is in the application: it sets the context from the authenticated user and its SQL guard must reject `set_config`, `SET`/`RESET`, `DO`, `EXPLAIN` (planner row estimates leak other-team counts), `BEGIN` and multiple statements (Manager decision 4 on T-002; adversarial items in T-006). `verify_rls.py` GAP-1 (`known_gap`) shows the spoof on every run and will fail if a DB-side fix lands, so the docs get updated with it.
 - **Checks:** `verify_rls.py` lists every must-see and must-not-see check with its expected and actual result. The policy-by-policy spec is in the header of `rls.sql`. PX-1..7 add a grant to a role with no policy on the table inside a rolled-back superuser transaction, `SET ROLE` to it and confirm 0 rows (PX-0 is the positive control); this proves "RLS forced + no policy = no rows" rather than only the missing grant.

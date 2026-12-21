@@ -95,3 +95,24 @@ matches, postmortem_required).
   the time of the run. The DB fixture retries probes (3x) and queries (6x with backoff) and waits
   for all 11 tables and 3 roles to exist, so a reload in progress does not show up as a fail.
 - Files changed by this review: tests/data/test_roles.py, work/reviews/test-T-001-r2.md.
+
+## Follow-up 2026-12-21: N1 fix verified (no change to the r2 verdict)
+common-data-gen unanchored the customer_pii patterns (`contact_`, `customer_(name|email|phone)`),
+added `merchant_(name|email|phone)`, and unanchored customer_link (`customer_id$`, `company_name$`)
+in data/common/roles.yaml:274,277.
+- `test_patterns_catch_prefixed_pii_columns` is now a plain test (strict xfail removed), with
+  `merchant_name` and `end_customer_phone` added. New: `test_patterns_catch_prefixed_customer_link_columns`
+  and `test_customer_link_patterns_no_false_positive_on_schema` (tests/data/test_roles.py:631-654).
+- False-positive review against data/sql/schema.sql (124 columns, 11 tables): every class's
+  patterns hit exactly its listed columns, zero unlisted hits. customer_link hits only
+  customers.customer_id, customers.company_name, tickets.customer_id; not customer_impact,
+  contract_id, vendor_name. Residual risk (hypothetical, not in the schema): `company_name$`
+  would class a future `vendor_company_name`, and `contact_` a future `vendor_contact_email` or
+  `emergency_contact_phone`, as customer data. That over-classes (fail-safe: it blocks grants)
+  but would fail COL-4 on vendor_contracts/employees and force a rename or an explicit exception.
+- Mutation harness /tmp/t001r2/mutate.py re-run with 8 new N1 mutants (re-anchor each pattern,
+  drop merchant_, over-broad `customer_` / `_id$`, and the two probe mutants that survived in r2,
+  future affected_customer_email and merchant_name columns). Stale `^contact_` mutant updated.
+  Result: `52/52 mutants killed`.
+- `python3 -m pytest tests -q -p no:cacheprovider` -> `138 passed in 0.61s`
+  (tests/data/test_roles.py alone: `114 passed in 1.64s`, DB tests ran, none skipped).

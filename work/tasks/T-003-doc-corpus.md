@@ -3,7 +3,7 @@ id: T-003
 title: Build the 150-document corpus
 owner: doc-data-gen
 step: 1
-status: review
+status: done
 depends_on: ['T-001']
 needs_approval: null
 review_round: 2

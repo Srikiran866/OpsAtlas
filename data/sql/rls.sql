@@ -57,7 +57,7 @@
 -- for "is employee X an active member of support team Y". Protection against this full spoof
 -- is the application: it sets the context from the authenticated user, and its SQL guard
 -- rejects set_config / SET / RESET / DO / EXPLAIN / BEGIN / multiple statements (Manager
--- decision 4 on T-001; adversarial items in T-006). verify_rls.py check GAP-1 (kind
+-- decision 4 on T-002; adversarial items in T-006). verify_rls.py check GAP-1 (kind
 -- known_gap) demonstrates the spoof on every run; if a DB-side fix lands it turns red and
 -- must be updated together with this note.
 -- Checked by data/sql/verify_rls.py (connects AS each login role; superusers bypass RLS).

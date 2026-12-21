@@ -6,7 +6,7 @@ step: 1
 status: review
 depends_on: [T-002, T-003]
 needs_approval: null
-review_round: 0
+review_round: 2
 ---
 ## Goal
 Resolve finding B6 and N7 of work/reviews/data-T-003-r1.md so cross-domain questions (T-007) have one truth.
@@ -49,3 +49,23 @@ The documents are the richer narrative, so the DB is pinned to them: changing 69
 - Fix F1-F3. Rename Quillmail (and Quillcode) to names with no shared stem.
 - Pin `service_id` and `incident_id` on linked tickets to the docs; re-query the incident-ticket counts in README.
 - INC-0906: pin to the doc's 26 minutes (one truth beats a DB-only exception).
+
+## Handoff round 2 (fixes for data-T-011-r1)
+- Files changed (data/sql/ only, plus this task file): `extract_pinned_links.py`, `pinned_links.yaml` (regenerated), `seed.py`, `seed.sql` (regenerated), `README.md`, `rls.sql` (one comment line only; no policy/grant change).
+- F1: INC-0796 `resolved_at` pinned `stated` from "from 02:26 to 03:40 UTC" -> 2026-07-30 03:40:00.
+- F2: new SPEC kind `duration` (yaml: `basis: stated_relative, relative_to: started_at, offset_minutes`); seed sets resolved = started_at + offset. INC-0825 "for 2 hours 5 minutes" -> 2026-08-20 22:03:02; INC-0906 "During 26 minutes" -> 2026-10-14 01:11:29 (Manager decision: pinned, not DB-only). README documents the convention resolved = end of customer impact.
+- F3 vendor renames (all DB-only names): Quillmail Delivery -> Ottermail Delivery, Quillcode Repos -> Cobblecode Repos, and, to meet the review exit criterion "no 5+ letter shared stem with a doc vendor", Tallyledger ERP -> Abacora ERP ("tally" vs doc Tallyhop SMS) and Formfield Surveys -> Askmere Surveys ("field" vs Nimbusfield). Pairwise check over 21 DB + 8 POL-020 vendor names: 0 shared 5+ letter substrings except Corvane/Halden "Acquiring" (generic word, both doc-lane names). New names: 0 hits in data/docs and data/common.
+- N1 (Manager decision): extractor now emits per ticket `service_name` (first name in the Service field) and `incident_id` (the single INC id the doc names, else null). Overlay pins `service_id` on 16 tickets (34 already equal) and `incident_id` on 10 (TKT-006459/006718/006976/007954/009306/010293/011242/011442/011712/012654); fails the build if a doc value contradicts a generated non-NULL value (0 cases), the service name is unknown, or the incident starts after the ticket.
+- Nits: README incidents row now "45.4% sev4"; "decision 4 on T-001" -> T-002 in rls.sql:60 and README (verified against T-002 Manager decision 4).
+- Verified with:
+  - `extract_pinned_links.py --check` -> up to date (run after edits and again at the end; doc-data-gen's T-012 edits had not made it stale).
+  - `seed.py` and `seed.py --out /tmp/s4.sql` (+ an earlier `PYTHONHASHSEED=7` run) -> sha256 `eed84e128c42ed60fada87635e9b030d10795b2520db56ab7326b3ce10ac1cef` each time (README:23 updated). Row counts unchanged (50,538).
+  - diff vs round-1 seed (4aa71604...): 30 changed lines, 0 added/removed (50,578 lines): INC-0796/0825/0906, 18 tickets (union of the 16 service + 10 incident pins), 9 VC rows (VC-0015..0019, 0034..0037). Every other row byte-identical, so no RNG change. vs pre-T-011 (f971f49d...): 86 lines = 50 TKT + 19 INC + 17 VC.
+  - Overlay counts: incidents.resolved_at 13 (was 10), tickets.service_id 16, tickets.incident_id 10, others as round 1.
+  - `bash data/sql/load.sh` exit 0 (ON_ERROR_STOP, all CHECK/FK hold); `verify_rls.py` exit 0 (90 checks, 0 failed); `verify_corpus.py` exit 0 (OK: 150 docs).
+  - ruff clean on extract_pinned_links.py; no ruff/mypy findings in the changed seed.py lines (pre-existing ones at 601/1088 and C408 etc. untouched). Note: types-PyYAML is not installed in this environment now, so `mypy --strict` reports import-untyped for yaml.
+- Re-queried README stats: MTTR medians 0.94h / 2.84h / 6.54h / 20.11h (sev1 was 1.20h, sev2 2.86h); tickets with incident_id 2,201 (16.1%) = 2,191 bursts + 10 doc-linked; by severity sev1 759 (26 incidents), sev2 1,135 (135), sev3 297 (116), sev4 10 (9); incident-ticket priority normal 210 / high 1,208 / urgent 781 / low 2; weekend ratio for non-incident tickets 0.314 (all tickets 0.382 unchanged). Per-role ticket counts, postmortem and root-cause NULL stats unchanged (teams and pinned incident dates unchanged).
+- Open questions:
+  1. Renaming Tallyledger and Formfield goes beyond the Manager's "Quillmail (and Quillcode)" wording; done because F3's exit criterion requires 0 shared stems with doc vendors. Revert is a 2-line change if unwanted.
+  2. "otter" appears inside customer company names ending in "Pottery" (customers table); not a vendor confusion, noted in README.
+  3. Ticket `incident_id` for 30 docs that name no incident keeps the generated value (all NULL today); the doc's silence is not read as "no incident".

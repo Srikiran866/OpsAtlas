@@ -29,6 +29,8 @@ Incidents (every doc with ``postmortem_ref``; the PM-001/PM-011 near-duplicate p
       - ``stated_relative``: derived from another stated time plus a stated offset
         (e.g. "acknowledged in 1 minute");
       - ``convention``: the doc states the day but not the hour; the value is a documented choice;
+      - ``stated_relative`` with ``relative_to: started_at`` and ``offset_minutes``: the doc states the
+        duration of impact (e.g. "for 2 hours 5 minutes"); seed.py sets resolved_at = started_at + offset;
       - ``not_stated``: the doc gives no time; seed.py keeps the generated value (for
         acknowledged_at, shifted by the same amount as detected_at so the generated ack
         latency is preserved) and asserts the detected <= acknowledged <= resolved order.
@@ -67,6 +69,9 @@ ROOT_CAUSES = ("deployment", "config_change", "capacity", "dependency", "infrast
 #   ("stated", regex_with_one_HH:MM_group, day_offset_from_incident_date)
 #   ("stated_relative", base_field, regex_with_minutes_group)
 #   ("convention", "YYYY-MM-DD HH:MM", evidence_regex, note)
+#   ("duration", regex_with_named_groups_h_optional_and_m)   resolved_at only: the doc states how
+#       long the impact lasted; seed.py sets resolved_at = started_at + duration (second precision,
+#       because started_at keeps its generated seconds). Convention: resolved = end of customer impact.
 #   ("not_stated",)
 # Regexes run on the body with all whitespace runs collapsed to one space.
 SPEC: dict[str, dict[str, Any]] = {
@@ -171,7 +176,7 @@ SPEC: dict[str, dict[str, Any]] = {
         "caused_by": ("DEP-05546", "generated link kept: fraud-scorer production deploy 6.5 h before; doc names no DEP id"),
         "detected_at": ("not_stated",),
         "acknowledged_at": ("not_stated",),
-        "resolved_at": ("not_stated",),
+        "resolved_at": ("stated", r"from \d\d:\d\d to (\d\d:\d\d) UTC", 0),
     },
     "PM-2026-064": {  # INC-0814 SMS passcodes (PM-008)
         "root_cause": ("dependency", r"delivery partner limited the volume it accepted from us"),
@@ -192,7 +197,7 @@ SPEC: dict[str, dict[str, Any]] = {
         "caused_by": (None, "host migration to a new hypervisor template, not a service deployment"),
         "detected_at": ("not_stated",),
         "acknowledged_at": ("not_stated",),
-        "resolved_at": ("not_stated",),
+        "resolved_at": ("duration", r"failed on the first attempt for (?P<h>\d+) hours? (?P<m>\d+) minutes"),
     },
     "PM-2026-068": {  # INC-0843 shipment tracking (PM-009)
         "root_cause": ("dependency", r"partner rotated the secret it uses to sign carrier updates"),
@@ -206,7 +211,7 @@ SPEC: dict[str, dict[str, Any]] = {
         "caused_by": ("DEP-06336", "generated link kept: order-service production deploy before the incident; doc names no DEP id"),
         "detected_at": ("not_stated",),
         "acknowledged_at": ("not_stated",),
-        "resolved_at": ("not_stated",),
+        "resolved_at": ("duration", r"During (?P<m>\d+) minutes of slow responses"),
     },
 }
 
@@ -257,6 +262,11 @@ def extract_ticket(did: str, fm: dict[str, Any], body: str, personas: dict[str, 
         raise ExtractError(f"{did}: agent notes are not in time order")
     authors = sorted({a.strip() for _, a in notes})
     owner = notes[-1][1].strip()
+    svc = one(r"(?m)^\| Service \| ([a-z][a-z0-9-]*)(?: \(also involves [a-z0-9, -]+\))? \|[ \t]*$", body.replace("\r", ""),
+              f"{did} Service")
+    incs = sorted(set(re.findall(r"\bINC-\d{4}\b", body)))
+    if len(incs) > 1:
+        raise ExtractError(f"{did}: names {len(incs)} incidents {incs}; the ticket row holds one")
     out: dict[str, Any] = {
         "doc_id": did,
         "subject": title[len(tid) + 2:],
@@ -265,6 +275,10 @@ def extract_ticket(did: str, fm: dict[str, Any], body: str, personas: dict[str, 
         "first_response_at": stamps[0],
         "last_note_at": stamps[-1],
         "notes": len(notes),
+        # Primary service = first name in the Service field ("x (also involves y)" -> x).
+        "service_name": svc.group(1),
+        # The one incident the doc names, or null if it names none (the generated value is then kept).
+        "incident_id": incs[0] if incs else None,
     }
     if len(authors) > 1:
         out["note_authors"] = authors
@@ -295,6 +309,12 @@ def time_field(spec: tuple[Any, ...], text: str, base_day: str, got: dict[str, A
         m = one(spec[2], text, where)
         t = datetime.strptime(base, "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc) + timedelta(minutes=int(m.group(1)))
         return {"value": f"{t:%Y-%m-%d %H:%M}", "basis": "stated_relative", "evidence": m.group(0).strip()}
+    if kind == "duration":
+        m = one(spec[1], text, where)
+        gd = m.groupdict()
+        minutes = int(gd.get("h") or 0) * 60 + int(gd["m"])
+        return {"value": None, "basis": "stated_relative", "relative_to": "started_at",
+                "offset_minutes": minutes, "evidence": m.group(0).strip()}
     if kind == "convention":
         m = one(spec[2], text, where)
         return {"value": spec[1], "basis": "convention", "evidence": m.group(0).strip(), "note": spec[3]}

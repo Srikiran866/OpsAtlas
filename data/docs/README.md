@@ -16,10 +16,13 @@ The company is the fictional **Larkspur Commerce** from roles.yaml. Every mercha
 Glintmetrics, Ostwind Fraud Labs) and email address is invented. Names were checked by eye against
 well-known brands in payments, cloud, SMS and observability only, not against a trademark database
 (review data-T-003-r1 found no well-known brand; ParcelTrail and Ostwind are low-risk generic words).
-**Vendor names differ from the DB's `vendor_contracts`** (e.g. docs "Nimbusfield Cloud" / "Corvane
-Acquiring" vs DB "Nimbus Cloud Platform" / "Corvid Card Network"; doc contract ids `VC-YYYY-NNN` vs DB
-`VC-NNNN`). They are left as they are on Manager instruction; T-007 must not join docs and DB on vendor
-name or contract id. Emails use the reserved `.example` domain. Since
+**Vendor names after T-011:** the four vendors present in both docs and DB now have the same name in
+`vendor_contracts`: Nimbusfield Cloud, Corvane Acquiring, Brightquill Messaging, Glintmetrics. Halden
+Acquiring, Tallyhop SMS, ParcelTrail and Ostwind Fraud Labs exist only in the docs. The DB-only vendors
+renamed by T-011 (Ottermail Delivery, Cobblecode Repos, Abacora ERP, Askmere Surveys; see
+data/sql/README.md) have 0 mentions in the corpus. **Contract ids and figures still differ** (doc
+`VC-YYYY-NNN` vs DB `VC-NNNN`, POL-020 values vs DB values), so T-007 may match a vendor by name but must
+not join on contract id or compare contract values (Manager decision). Emails use the reserved `.example` domain. Since
 review round 1, the merchants and requesters in ticket docs are the (equally fictional) customers of the
 SQL seed (`data/sql/`, T-002), because every ticket doc is now linked to a real `tickets` row.
 
@@ -30,7 +33,7 @@ python3 data/docs/tools/verify_corpus.py --json data/docs/corpus_stats.json   # 
 ```
 - The build is deterministic and does not need the database: the DB-derived values (ticket ids,
   customers, timestamps, incident ids) are frozen in the content modules. Two consecutive builds gave
-  the same SHA-256 over all docs plus the manifest (round 2: `f1777925…52ca66`).
+  the same SHA-256 over all docs plus the manifest (T-012: `65068267…0bb728`, reproduced 3x incl. `PYTHONHASHSEED=7`).
 - The verifier reads the rendered files and, for the link rules, the loaded database through `psql`
   (`PGHOST=/tmp/pg`, `PGUSER=postgres`, `PGDATABASE=opsatlas` by default; load it with
   `bash data/sql/load.sh`). If the database is not reachable the verifier fails, it does not skip. It
@@ -216,12 +219,12 @@ version-by-date reasoning.
 ## Token length distribution (tokens ≈ words × 1.3, body only)
 | doc_type | n | min | p25 | median | p75 | p90 | max | mean | total |
 |---|---|---|---|---|---|---|---|---|---|
-| policy | 25 | 187 | 255 | 326 | 415 | 627 | 1095 | 380 | 9,491 |
-| runbook | 40 | 153 | 215 | 244 | 296 | 352 | 887 | 290 | 11,598 |
+| policy | 25 | 187 | 255 | 326 | 415 | 627 | 1,095 | 380 | 9,496 |
+| runbook | 40 | 153 | 218 | 244 | 296 | 352 | 887 | 291 | 11,635 |
 | ticket | 50 | 162 | 192 | 210 | 238 | 256 | 276 | 216 | 10,788 |
-| postmortem | 20 | 224 | 261 | 292 | 331 | 449 | 910 | 336 | 6,730 |
-| faq | 15 | 173 | 202 | 218 | 257 | 272 | 630 | 249 | 3,733 |
-| **all** | **150** | **153** | **204** | **243** | **288** | **399** | **1,095** | **282** | **42,340** |
+| postmortem | 20 | 228 | 261 | 299 | 338 | 450 | 919 | 340 | 6,795 |
+| faq | 15 | 173 | 202 | 222 | 261 | 272 | 630 | 250 | 3,752 |
+| **all** | **150** | **153** | **206** | **243** | **288** | **399** | **1,095** | **283** | **42,466** |
 
 | tokens | 0–199 | 200–399 | 400–599 | 600–799 | 800–999 | 1000+ |
 |---|---|---|---|---|---|---|
@@ -230,14 +233,15 @@ version-by-date reasoning.
 (Round 1 added a `Category` row and DB-derived header values to every ticket, so tickets grew by
 about 10 tokens; postmortems grew with the `Postmortem:` header field and the PM-012 rewrite. Round 2
 added `## Severity` sections to 10 postmortems, the severity criteria to POL-010 (now the longest doc,
-1,095 tokens) and a usage-rate table to POL-020.)
+1,095 tokens) and a usage-rate table to POL-020. T-012 added a `## Severity` section to PM-004 and one
+clause each to POL-020, FAQ-012, FAQ-003, RB-012, PM-011/PM-015/TKT-045.)
 
 **Why this shape.**
 - Tickets are short and uniform (162–276), like helpdesk exports.
 - Policies and runbooks have a long tail. POL-010 (severity policy), POL-014 (access control), POL-019
   (budget), RB-017 (escalation matrix), RB-023/RB-024 (failover), FAQ-014 and PM-015 (failover
   postmortem) run 600–1,095 tokens. That makes section-aware chunking matter.
-- The corpus has **692 `##` sections** in total, with a median of 4 per doc (min 3, max 11).
+- The corpus has **693 `##` sections** in total, with a median of 4 per doc (min 3, max 11).
 - The whole corpus is about 42k tokens. Embedding about 700 chunks with a 384-dim CPU model takes about
   1 MB of vectors, well within the "~5 GB free" laptop budget.
 
@@ -373,6 +377,28 @@ and fails any other duplicate.
 PM-010 (tier-2 degradations rated SEV2) and PM-018 (tier-1 degradation rated SEV3) now say why, using
 the POL-010 section 5 criteria. PM-013 and PM-016 already did (suspected exposure ruled out).
 
+**T-012 follow-ups (review data-T-003-r2 R2-1..R2-7, data-T-011-r1 N6/N7).** No field pinned by T-011
+(ticket subject, assignee, note times; incident title, root cause, causing deployment, detect/ack/resolve
+times) was changed.
+
+| item | doc(s) | change |
+|---|---|---|
+| R2-1 | POL-020 | Tallyhop SMS "stays the secondary SMS provider; automatic failover to it was enabled after INC-0814" (agrees with PM-008: manual switching existed during the incident) |
+| R2-2 | FAQ-012 | `auth-check-failed` "routes the ticket to the account takeover desk (part of the Security desk)" (agrees with RB-019; RB-019 still has no "security" stem) |
+| R2-3 | PM-015 | 00:23 status page update is "within the SEV1 target of 30 minutes, which applied until the downgrade at 00:40" |
+| R2-4 | PM-004 | new `## Severity`: SEV1 by POL-010 §2, not downgraded under §5 because more than 1,000 checkout payment attempts failed |
+| R2-5 | TKT-045 | PM-018's "2 hours 5 minutes" is kept; the DB is re-pinned to it (T-011 F2: INC-0825 resolved 22:03:02). TKT-045's resolution text moved from "about 21:50 UTC" to "about 22:05 UTC" (resolution prose, not a pinned field; the ticket's `resolved_at` is 2026-08-21 09:59, later) |
+| R2-6 | RB-012, FAQ-003 | `SHP-6611` is raised after 48 hours without change, **or** as soon as a whole carrier feed outage is detected; this explains PM-009/TKT-019 showing it 8-11 h into INC-0843. Golden items on the 48-hour rule remain valid |
+| R2-7 | manifest (PM-020) | split_fact note now says the 1,029 unshipped duplicates were "cancelled with the duplicate cleanup procedure and refunded", as the doc says |
+| N7 | PM-011 | "Detection to mitigation took 43 minutes in total (10:37 to 11:20)", matching its own timeline, PM-001 and the DB (was "31 minutes") |
+| N6 | this README | vendor-name sentence updated to the DB names after T-011 |
+
+Durations that T-011 round 2 pins in the DB to the doc's stated values: INC-0796 (PM-017, 74 min,
+02:26-03:40), INC-0825 (PM-018, 2 h 05 min), INC-0906 (PM-020, 26 min). Still DB-only or to be avoided in
+golden items (from data-T-011-r1): INC-0481 duration, INC-0824 "start", which deploy caused INC-0638,
+the root-cause category of INC-0519/0593/0610/0638/0824, and ticket->service / ticket->incident for the
+26 tickets listed in N1.
+
 **Linked fields: which side is the source (review B6).** The Manager decided (2026-12-21) that the DB
 is pinned to the docs for the 50 linked ticket rows and 19 linked incident rows (task T-011,
 sql-data-gen). Round 2 did not change any of these fields in the docs.
@@ -384,7 +410,8 @@ sql-data-gen). Round 2 did not change any of these fields in the docs.
 | incident id, service, severity, start date, owner team, timeline start | postmortem header, timeline | consistent, verified (C-LINK-2) |
 | root cause category, causing deployment | postmortem cause / root cause section | doc is the source; DB consistent only after T-011 |
 | detected, acknowledged, resolved times | postmortem timeline / detection section | doc is the source; DB consistent only after T-011 |
-| vendor names, contract ids, cost figures | finance docs | **not** consistent; never compare (Manager decisions 2 and N7) |
+| vendor names | finance docs | consistent for the 4 shared vendors after T-011 (names only) |
+| contract ids, contract values, cost figures | finance docs | **not** consistent; never compare (Manager decisions 2 and N7) |
 
 ## Files in `tools/`
 | file | purpose |

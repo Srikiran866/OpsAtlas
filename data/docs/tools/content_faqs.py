@@ -174,7 +174,7 @@ Every 15 minutes, or immediately when you choose Sync now.
 Tracking works for the carriers listed in Settings > Carriers. New carriers are added every quarter.
 
 ## A buyer says the parcel has not moved for days.
-If tracking has not changed for 48 hours, the shipment is flagged as stale. Compare with the carrier's own site,
+If tracking has not changed for 48 hours, the shipment is flagged as stale (sooner if a carrier's whole feed is down). Compare with the carrier's own site,
 and use Refresh tracking.
 """,
     ),
@@ -410,7 +410,7 @@ Tickets are visible only to the support team that owns them. Ask the other team'
 if the merchant contacted the wrong team.
 
 ## Which tags trigger automation?
-- `auth-check-failed`: routes the ticket to the Security desk.
+- `auth-check-failed`: routes the ticket to the account takeover desk (part of the Security desk).
 - `incident-linked`: adds the ticket to the open incident's customer list.
 - `goodwill`: adds the ticket to the monthly goodwill report for Finance.
 

@@ -628,13 +628,30 @@ def test_patterns_catch_typical_future_columns(cfg):
         assert not any(hit(c, name) for c in ("customer_pii", "customer_link", "cost", "salary")), name
 
 
-@pytest.mark.xfail(strict=True, reason="review test-T-001-r2 N1: customer_pii patterns are anchored at ^, "
-                   "so prefixed names (the r1 F1 example incidents.affected_customer_email) are not classed. "
-                   "strict: this XPASSes, and must be turned into a plain test, once the patterns are widened.")
-@pytest.mark.parametrize("name", ["affected_customer_email", "primary_contact_phone", "merchant_contact_email"])
+# Review test-T-001-r2 N1 (fixed by common-data-gen: customer patterns no longer anchored at ^).
+# Was a strict xfail; now a plain regression test. merchant_name covers the new merchant_ pattern.
+@pytest.mark.parametrize("name", ["affected_customer_email", "primary_contact_phone",
+                                  "merchant_contact_email", "merchant_name", "end_customer_phone"])
 def test_patterns_catch_prefixed_pii_columns(cfg, name):
     pats = cfg["database"]["column_classes"]["customer_pii"]["name_patterns"]
     assert any(re.search(p, name) for p in pats), name
+
+
+@pytest.mark.parametrize("name", ["affected_customer_id", "end_customer_id", "parent_company_name"])
+def test_patterns_catch_prefixed_customer_link_columns(cfg, name):
+    """N1 follow-up: customer_link patterns are unanchored at the start, so prefixed ids are classed."""
+    pats = cfg["database"]["column_classes"]["customer_link"]["name_patterns"]
+    assert any(re.search(p, name) for p in pats), name
+
+
+def test_customer_link_patterns_no_false_positive_on_schema(cfg, schema_cols):
+    """The unanchored customer_link patterns hit exactly the three customer-key columns of
+    schema.sql, nothing else (no vendor, service or incident column)."""
+    pats = cfg["database"]["column_classes"]["customer_link"]["name_patterns"]
+    hits = {f"{t}.{c}" for t, cs in schema_cols.items() for c in cs if any(re.search(p, c) for p in pats)}
+    assert hits == {"customers.customer_id", "customers.company_name", "tickets.customer_id"}, hits
+    for name in ("customer_impact", "incident_id", "contract_id", "vendor_name", "service_id"):
+        assert not any(re.search(p, name) for p in pats), name
 
 
 # --- column_rules COL-1..5 -------------------------------------------------------------
