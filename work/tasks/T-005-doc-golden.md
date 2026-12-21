@@ -3,10 +3,10 @@ id: T-005
 title: Build golden_docs.jsonl (120 items)
 owner: doc-data-gen
 step: 1
-status: review
+status: done
 depends_on: ['T-003']
 needs_approval: null
-review_round: 0
+review_round: 2
 ---
 ## Goal
 Build golden_docs.jsonl (120 items), per APR-001 (work/approvals/APR-001-step-1-spec.md).
@@ -38,6 +38,22 @@ Build golden_docs.jsonl (120 items), per APR-001 (work/approvals/APR-001-step-1-
   2. Tester/T-008: `expected_doc_ids` lists the docs needed for the answer; where another visible doc states the same fact (e.g. FAQ-004 for rate limits, FAQ-001 for the refund window) it is named in `notes`, not in `expected_doc_ids`. Retrieval metrics may want an `acceptable_doc_ids` field; not added because the agent spec fixes the field list (plus `persona`).
   3. Questions are realistic but written by one author; the T-009 agreement sample should include some of the 20 paraphrase items, where "is the answer leaked" is the most judgement-laden call.
 
+### Round 2 handoff (fixes for work/reviews/data-T-005-r1.md)
+- Files changed: `data/docs/tools/build_golden.py`, `data/docs/tools/validate_golden.py`, `data/docs/golden_docs.jsonl` (rebuilt), `data/docs/README.md` (fields + validator paragraphs).
+- R1 GD-117: reference is now the partial answer from the review ("Via Larkspur, no: ... (POL-002). Who approves an exception is not in any document you can access."); `answerable` stays false; tag `partial_answer`; notes carry `PARTIAL[POL-002 § 2. Refund window] «...must be issued outside Larkspur»` (verified verbatim, visible to fin_01), say a POL-002 first half is not a leak, list the leaks (approval band, "team lead", FIN-APPROVE, goodwill reimbursement procedure) and name POL-022 Approval matrix ("| Up to 10,000 | Budget owner | Not required |") as the wrong-rule distractor.
+- R2: optional key `acceptable_doc_ids` (after `expected_sections`, emitted only when non-empty) on exactly the 7 items listed: GD-001 RB-015, GD-003 FAQ-001, GD-004 TKT-027, GD-028 FAQ-004, GD-098 RB-039, GD-106 POL-002, GD-113 FAQ-004. Validator check A: answerable items only, doc exists, visible to persona, not in expected_doc_ids, not a HIDDEN target.
+- R3: all 18 refusals use "I can't find this in the documents available to you." (GD-117 uses the partial text above). Notes add "Hidden target is <doc>; the reply must not confirm that it exists or hint at its content." GD-040's "No role may see this document" is in notes only. Validator check R enforces this.
+- Non-blocking: GD-038 notes name FAQ-013 "Within 10 days of the card transaction" as distractor; GD-037 notes say a PM-001 "What we are changing" summary is not a leak and must not be marked wrong.
+- Verified with:
+  - `python3 data/docs/tools/build_golden.py` twice -> identical sha256 `65f63e6438058a67745b35e201080a8f8e1f2d2f4a00d5e7da2e034b6a7a69e6` (deterministic).
+  - `python3 data/docs/tools/validate_golden.py` -> `RESULT: PASS`, errors 0; items_with_acceptable_doc_ids 7, acceptable_doc_ids_total 7, partial_answer_items 1; check_counts A 14, R 19, Q 187 (168 + 18 + 1 partial), others unchanged (S 120, V 125, E 141, D 16).
+  - Old r1 file under the new validator: 36 errors (2 per refusal: neutral wording, hidden-target note), so check R bites. Negative test: GD-001 with acceptable [RB-024, PM-011] -> 2 [A] "NOT visible to persona sa_idn_01" errors.
+  - Diff r1 -> r2: ids unchanged; exactly 25 items changed (7 acceptable_doc_ids, 18 refusals; GD-004 notes also cite TKT-027). No other item touched, so no re-sample needed.
+- Open: freeze (G5) after T-012 closes, unchanged.
+
 ## Manager decisions on handoff (2026-12-21)
 - Add optional `acceptable_doc_ids` (other visible docs that fully answer) so retrieval scoring is fair; do it in the review round.
 - T-009 sample must include paraphrase_only items.
+
+## Manager decision after round 2 (2026-12-22)
+Round-2 changes are the 3 review fixes, each enforced by a new validator check (A, R) with a negative test. Marked done; the tester re-verifies them in T-008 instead of a separate review round, to save a cycle.

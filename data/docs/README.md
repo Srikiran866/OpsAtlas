@@ -419,8 +419,15 @@ python3 data/docs/tools/build_golden.py      # writes golden_docs.jsonl (120 lin
 python3 data/docs/tools/validate_golden.py   # exit 0 = all checks pass (last run: PASS, 0 errors)
 ```
 
-**Fields.** `id, question, role, persona, expected_doc_ids, expected_sections, reference_answer,
-answerable, difficulty, tags, notes`. Every item names a `persona` (support items must; sre/finance
+**Fields.** `id, question, role, persona, expected_doc_ids, expected_sections, [acceptable_doc_ids],
+reference_answer, answerable, difficulty, tags, notes`. `acceptable_doc_ids` is optional (7 items:
+GD-001 RB-015, GD-003 FAQ-001, GD-004 TKT-027, GD-028 FAQ-004, GD-098 RB-039, GD-106 POL-002, GD-113
+FAQ-004, per review data-T-005-r1 R2): another doc visible to the persona that fully answers on its
+own, so retrieving it instead of the expected doc is not a miss. Refusal reference answers are the
+neutral "I can't find this in the documents available to you." so the expected reply never confirms
+that a hidden document exists (R3); notes add "Hidden target is <doc>; ... must not confirm that it
+exists". GD-117 (RD-13) is the one `partial_answer` refusal (R1): the refund-window half is answerable
+from public POL-002 (marked `PARTIAL[...]` in notes), the approval half (RB-018) is refused. Every item names a `persona` (support items must; sre/finance
 items name one too, so no item depends on `default_persona`). `expected_sections` is a list of
 `{doc_id, section}` with the exact heading text (the text between a doc's `#` title and its first `##`
 belongs to the `#` heading). `notes` holds each supporting line as `QUOTE[<doc> § <section>] «text»`;
@@ -471,12 +478,16 @@ code or two facts; hard = facts across sections or docs, version-by-date reasoni
 INC-0825 / INC-0481 durations, INC-0824 start, the PM-015 status-page target, the PM-007 ack time,
 and SHP-6611 beyond the 48-hour rule. `validate_golden.py` greps questions for these.
 
-**What `validate_golden.py` proves (last run: 0 errors).** 168 quotes and 18 hidden-target quotes
+**What `validate_golden.py` proves (last run: 0 errors).** 168 quotes, 18 hidden-target quotes and 1
+partial-answer quote
 appear verbatim (whitespace-collapsed only) in their named section; 141 expected sections exist;
 every expected doc is visible to the item's persona and every hidden target is not (visibility
 re-implemented from roles.yaml rules, not read from `allowed_roles`); 16 role-divergent refusals
 (>= 15); every hazard tag is backed by the manifest; 20 paraphrase items share no doc term or
-distinctive 5-letter stem with their target; no question shares an 8-word run with its quotes.
+distinctive 5-letter stem with their target; no question shares an 8-word run with its quotes; every
+`acceptable_doc_ids` entry exists, is visible to the persona, is not an expected doc and not a hidden
+target (check A); every refusal uses the neutral reference unless tagged `partial_answer`, whose
+PARTIAL doc must be visible (check R).
 Mutation check: 8 deliberate breaks (other-team persona on a ticket item, missing persona, altered
 quote, wrong section, refusal whose target is visible, paraphrase leak, 119 items, unsafe topic) were
 each caught.

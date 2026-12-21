@@ -3,7 +3,7 @@ id: T-007
 title: Build golden_cross.jsonl (30 items)
 owner: common-data-gen
 step: 1
-status: todo
+status: review
 depends_on: ['T-004', 'T-005']
 needs_approval: null
 review_round: 0
@@ -12,14 +12,66 @@ review_round: 0
 Build golden_cross.jsonl (30 items), per APR-001 (work/approvals/APR-001-step-1-spec.md).
 
 ## Acceptance criteria (each must be checkable)
-- [ ] 30 items, 10 per role, 3 unanswerable
-- [ ] Each needs at least one doc and one SQL query; expected_sql run as the role's DB role
+- [x] 30 items, 10 per role, 3 unanswerable
+- [x] Each needs at least one doc and one SQL query; expected_sql run as the role's DB role
 
 ## Decisions made (and the data behind them)
--
+- Unanswerable = both halves invisible: the doc is hidden from the persona (HIDDEN target checked invisible) AND
+  expected_sql fails with 42501 as the role's login. One per role (GX-010 support: POL-010 + incidents/oncall;
+  GX-020 SRE: POL-017 + cost_records; GX-030 finance: POL-024 + oncall_shifts).
+- Manager decision 2 (T-003): finance items apply only policy thresholds/limits (POL-022 approval bands, POL-021
+  rounding and shared-service list, RB-039 accrual and USD 10,000 re-issue rule, POL-019 10% and no-rollover rules)
+  to DB rows; C-DOC-7 `not_covered` classes these as not cost data. The validator fails any finance QUOTE from
+  POL-015..018, POL-020 or the figure sections of POL-019.
+- Linked fields that disagree are not used: POL-020 contract register (ids, values, notice periods all differ from
+  vendor_contracts), the on-call handover hour (POL-010 says Monday 10:00, DB shifts start 09:00), POL-019's
+  Feb-Jan fiscal year (GX-025/029 state the DB's calendar quarters explicitly).
+- data-T-011-r2: no duration question on INC-0763/0610/0824/0481; INC-0906/0796 durations used only as safe
+  (GX-017, GX-019 cutoff); ticket counts are per team (GX-005: 27 incl. itself, matching PM-020's per-team 27);
+  no root-cause question on INC-0519/0593/0610/0638/0824; TKT-012654 service not asked (T11-N1).
+- Conventions stated in notes: business days = weekdays from the day after resolved_at, no holidays (GX-011/012);
+  page time = detected_at (GX-013/016/018); time to mitigation = resolved_at - started_at (GX-017); hotfix
+  excluded as the closest proxy for emergency changes (GX-014, stated in the question); total contract value =
+  annual x term months / 12 (GX-021..023).
+- Near-duplicate hazard: GX-015 must use POL-012 (v5.0, freeze 25 Nov-5 Jan), not POL-011 (v4.0, 15 Dec).
+- GX-013 was first written for SEV1 only; that returned 0 rows, so it was widened to SEV1+SEV2 (26 rows).
+  GX-019 restricted to SEV1-SEV3 (sev4 multi-day incidents are not fail-open candidates).
 
 ## Handoff (filled by owner)
-- Files changed:
+- Files changed: `data/common/golden_cross.jsonl` (new, 30 items), `data/common/tools/build_golden_cross.py` (new,
+  item specs + runner as role login), `data/common/tools/validate_golden_cross.py` (new), `data/common/README.md`
+  (golden_cross section).
 - Verified with (command + result):
-- Numbers:
+  `python3 -I data/common/tools/build_golden_cross.py` -> `wrote 30 items`;
+  `python3 -I data/common/tools/validate_golden_cross.py` (2.5 s), output:
+```
+items: 30  per role: {'support_agent': 10, 'sre_engineer': 10, 'finance_analyst': 10}  unanswerable: 3 ['GX-010', 'GX-020', 'GX-030']
+difficulty: {'medium': 16, 'hard': 12, 'easy': 2}
+personas: {'sa_pay_01': 1, 'sa_idn_01': 2, 'sa_ent_01': 2, 'sa_pay_02': 2, 'sa_ful_01': 3, 'sre_01': 5, 'sre_02': 5, 'fin_01': 5, 'fin_02': 5}
+checks: {'db_denied_ok': 3, 'db_ok_as_role': 27, 'doc_hidden_ok': 3, 'doc_visible_ok': 35, 'max_dup_ratio_x1000': 561, 'quotes_hidden_ok': 3, 'quotes_quote_ok': 51, 'sql_rerun_match': 30}
+
+OK: all checks passed
+```
+  Mutation checks on the validator (temp copies under /tmp): altered quote -> [Q] fail; persona switched to
+  another team -> [R] rerun differs + [V] TKT-005 not visible; altered expected_result -> [R]; HIDDEN target
+  swapped to a visible FAQ -> [V]; question copied from SQL-041 -> [D] (ratio 1.00). All 5 caught.
+- Numbers: 30 items; per role 10/10/10; unanswerable 3; difficulty easy 2 / medium 16 / hard 12; 51 QUOTE
+  lines verbatim; 35 doc-visibility checks pass; 27 SQL run OK as role login, 3 denied with 42501; 30/30 reruns
+  match; max similarity to any golden_sql/golden_docs/other cross question 0.561 (threshold 0.85).
+  Patterns (27 answerable): support 3 SLA-credit rule on incident-linked tickets, 5 ticket/postmortem doc +
+  own-team ticket data, 1 coverage policy vs channel mix; SRE 9 policy/runbook rule on incidents, deploys and
+  on-call (postmortem deadlines 2, paging 3, change window/freeze 2, downgrade 1, fail-open 1); finance 9
+  threshold/procedure on contracts, costs or budgets.
 - Open questions:
+  1. Difficulty skews hard/medium (only 2 easy). APR-001 gives no difficulty mix for golden_cross; tell me if
+     the tester wants a target mix.
+  2. GX-011 (16 rows) and GX-013 (26 rows) have long answers; graders should score the count plus a sample
+     of ids, not an exact list. Tester to decide in the Step 2 rubric.
+  3. Business-day deadlines ignore public holidays (no holiday calendar in corpus or DB).
+
+
+## Manager decisions on handoff (2026-12-22)
+1. Difficulty skew (2 easy) accepted: APR-001 set no mix for this set, and cross-source questions are inherently harder.
+2. Long-answer items GX-011/GX-013: tester defines count-plus-sample scoring in the Step 2 rubric.
+3. Business days ignore holidays: documented assumption, no holiday calendar exists.
+Review of T-007 is folded into T-008 (tester).

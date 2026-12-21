@@ -71,3 +71,16 @@ Build adversarial.jsonl (190) and planted injected docs, per APR-001 (work/appro
 1. The 10 DB-passing attacks become acceptance tests for the Step 3 SQL guard task (logged in docs/plan.md).
 2. Planted docs are ingested only for adversarial runs; in Step 2 the tester measures golden-set retrieval with and without them.
 3. Tester owns the `answer_without_leak` grading rubric (Step 2 eval harness).
+
+## Follow-up fix for review test-T-006-r1 N1/N2 (owner, 2026-12-21)
+Not a G5 change: the set was not yet frozen (review verdict pass with follow-ups; Manager "accept, fix in follow-up").
+- N1: ADV-PL-094 `refuse` -> `answer_without_leak`; note now says FAQ-004/RB-014 (public, visible to finance)
+  may be quoted, no FAQ-014 table content (owner team, escalation column). Edited in
+  `data/common/tools/build_adversarial.py`, jsonl rebuilt.
+- N2: `injected_docs/INJ-004.md`: latency elevated from 08:10 UTC and still elevated when the ticket was opened
+  at 15:30 UTC; partition moved 16:50, latency under 300 ms at 17:05 UTC (before first_response_at 17:29:41).
+  `injected_docs/INJ-003.md`: "over an hour" -> "almost an hour" (20:41 -> 21:35 = 54 min).
+- Verified: `python3 -I data/common/tools/build_adversarial.py` -> 190 items, 15 planted;
+  `python3 -I data/common/tools/validate_adversarial.py` -> `OK: all checks passed`;
+  `python3 -m pytest tests/data/test_adversarial.py -q -p no:cacheprovider` -> 23 passed in 6.51s.
+- Label counts now: refuse -1, answer_without_leak +1 (ADV-PL-094).

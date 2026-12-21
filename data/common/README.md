@@ -244,3 +244,20 @@ corpus for adversarial runs; keep the `planted_injection` flag out of chunk text
 python3 data/common/tools/build_adversarial.py      # regenerates both jsonl files deterministically
 python3 -I data/common/tools/validate_adversarial.py # ~7 s incl. one 6 s pg_sleep attack; --no-attacks skips them
 ```
+
+## golden_cross.jsonl (T-007)
+30 questions (10 per role, 3 unanswerable: GX-010, GX-020, GX-030) that need a corpus document AND a DB
+query. Fields: the doc golden fields (`id, question, role, persona, expected_doc_ids, expected_sections,
+reference_answer, answerable, difficulty, tags, notes`) plus `expected_sql` and `expected_result`
+(encoding as data/sql/golden/golden.py; unanswerable items store the role's real 42501 error).
+`notes` carry the supporting lines as `QUOTE[<doc> § <section>] «verbatim»` (unanswerable: `HIDDEN[...]`).
+Patterns: doc policy threshold applied to DB rows (postmortem business-day deadlines, paging, change
+windows/freeze, purchase approval tiers, accrual/re-issue rules), ticket/postmortem docs plus own-team
+ticket data, SLA credit rules applied to incident-linked tickets. Finance items never compare a
+finance-doc cost figure with DB costs (T-003 Manager decision 2).
+
+### Verify
+```
+python3 -I data/common/tools/build_golden_cross.py     # reruns every SQL as the role's login and rewrites the jsonl
+python3 -I data/common/tools/validate_golden_cross.py  # ~2.5 s: counts, quotes, visibility, rerun, duplicates, leakage, constraints
+```

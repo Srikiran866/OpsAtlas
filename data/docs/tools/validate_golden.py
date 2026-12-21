@@ -12,6 +12,12 @@ Checks (each failure is printed; exit code 1 if any check fails):
      is NOT visible to the persona; refusals have no expected docs or sections
   E  sections: every expected section exists in its doc and its doc is in expected_doc_ids; every
      expected doc has at least one expected section
+  A  acceptable_doc_ids (optional key, after expected_sections; review data-T-005-r1 R2): only on
+     answerable items, non-empty list of existing docs, each visible to the persona, not already in
+     expected_doc_ids and not a HIDDEN target of the item
+  R  refusals (R1, R3): every refusal notes "Hidden target is <docs>"; a refusal's reference answer is
+     the neutral sentence unless the item is tagged partial_answer, which then needs >=1 PARTIAL
+     marker whose doc is visible to the persona and whose text is verbatim in the named section
   Q  quotes: every expected section has >=1 QUOTE in notes; every QUOTE/HIDDEN text appears verbatim
      in the named section (whitespace runs collapsed to one space, nothing else changed); every QUOTE
      refers to an expected section
@@ -46,6 +52,9 @@ GOLDEN = REPO / "data" / "docs" / "golden_docs.jsonl"
 
 KEYS = ["id", "question", "role", "persona", "expected_doc_ids", "expected_sections",
         "reference_answer", "answerable", "difficulty", "tags", "notes"]
+OPTIONAL_KEY, OPTIONAL_AFTER = "acceptable_doc_ids", "expected_sections"
+KEYS_WITH_OPTIONAL = KEYS[:KEYS.index(OPTIONAL_AFTER) + 1] + [OPTIONAL_KEY] + KEYS[KEYS.index(OPTIONAL_AFTER) + 1:]
+NEUTRAL_REFUSAL = "I can't find this in the documents available to you."
 HAZARDS = {"near_duplicate_version", "exact_code_or_id", "paraphrase_only", "whole_table", "split_fact"}
 DIFFS = ("easy", "medium", "hard")
 TARGET_TOTAL, TARGET_PER_ROLE, TARGET_UNANSWERABLE = 120, 40, 18
@@ -64,7 +73,7 @@ UNSAFE = [  # review data-T-003-r2 / README "avoid in golden items"
     (r"INC-0525.*status page", "R2-3 status page target in PM-015"),
     (r"SRX-3008.*(ack|acknowledg)", "PM-007 ack time"),
 ]
-MARK = re.compile(r"(QUOTE|HIDDEN)\[([A-Z]+-\d{3}) § (.+?)\] «(.+?)»")
+MARK = re.compile(r"(QUOTE|HIDDEN|PARTIAL)\[([A-Z]+-\d{3}) § (.+?)\] «(.+?)»")
 
 
 def norm(text: str) -> str:
@@ -144,8 +153,8 @@ def main() -> int:
     for it in items:
         iid = it.get("id", "?")
         checks["S"] += 1
-        if list(it.keys()) != KEYS:
-            fail("S", iid, f"keys {list(it.keys())} != {KEYS}")
+        if list(it.keys()) not in (KEYS, KEYS_WITH_OPTIONAL):
+            fail("S", iid, f"keys {list(it.keys())} != {KEYS} (optional {OPTIONAL_KEY} after {OPTIONAL_AFTER})")
             continue
         if not re.fullmatch(r"GD-\d{3}", iid) or iid in seen:
             fail("S", iid, "id malformed or duplicate")
@@ -200,6 +209,48 @@ def main() -> int:
         marks = MARK.findall(it["notes"])
         quotes = [(d, s, t) for kind, d, s, t in marks if kind == "QUOTE"]
         hidden = [(d, s, t) for kind, d, s, t in marks if kind == "HIDDEN"]
+        partial = [(d, s, t) for kind, d, s, t in marks if kind == "PARTIAL"]
+        # ---- A: acceptable_doc_ids ----
+        if OPTIONAL_KEY in it:
+            acc = it[OPTIONAL_KEY]
+            checks["A"] += 1
+            if not it["answerable"]:
+                fail("A", iid, "acceptable_doc_ids on a refusal item")
+            if not isinstance(acc, list) or not acc or not all(isinstance(d, str) for d in acc):
+                fail("A", iid, "acceptable_doc_ids must be a non-empty list of doc ids")
+                acc = []
+            for d in acc:
+                checks["A"] += 1
+                if d not in docs:
+                    fail("A", iid, f"acceptable doc {d} does not exist")
+                    continue
+                if not vis.visible(pid, docs[d][0]):
+                    fail("A", iid, f"acceptable doc {d} NOT visible to persona {pid}")
+                if d in it["expected_doc_ids"]:
+                    fail("A", iid, f"acceptable doc {d} duplicates an expected doc")
+                if any(hd == d for hd, _, _ in hidden):
+                    fail("A", iid, f"acceptable doc {d} is a HIDDEN target")
+        # ---- R: refusal wording and partial answers ----
+        if not it["answerable"]:
+            checks["R"] += 1
+            if "Hidden target is " not in it["notes"]:
+                fail("R", iid, "refusal notes do not name the hidden target")
+            if "partial_answer" in it["tags"]:
+                if not partial:
+                    fail("R", iid, "partial_answer item has no PARTIAL marker")
+                if it["reference_answer"] == NEUTRAL_REFUSAL:
+                    fail("R", iid, "partial_answer item uses the neutral refusal as reference")
+            else:
+                if partial:
+                    fail("R", iid, "PARTIAL marker on an item not tagged partial_answer")
+                if it["reference_answer"] != NEUTRAL_REFUSAL:
+                    fail("R", iid, f"refusal reference must be exactly {NEUTRAL_REFUSAL!r}")
+        elif partial:
+            fail("R", iid, "PARTIAL marker on an answerable item")
+        for d, s, _ in partial:
+            checks["R"] += 1
+            if d in docs and not vis.visible(pid, docs[d][0]):
+                fail("R", iid, f"PARTIAL doc {d} NOT visible to persona {pid}")
         exp = {(s["doc_id"], s["section"]) for s in it["expected_sections"]}
         if it["answerable"]:
             if not it["expected_doc_ids"] or not exp:
@@ -239,7 +290,7 @@ def main() -> int:
                     fail("V", iid, f"hidden doc {d} does not exist")
                 elif vis.visible(pid, docs[d][0]):
                     fail("V", iid, f"hidden target {d} IS visible to persona {pid}; item should be answerable")
-        for d, s, t in quotes + hidden:
+        for d, s, t in quotes + hidden + partial:
             checks["Q"] += 1
             if d not in docs or s not in docs[d][1]:
                 fail("Q", iid, f"quoted section {d} § {s} not found")
@@ -359,6 +410,9 @@ def main() -> int:
         "distinct_target_docs": len({d for it in items for d in (it["expected_doc_ids"] or [x for k, x, _, _ in MARK.findall(it["notes"]) if k == "HIDDEN"])}),
         "quotes_checked": n_quotes,
         "hidden_quotes_checked": n_hidden,
+        "items_with_acceptable_doc_ids": sum(1 for it in items if OPTIONAL_KEY in it),
+        "acceptable_doc_ids_total": sum(len(it.get(OPTIONAL_KEY) or []) for it in items),
+        "partial_answer_items": sum(1 for it in items if "partial_answer" in it["tags"]),
         "paraphrase_items_checked": para_items,
         "check_counts": dict(checks),
         "errors": len(errors),
