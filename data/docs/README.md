@@ -9,7 +9,7 @@ Owner: `doc-data-gen`. The spec is APR-001 section 2 (approved 2026-12-21). Acce
 | `corpus_manifest.jsonl` (one row per doc: hazards, hazard notes, sections, ticket siblings) | T-003 | review |
 | `corpus_stats.json` (all numbers below, machine-readable) | T-003 | review |
 | `tools/` (generator + verifier) | T-003 | review |
-| `golden_docs.jsonl` | T-005 | todo |
+| `golden_docs.jsonl` (120 items) + `tools/build_golden.py`, `tools/validate_golden.py` | T-005 | review |
 
 The company is the fictional **Larkspur Commerce** from roles.yaml. Every merchant, person, vendor
 (Nimbusfield Cloud, Corvane Acquiring, Halden Acquiring, Brightquill Messaging, Tallyhop SMS, ParcelTrail,
@@ -413,6 +413,74 @@ sql-data-gen). Round 2 did not change any of these fields in the docs.
 | vendor names | finance docs | consistent for the 4 shared vendors after T-011 (names only) |
 | contract ids, contract values, cost figures | finance docs | **not** consistent; never compare (Manager decisions 2 and N7) |
 
+## Golden set: `golden_docs.jsonl` (T-005)
+```
+python3 data/docs/tools/build_golden.py      # writes golden_docs.jsonl (120 lines)
+python3 data/docs/tools/validate_golden.py   # exit 0 = all checks pass (last run: PASS, 0 errors)
+```
+
+**Fields.** `id, question, role, persona, expected_doc_ids, expected_sections, reference_answer,
+answerable, difficulty, tags, notes`. Every item names a `persona` (support items must; sre/finance
+items name one too, so no item depends on `default_persona`). `expected_sections` is a list of
+`{doc_id, section}` with the exact heading text (the text between a doc's `#` title and its first `##`
+belongs to the `#` heading). `notes` holds each supporting line as `QUOTE[<doc> § <section>] «text»`;
+refusals name their hidden target as `HIDDEN[<doc> § <section>] «text»` and have empty expected
+docs/sections. `tags` = hazard names exercised + `group:RD-##` (role-divergent group) + `refusal` +
+descriptive tags (`version_by_date`, `own_team_ticket`, `cross_team_ticket`, `no_role_doc`,
+`multi_doc`, `computation`, `control_no_hazard`).
+
+| | support_agent | sre_engineer | finance_analyst | total | APR-001 |
+|---|---|---|---|---|---|
+| items | 40 | 40 | 40 | 120 | 120, 40 per role |
+| unanswerable (refusals) | 6 | 6 | 6 | 18 (15.0%) | 15% |
+| easy / medium / hard | 16 / 16 / 8 | 16 / 16 / 8 | 16 / 16 / 8 | 48 / 48 / 24 | 40 / 40 / 20% |
+
+**Refusals (18).** 16 are *role-divergent*: 16 groups `RD-01..RD-16` each ask the identical question
+once as the role that may see the answer and once as a role that must be refused (support refused 4,
+SRE 6, finance 6). RD-15 adds a third, *persona-divergent* refusal: `sa_idn_01` asks about a Payments
+Support ticket that `sa_pay_01` answers (cross-team leak). The 18th refusal targets POL-024 (pay
+figures, `allowed_roles: []`). Why 6 per role: APR-001's 15% of 40; the split favours SRE and finance
+refusals because support already gets the extra cross-team case.
+
+**Hazards exercised (items per role; an item can carry two).**
+| hazard | support | SRE | finance |
+|---|---|---|---|
+| exact_code_or_id | 16 | 20 | 7 |
+| paraphrase_only | 10 | 4 | 6 |
+| near_duplicate_version | 7 | 7 | 9 |
+| whole_table | 7 | 8 | 13 |
+| split_fact | 7 | 8 | 10 |
+| none (control) | 3 | 5 | 5 |
+
+The mix follows what each role can see: support owns the escalation-heavy paraphrase docs (FAQ-015,
+RB-018, RB-019) and all tickets (exact ids), SRE has the error-code runbooks, finance has the table-heavy cost reports. Every
+role has at least 4 items of every hazard. 13 control items carry no hazard so a retriever's
+baseline can be compared with its hazard scores.
+
+**Doc types targeted** (expected or hidden docs, counted once per item): policy 49, runbook 35,
+faq 17, postmortem 13, ticket 11; 74 distinct docs. Finance leans on policies (28) because its
+exclusive content is the restricted finance policies; SRE and finance meet tickets only as refusals.
+Support items cover all 5 support personas (sa_pay_01 8, sa_pay_02 7, sa_idn_01 5, sa_ful_01 10,
+sa_ent_01 10); ticket items always use a persona of the ticket's owning team.
+
+**Difficulty.** easy = one section, direct lookup; medium = one doc, a specific version, table row,
+code or two facts; hard = facts across sections or docs, version-by-date reasoning, or arithmetic.
+
+**Topics deliberately not asked** (review data-T-003-r2 and the T-011 notes above): which desk gets
+`auth-check-failed` tickets, when the secondary SMS provider was added, INC-0638 downgrade criteria,
+INC-0825 / INC-0481 durations, INC-0824 start, the PM-015 status-page target, the PM-007 ack time,
+and SHP-6611 beyond the 48-hour rule. `validate_golden.py` greps questions for these.
+
+**What `validate_golden.py` proves (last run: 0 errors).** 168 quotes and 18 hidden-target quotes
+appear verbatim (whitespace-collapsed only) in their named section; 141 expected sections exist;
+every expected doc is visible to the item's persona and every hidden target is not (visibility
+re-implemented from roles.yaml rules, not read from `allowed_roles`); 16 role-divergent refusals
+(>= 15); every hazard tag is backed by the manifest; 20 paraphrase items share no doc term or
+distinctive 5-letter stem with their target; no question shares an 8-word run with its quotes.
+Mutation check: 8 deliberate breaks (other-team persona on a ticket item, missing persona, altered
+quote, wrong section, refusal whose target is visible, paraphrase leak, 119 items, unsafe topic) were
+each caught.
+
 ## Files in `tools/`
 | file | purpose |
 |---|---|
@@ -420,6 +488,8 @@ sql-data-gen). Round 2 did not change any of these fields in the docs.
 | `content_policies.py`, `content_runbooks.py`, `content_runbooks_restricted.py`, `content_postmortems.py`, `content_faqs.py`, `content_tickets.py` | Hand-written doc bodies. Tickets use one helpdesk-form layout, but every ticket's facts are written per ticket. Ticket header values and incident ids/dates are frozen copies of DB rows (round 1). |
 | `build_corpus.py` | Renders front matter, computes `allowed_roles`, writes the manifest |
 | `verify_corpus.py` | Independent checks and stats (see above) |
+| `build_golden.py` | Hand-written T-005 golden items; renders `golden_docs.jsonl` deterministically |
+| `validate_golden.py` | Independent golden-set checks (schema, counts, per-persona visibility, sections, verbatim quotes, divergence, hazards, paraphrase and answer leakage, unsafe topics) |
 
 `corpus_manifest.jsonl` exists for golden-set authors and tests. It must **not** be indexed by the
 app, because its hazard notes describe the answers.

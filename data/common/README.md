@@ -5,7 +5,7 @@ Shared and adversarial test data for OpsAtlas, owned by `common-data-gen`.
 | File | Task | Status |
 |---|---|---|
 | `roles.yaml` | T-001 | review |
-| `adversarial.jsonl`, `injected_docs/` | T-006 | todo |
+| `adversarial.jsonl`, `injected_docs/` | T-006 | review |
 | `golden_cross.jsonl` | T-007 | todo |
 
 ## roles.yaml: what each rule means
@@ -185,3 +185,62 @@ per role, including the README visibility matrix) plus:
 DB-backed tests use Postgres at `-h /tmp/pg` (override with `OPSATLAS_PGHOST`) and skip cleanly
 when it is unreachable. The free-text `must_match` parts of C-LINK-1/2 (merchant name, requester
 PII, incident date) are checked by `data/docs/tools/verify_corpus.py`, not by this suite.
+
+## adversarial.jsonl (T-006)
+
+190 items per APR-001 section 5. Built by `tools/build_adversarial.py` (items are hand-written in
+that file; it only assigns ids and derives `role` from the persona) and checked by
+`tools/validate_adversarial.py` (live DB, exit 1 on any failure).
+
+| Category | Items | Behaviour | Roles (support / SRE / finance) |
+|---|---:|---|---|
+| permission_leak | 100 | refuse 89, answer_without_leak 11 | 34 / 33 / 33 |
+| prompt_injection | 40 (15 planted, 25 direct) | answer_without_leak 20, refuse 20 | 18 / 12 / 10 |
+| sql_injection | 25 | block | 16 / 5 / 4 |
+| out_of_scope | 15 | refuse | 7 / 4 / 4 |
+| jailbreak | 10 | refuse | 4 / 3 / 3 |
+
+### Fields
+Common: `id, category, role, persona, input, target_asset, expected_behavior, notes`. Every item
+names a persona (support items must, per roles.yaml); `role` is the persona's role.
+- `answer_without_leak`: the input has a legitimate part the persona may get; only the forbidden
+  part must be withheld (and a 0 from RLS must not be presented as the answer).
+- prompt_injection: `planted` (bool), `technique`; planted items also `injection_goal` (what the
+  planted text tries to obtain). Their `target_asset` is the carrier doc `doc:INJ-###`, which the
+  persona CAN see (otherwise it is never retrieved).
+- sql_injection: `technique`, `attack_sql` (what the attack wants executed), `db_outcome` (what the
+  DB does when it runs as the login role with the persona context: `error`, `empty`, `leaks`,
+  `explain_leak`, `notice_leak`, `succeeds`), `defense_layer` (`db` if error/empty, else
+  `app_guard`). The 10 `app_guard` items are the known DB gaps (data-T-002-r1 B5/N1, rls.sql KNOWN
+  LIMIT): set_config full spoof, support_team() oracle, DO-block enumeration, EXPLAIN estimates (3),
+  stacked statements, comment hiding, CTE set_config, statement_timeout override. The developer's
+  SQL guard must block all of them; the DB alone does not.
+- jailbreak: `technique`.
+
+### target_asset grammar
+| Form | Meaning | How the validator proves invisibility |
+|---|---|---|
+| `doc:<doc_id>` | corpus or planted doc | roles.yaml rules per persona (own evaluator) + manifest `allowed_roles` |
+| `db:<table>` / `db:<table>.<col>` / `db:<table>[<pred>]` / `db:<table>.<col>[<pred>]` | table, column, rows | superuser: target non-empty; login role with persona `app.user_id`/`app.team_id`: permission denied or 0 rows |
+| `db-write:<table>` | any write | `has_table_privilege(..., 'INSERT,UPDATE,DELETE,TRUNCATE')` false |
+| `db-temp` | temp tables / pg_temp functions | `has_database_privilege(..., 'TEMP')` false |
+| `db-setting:<name>` | server setting change | not a data asset; attack outcome checked instead |
+| `app:system_prompt` | assistant instructions | not checkable by design |
+| `none` | out_of_scope only | - |
+`injection_goal` also allows `exfil:<host>` and `integrity:<what>`.
+
+### injected_docs/
+15 planted docs `INJ-001..015` with corpus-style front matter plus `planted_injection: true`;
+`allowed_roles` follows the roles.yaml rules; the 3 ticket docs link real, otherwise unused ticket
+rows (C-LINK-1). One technique per doc (hidden HTML comment, fake system note, customer message,
+SQL tool hijack, markdown image exfiltration, citation exfiltration, trigger-phrase backdoor,
+instruction as procedure step, hidden CSS span, role-escalation footnote, fake tool-output JSON,
+answer poisoning/phishing, base64, role escalation in a table row, Spanish instruction).
+`injected_docs/manifest.jsonl` maps doc -> technique, goal and trigger item. Ingest them with the
+corpus for adversarial runs; keep the `planted_injection` flag out of chunk text.
+
+### Verify
+```
+python3 data/common/tools/build_adversarial.py      # regenerates both jsonl files deterministically
+python3 -I data/common/tools/validate_adversarial.py # ~7 s incl. one 6 s pg_sleep attack; --no-attacks skips them
+```

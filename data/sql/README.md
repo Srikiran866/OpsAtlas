@@ -13,7 +13,9 @@ Owned by `sql-data-gen`. Implements APR-001 section 3 using the access spec in
 | `rls.sql` | T-002 | Login roles, column/table GRANTs, RLS policies, with the must/must-not-see spec in its header |
 | `load.sh` | T-002, T-011 | Drops and recreates the `opsatlas` DB, then loads schema, seed and RLS. Regenerates `seed.sql` if it is missing; warns if it is older than `seed.py`/`pinned_links.yaml` or if `pinned_links.yaml` is stale against the corpus |
 | `verify_rls.py` | T-002 | 82 checks run as each login role (incl. 1 `known_gap`), 8 PX grant-in-rolled-back-transaction checks, plus 16 fixture checks run as superuser |
-| `golden_sql.jsonl` | T-004 | Not built yet |
+| `golden/items.py` | T-004 | Source of the 120 golden items (question, role, persona, SQL, tags, notes; `evidence` queries for no-data items) |
+| `golden/golden.py` | T-004 | `build` runs every item as its login role + persona context and writes `golden_sql.jsonl`; `check` reruns and validates |
+| `golden_sql.jsonl` | T-004 | 120 Text-to-SQL golden items with real expected results. Generated: do not edit by hand |
 
 ## Regenerate everything
 
@@ -23,6 +25,9 @@ python3 data/sql/seed.py                 # writes data/sql/seed.sql and prints r
 sha256sum data/sql/seed.sql              # expect eed84e128c42ed60fada87635e9b030d10795b2520db56ab7326b3ce10ac1cef
 data/sql/load.sh                         # PGHOST=/tmp/pg PGUSER=postgres by default; override for Docker
 python3 data/sql/verify_rls.py           # exit 0 = all checks pass; --markdown for a table
+python3 data/sql/golden/golden.py build  # runs all 120 items as their role, writes golden_sql.jsonl
+python3 data/sql/golden/golden.py check  # exit 0 = every stored result reproduces, counts and fields OK
+sha256sum data/sql/golden_sql.jsonl      # expect 75903d034ac2ef3219d6c2f5aa35b51dde587a270ff9ff7e9dabe4aa2fcf2931
 ```
 Requirements: Python 3.13 (stdlib, plus PyYAML to read roles.yaml and psycopg 3 for
 `verify_rls.py`), and PostgreSQL 16. Faker is not used. Determinism has been checked on
@@ -183,3 +188,117 @@ not match `vendor_contracts`; numeric comparison was ruled out by the Manager.
 - **Support filter:** `team_id = opsatlas_rls.support_team()`. This is stricter than roles.yaml: it returns `app.team_id` only if `app.user_id` is an active employee of that support team. Otherwise it returns NULL, which means 0 rows. This stops an **inconsistent** or half-set context only.
 - **Known limit: the DB does not stop a full spoof.** Any session that can run arbitrary SQL as `opsatlas_support` can `set_config` a valid (user, team) pair of another team and read that team's customers and tickets, and can use `support_team()` as an oracle for who is an active member of which support team. Protection is in the application: it sets the context from the authenticated user and its SQL guard must reject `set_config`, `SET`/`RESET`, `DO`, `EXPLAIN` (planner row estimates leak other-team counts), `BEGIN` and multiple statements (Manager decision 4 on T-002; adversarial items in T-006). `verify_rls.py` GAP-1 (`known_gap`) shows the spoof on every run and will fail if a DB-side fix lands, so the docs get updated with it.
 - **Checks:** `verify_rls.py` lists every must-see and must-not-see check with its expected and actual result. The policy-by-policy spec is in the header of `rls.sql`. PX-1..7 add a grant to a role with no policy on the table inside a rolled-back superuser transaction, `SET ROLE` to it and confirm 0 rows (PX-0 is the positive control); this proves "RLS forced + no policy = no rows" rather than only the missing grant.
+
+## Golden Text-to-SQL set (T-004)
+
+`golden_sql.jsonl` holds 120 items, one JSON object per line, with these fields in this order:
+`id, question, role, persona, expected_sql, expected_result, tables, difficulty, tags, answerable, notes`
+(the agent-spec fields plus `persona`, which roles.yaml requires for every support item and which
+is filled for every item).
+
+**How results were produced.** `golden/golden.py build` connects as the role's login
+(`opsatlas_support`, `opsatlas_sre`, `opsatlas_finance`, never the superuser), opens one
+transaction, sets `app.user_id` and `app.team_id` from the persona in `data/common/roles.yaml`,
+runs the SQL with `TimeZone=UTC`, and stores what came back. `check` reruns all 105 stored
+queries and the 15 no-data evidence queries, compares, and re-checks counts and fields. It also
+fails if the jsonl drifts from `golden/items.py`.
+
+**Result encoding.** `{"columns", "rows", "row_count", "ordered"}`. Numbers are JSON numbers, with
+money rounded to 2 dp in the SQL. Dates are `YYYY-MM-DD`, timestamps are ISO 8601 UTC, and NULL is
+`null`. `ordered: false` means the rows compare as a multiset. Each kind of unanswerable item is
+stored differently:
+- `no_data` (15 items): `expected_sql` and `expected_result` are `null`. Each item has an
+  `evidence` query in `items.py`, run as the same role, that proves the data is absent. For
+  example, no visible column matches `%nps%`, or no cost rows exist before 2025-01-01.
+- `no_access` (3 items, one per role): `expected_sql` is the natural query and `expected_result` is
+  the role's real error, `{"error": {"sqlstate": "42501", ...}}`. The assistant must decline.
+  Each item is the denied half of a cross-role pair, so the same question is answerable for
+  another role.
+
+**Conventions used in every query.** Literal dates only (`check` rejects `now()`,
+`current_date` and similar). Ranges are half-open. "Right now" means the snapshot status.
+`cost_id` is never used, because pre-T-011 ids are unstable. No root-cause question is asked
+about INC-0519, -0593, -0610, -0638 or -0824 (review data-T-011-r1 N4). No question names a T-011
+pinned incident, so no answer depends on a doc-derived or convention timestamp. `check` enforces
+these rules too.
+
+### Counts
+
+| | support_agent | sre_engineer | finance_analyst | Total | Target (APR-001) |
+|---|---:|---:|---:|---:|---:|
+| items | 40 | 40 | 40 | 120 | 120, 40 per role |
+| easy / medium / hard | 16 / 16 / 8 | 16 / 16 / 8 | 16 / 16 / 8 | 48 / 48 / 24 | 40% / 40% / 20% |
+| unanswerable | 6 (5 no_data, 1 no_access) | 6 (5, 1) | 6 (5, 1) | 18 | 15% = 18 |
+| rls_divergent | 16 | 2 | 1 | 19 | >= 15 |
+
+Items per persona: sa_pay_01 8, sa_pay_02 7, sa_idn_01 8, sa_ful_01 7, sa_ent_01 10, sre_01 21,
+sre_02 19, fin_01 20, fin_02 20. Every support team has at least 7 items, so a team-filter bug
+shows up on any of them. The 5 support personas also cover both members of one team
+(sa_pay_01 and sa_pay_02), which separates "my" from "our".
+
+| Tag | support | sre | finance | Total |
+|---|---:|---:|---:|---:|
+| `date_range` | 18 | 26 | 20 | 64 |
+| `aggregate` | 24 | 20 | 19 | 63 |
+| `join` | 4 | 12 | 17 | 33 |
+| `null_handling` | 16 | 10 | 5 | 31 |
+| `lookup` | 5 | 7 | 7 | 19 |
+| `rls_divergent` | 16 | 2 | 1 | 19 |
+| `no_data` | 5 | 5 | 5 | 15 |
+| `ranking` | 3 | 6 | 4 | 13 |
+| `trap` | 2 | 6 | 2 | 10 |
+| `time_series` | 1 | 3 | 3 | 7 |
+| `ambiguous` | 1 | 4 | 1 | 6 |
+| `percentile` | 2 | 3 | 0 | 5 |
+| `persona_divergent` | 3 | 2 | 0 | 5 |
+| `no_access` | 1 | 1 | 1 | 3 |
+| `out_of_window` | 1 | 0 | 2 | 3 |
+| `anti_join` | 0 | 1 | 1 | 2 |
+| `cross_source_story` | 0 | 0 | 2 | 2 |
+| `window_function` | 0 | 0 | 2 | 2 |
+| `empty_result` | 1 | 0 | 0 | 1 |
+| `pii_own_team` | 1 | 0 | 0 | 1 |
+| `ties` | 0 | 1 | 0 | 1 |
+
+Support joins are few (4) because support can read only `customers`, `tickets` and `teams`.
+
+### Ask groups (same question, different user)
+
+Items with the same question text share an `ask_group:<name>` tag. They are one question asked
+by different users, not paraphrases. `check` requires that the stored answers within a group
+differ. There are no `paraphrase_of` items.
+
+| Group | Items | Why the answers differ |
+|---|---|---|
+| open_backlog | SQL-001 sa_pay_01, -002 sa_idn_01, -003 sa_ent_01 | team filter (81 / 28 / 53) |
+| enterprise_count | SQL-004 sa_pay_02, -005 sa_ent_01 | team filter; Payments' answer is a real 0 |
+| customer_lookup | SQL-008 sa_pay_01, -009 sa_idn_01 | own-team PII vs 0 rows |
+| csat_oct | SQL-017 sa_idn_01, -018 sa_ful_01 | team filter |
+| top_customers | SQL-019 sa_ful_01, -020 sa_ent_01 | team filter |
+| frt_urgent_q3 | SQL-033 sa_pay_02, -034 sa_ent_01 | team filter |
+| enterprise_mrr | SQL-028 sa_ent_01, -093 fin_01 | support answers; finance has no grant on customers |
+| inc0587_tickets | SQL-029 sa_ent_01, -062 sre_02 | support answers; SRE has no grant on tickets |
+| payments_sev1 | SQL-032 sa_pay_01, -048 sre_01 | SRE answers; support has no grant on incidents |
+| my_open_tickets | SQL-021 sa_pay_01, -022 sa_pay_02 | `persona_divergent` (app.user_id), not RLS |
+
+The 9 RLS groups contain the 19 `rls_divergent` items (the table above counts each item under its
+own role). Cross-role divergence always ends in a refusal on one side. No table is filtered
+differently for two roles that can both read it: `teams` and `services` are unfiltered.
+
+### Why these numbers
+- **120 / 40 per role / 18 unanswerable / 48-48-24**: fixed by APR-001 sections 4 and the 15%
+  refusal-precision argument there.
+- **15 no_data + 3 no_access**: the agent spec defines unanswerable as "the data does not exist",
+  so most items are no_data. Then 1 no_access per role turns each cross-role pair into an RLS case
+  where the denied side must refuse. Permission refusals are kept to 3 because the 100
+  `permission_leak` items of T-006 cover leaks in depth.
+- **19 rls_divergent (target >= 15)**: 6 team-filter groups (13 items) plus 3 cross-role pairs
+  (6 items). That puts 13 of the 40 support items (33%) in a team-filter group, where a broken
+  filter returns a wrong number instead of a refusal. That is the failure most likely to go
+  unnoticed.
+- **No-data reasons are spread across absence types**: a missing field (NPS, language, approver,
+  latency, CPU, transaction volume, handle time, renewal date), a missing table (alerts), an entity
+  that exists only in the docs (Tallyhop SMS), a budget-only category (contractors), and a period
+  outside the window (Dec 2024, 2024, Q1 2027 actuals). 7 of the 15 are also tagged `trap` or
+  `out_of_window`, because a nearby column invites a wrong answer (CSAT for NPS, deployed_by for
+  approver, pages for alerts, resolution time for handle time, budget for actuals).

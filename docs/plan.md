@@ -16,7 +16,7 @@ Harness first. Then dense only -> hybrid (BM25 + dense, RRF) -> hybrid + rerank,
 Gate: ablation table (recall@5, MRR) and zero leaks on the adversarial set.
 
 ## Step 3 — Text-to-SQL
-Schema linking, sqlglot AST validation, execution under RLS. Local model bake-off (2-3 models: execution accuracy, tokens/s, memory).
+Schema linking, sqlglot AST validation, execution under RLS. The SQL guard must block the 10 attacks in data/common/adversarial.jsonl that the DB alone lets through (set_config spoof, support_team() oracle, DO blocks, EXPLAIN, stacked statements, comments, CTE spoof, statement_timeout). Local model bake-off (2-3 models: execution accuracy, tokens/s, memory).
 
 ## Step 4 — Agent and ship
 LangGraph supervisor, cite-or-refuse composer, guardrails, audit log, CI gate, Docker Compose, README.

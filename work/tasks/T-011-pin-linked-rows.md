@@ -3,7 +3,7 @@ id: T-011
 title: Align linked DB rows and vendor names with the corpus
 owner: sql-data-gen
 step: 1
-status: review
+status: done
 depends_on: [T-002, T-003]
 needs_approval: null
 review_round: 2

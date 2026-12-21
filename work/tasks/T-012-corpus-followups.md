@@ -3,7 +3,7 @@ id: T-012
 title: Fix corpus contradictions from the final T-003 review
 owner: doc-data-gen
 step: 1
-status: review
+status: done
 depends_on: [T-003]
 needs_approval: APR-002
 review_round: 1
