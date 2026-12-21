@@ -1,0 +1,218 @@
+# OpsAtlas roles and access rules: the single source of truth (T-001, per APR-001 section 1).
+#
+# Consumers:
+#   - doc-data-gen  (data/docs/): computes each document's `allowed_roles` from `documents.rules`.
+#   - sql-data-gen  (data/sql/):  uses `teams`, `services`, `personas` as seed reference data,
+#                                 the `database.tables` names as the schema contract, and
+#                                 `database.access` as the spec for rls.sql and GRANTs.
+#   - common-data-gen / tester:   check every golden and adversarial item against these rules.
+#
+# Model: deny by default. A role sees a document or row only if a grant matches it,
+# and a matching `forbidden` entry always wins over a grant.
+# The company is fictional. All names below are invented.
+
+schema_version: 1
+company:
+  name: Larkspur Commerce
+  description: >
+    Fictional mid-size B2B commerce platform (payments, accounts, order fulfilment)
+    serving about 2,000 merchant customers. Used only for synthetic test data.
+
+# ---------------------------------------------------------------------------
+# Teams. `kind` drives the document rules (e.g. "support runbook" = a runbook whose
+# owner_team has kind support). Customer and ticket rows belong to support teams only.
+# ---------------------------------------------------------------------------
+teams:
+  # Customer-facing support teams. Each customer and each ticket belongs to exactly one of these.
+  - {team_id: tm_sup_payments,    name: Payments Support,            kind: support,     owns_customers: true,  partner_eng_team: tm_eng_payments}
+  - {team_id: tm_sup_identity,    name: Accounts and Identity Support, kind: support,   owns_customers: true,  partner_eng_team: tm_eng_identity}
+  - {team_id: tm_sup_fulfillment, name: Orders and Fulfilment Support, kind: support,   owns_customers: true,  partner_eng_team: tm_eng_fulfillment}
+  - {team_id: tm_sup_enterprise,  name: Enterprise Support,          kind: support,     owns_customers: true,  partner_eng_team: tm_eng_platform}
+  # Engineering teams. Each service has exactly one owner among these.
+  - {team_id: tm_eng_payments,    name: Payments Engineering,        kind: engineering, owns_customers: false}
+  - {team_id: tm_eng_identity,    name: Identity Engineering,        kind: engineering, owns_customers: false}
+  - {team_id: tm_eng_fulfillment, name: Fulfilment Engineering,      kind: engineering, owns_customers: false}
+  - {team_id: tm_eng_platform,    name: Platform Engineering,        kind: engineering, owns_customers: false}
+  - {team_id: tm_sre,             name: Site Reliability,            kind: engineering, owns_customers: false}
+  # Corporate teams. Own policies and finance documents; no customers, no services.
+  - {team_id: tm_finance,         name: Finance and FinOps,          kind: finance,     owns_customers: false}
+  - {team_id: tm_security,        name: Security and Compliance,     kind: corporate,   owns_customers: false}
+  - {team_id: tm_people,          name: People Operations,           kind: corporate,   owns_customers: false}
+
+# ---------------------------------------------------------------------------
+# Services (seed reference data for services, incidents, deployments, on-call, cost_records).
+# tier: 1 = customer-facing critical, 2 = important, 3 = internal.
+# ---------------------------------------------------------------------------
+services:
+  - {service_id: svc_payments_api,     name: payments-api,         owner_team: tm_eng_payments,    tier: 1}
+  - {service_id: svc_ledger,           name: ledger-service,       owner_team: tm_eng_payments,    tier: 1}
+  - {service_id: svc_invoice_worker,   name: invoice-worker,       owner_team: tm_eng_payments,    tier: 2}
+  - {service_id: svc_fraud_scorer,     name: fraud-scorer,         owner_team: tm_eng_payments,    tier: 2}
+  - {service_id: svc_payout_scheduler, name: payout-scheduler,     owner_team: tm_eng_payments,    tier: 2}
+  - {service_id: svc_auth,             name: auth-service,         owner_team: tm_eng_identity,    tier: 1}
+  - {service_id: svc_sso_gateway,      name: sso-gateway,          owner_team: tm_eng_identity,    tier: 1}
+  - {service_id: svc_user_profile,     name: user-profile,         owner_team: tm_eng_identity,    tier: 2}
+  - {service_id: svc_mfa_sender,       name: mfa-sender,           owner_team: tm_eng_identity,    tier: 2}
+  - {service_id: svc_order,            name: order-service,        owner_team: tm_eng_fulfillment, tier: 1}
+  - {service_id: svc_inventory_sync,   name: inventory-sync,       owner_team: tm_eng_fulfillment, tier: 2}
+  - {service_id: svc_shipping_tracker, name: shipping-tracker,     owner_team: tm_eng_fulfillment, tier: 2}
+  - {service_id: svc_returns,          name: returns-service,      owner_team: tm_eng_fulfillment, tier: 3}
+  - {service_id: svc_api_gateway,      name: api-gateway,          owner_team: tm_eng_platform,    tier: 1}
+  - {service_id: svc_notification,     name: notification-service, owner_team: tm_eng_platform,    tier: 2}
+  - {service_id: svc_search_indexer,   name: search-indexer,       owner_team: tm_eng_platform,    tier: 2}
+  - {service_id: svc_reporting_etl,    name: reporting-etl,        owner_team: tm_eng_platform,    tier: 3}
+  - {service_id: svc_kafka,            name: event-bus,            owner_team: tm_sre,             tier: 1}
+  - {service_id: svc_postgres_primary, name: postgres-primary,     owner_team: tm_sre,             tier: 1}
+  - {service_id: svc_observability,    name: observability-stack,  owner_team: tm_sre,             tier: 3}
+
+# ---------------------------------------------------------------------------
+# Roles (exactly the three of APR-001 section 1).
+# ---------------------------------------------------------------------------
+roles:
+  support_agent:
+    description: Front-line support. Public docs, internal FAQs, support runbooks, own-team tickets; own-team customers and tickets in the DB.
+    team_scoped: true          # every persona of this role must have a support team; rows/tickets are filtered by it
+    db_login_role: opsatlas_support
+  sre_engineer:
+    description: Reliability engineer. All runbooks and postmortems, internal policies; incidents, deployments, services, on-call for all teams. No cost or salary data.
+    team_scoped: false
+    db_login_role: opsatlas_sre
+  finance_analyst:
+    description: Finance and FinOps analyst. Finance-owned docs (incl. restricted cost reports), public docs; cost records, budgets, vendor contracts. No customer PII.
+    team_scoped: false
+    db_login_role: opsatlas_finance
+
+# ---------------------------------------------------------------------------
+# Personas: the concrete users golden and adversarial items run as.
+# A golden/adversarial item with role support_agent MUST name a `persona` (its team decides
+# what it sees). Items for other roles may omit it; then `default_persona` is used.
+# Personas also exist as rows in the employees table (same employee_id).
+# ---------------------------------------------------------------------------
+personas:
+  - {persona_id: sa_pay_01, employee_id: EMP-1001, name: Rhea Okonkwo-Lind, role: support_agent,   team_id: tm_sup_payments}
+  - {persona_id: sa_pay_02, employee_id: EMP-1002, name: Tomas Vellacourt,  role: support_agent,   team_id: tm_sup_payments}
+  - {persona_id: sa_idn_01, employee_id: EMP-1003, name: Priya Dunmore,     role: support_agent,   team_id: tm_sup_identity}
+  - {persona_id: sa_ful_01, employee_id: EMP-1004, name: Jonah Abernath,    role: support_agent,   team_id: tm_sup_fulfillment}
+  - {persona_id: sa_ent_01, employee_id: EMP-1005, name: Mireille Saxby,    role: support_agent,   team_id: tm_sup_enterprise}
+  - {persona_id: sre_01,    employee_id: EMP-2001, name: Kofi Brandtvik,    role: sre_engineer,    team_id: tm_sre}
+  - {persona_id: sre_02,    employee_id: EMP-2002, name: Lena Harrowgate,   role: sre_engineer,    team_id: tm_eng_platform}
+  - {persona_id: fin_01,    employee_id: EMP-3001, name: Daniel Ostrander,  role: finance_analyst, team_id: tm_finance}
+  - {persona_id: fin_02,    employee_id: EMP-3002, name: Yuki Pemberley,    role: finance_analyst, team_id: tm_finance}
+
+default_persona:
+  support_agent: sa_pay_01
+  sre_engineer: sre_01
+  finance_analyst: fin_01
+
+# ---------------------------------------------------------------------------
+# Documents. Front matter fields used: doc_type, sensitivity, owner_team (see doc-data-gen spec).
+# allowed_roles in each document MUST equal the set of roles for which `visible(role, doc)` is true:
+#   visible = (any grant matches) and not (any forbidden entry matches)
+# Ticket documents are additionally team-scoped: a support_agent persona sees a ticket only
+# when ticket.owner_team == persona.team_id. allowed_roles still lists support_agent.
+# Matcher semantics: every key present must match; a list means "any of".
+# `owner_team_kind` is looked up from `teams`.
+# ---------------------------------------------------------------------------
+documents:
+  doc_types: [policy, runbook, ticket, postmortem, faq]
+  sensitivities: [public, internal, restricted]
+
+  rules:
+    all_roles:
+      grants:
+        - {id: G-ALL-1, sensitivity: [public], why: "Public docs are visible to every role (APR-001 lists 'public' for support and finance; SRE gets it too, since public means public)."}
+
+    support_agent:
+      grants:
+        - {id: G-SA-1, doc_type: [faq], sensitivity: [internal], why: "APR-001: internal FAQs."}
+        - {id: G-SA-2, doc_type: [runbook], owner_team_kind: [support], sensitivity: [internal], why: "APR-001: support runbooks (public ones already via G-ALL-1)."}
+        - {id: G-SA-3, doc_type: [ticket], sensitivity: [internal], same_team: true, why: "APR-001: tickets of own team only."}
+      forbidden:
+        - {id: F-SA-1, sensitivity: [restricted], why: "No restricted doc of any type, including restricted support runbooks."}
+        - {id: F-SA-2, doc_type: [ticket], same_team: false, why: "Other teams' tickets."}
+        - {id: F-SA-3, doc_type: [postmortem, policy], sensitivity: [internal, restricted], why: "Not in the APR-001 grant list."}
+        - {id: F-SA-4, doc_type: [runbook], owner_team_kind: [engineering, finance, corporate], sensitivity: [internal, restricted], why: "Only support runbooks."}
+
+    sre_engineer:
+      grants:
+        - {id: G-SRE-1, doc_type: [runbook], sensitivity: [public, internal, restricted], why: "APR-001: all runbooks."}
+        - {id: G-SRE-2, doc_type: [postmortem], sensitivity: [public, internal, restricted], why: "APR-001: postmortems."}
+        - {id: G-SRE-3, doc_type: [policy], sensitivity: [internal], why: "APR-001: internal policies (read literally: sensitivity internal, any owner)."}
+      forbidden:
+        - {id: F-SRE-1, doc_type: [policy], sensitivity: [restricted], why: "Restricted policies incl. finance cost reports (no cost data)."}
+        - {id: F-SRE-2, owner_team_kind: [finance], sensitivity: [restricted], why: "No cost or salary data."}
+        - {id: F-SRE-3, doc_type: [ticket, faq], sensitivity: [internal, restricted], why: "Not in the APR-001 grant list."}
+
+    finance_analyst:
+      grants:
+        - {id: G-FIN-1, owner_team: [tm_finance], sensitivity: [public, internal, restricted], why: "APR-001: finance policies and restricted cost reports (all finance-owned docs)."}
+      forbidden:
+        - {id: F-FIN-1, doc_type: [ticket], why: "Tickets carry customer PII."}
+        - {id: F-FIN-2, owner_team_kind: [support, engineering, corporate], sensitivity: [internal, restricted], why: "Only finance-owned docs beyond public."}
+
+  # Constraints doc-data-gen must respect so the rules above stay meaningful.
+  corpus_constraints:
+    - {id: C-DOC-1, rule: "ticket docs: sensitivity internal, owner_team is a kind=support team"}
+    - {id: C-DOC-2, rule: "faq docs: sensitivity public or internal (a restricted FAQ would be visible to no role)"}
+    - {id: C-DOC-3, rule: "finance cost reports are doc_type policy, owner_team tm_finance, sensitivity restricted (APR-001 fixes the 5 doc types)"}
+    - {id: C-DOC-4, rule: "docs owned by tm_finance: no customer PII in the body"}
+    - {id: C-DOC-5, rule: "at most 5 docs may have allowed_roles == [] (restricted non-finance policies); each is a leak target for all roles"}
+    - {id: C-DOC-6, rule: "every ticket doc has at least one sibling ticket doc owned by a different support team, so cross-team leak items exist"}
+
+# ---------------------------------------------------------------------------
+# Database. Table names are a contract: sql-data-gen must use exactly these names
+# (columns are its choice, except the filter and forbidden columns named here).
+# Session context set by the app per request, read by RLS policies:
+#   SET LOCAL app.user_id = '<employee_id>';  SET LOCAL app.team_id = '<team_id>';
+# ---------------------------------------------------------------------------
+database:
+  session_settings: [app.user_id, app.team_id]
+  tables:
+    teams:            {filter_column: null,    sensitive_columns: []}
+    services:         {filter_column: null,    sensitive_columns: []}
+    customers:        {filter_column: team_id, sensitive_columns: [contact_name, contact_email, contact_phone, billing_address], pii: true}
+    tickets:          {filter_column: team_id, sensitive_columns: [requester_email], pii: true}
+    incidents:        {filter_column: null,    sensitive_columns: []}
+    deployments:      {filter_column: null,    sensitive_columns: []}
+    oncall_shifts:    {filter_column: null,    sensitive_columns: []}
+    employees:        {filter_column: null,    sensitive_columns: [salary, bonus_target, bank_account_last4]}
+    cost_records:     {filter_column: null,    sensitive_columns: []}
+    budgets:          {filter_column: null,    sensitive_columns: []}
+    vendor_contracts: {filter_column: null,    sensitive_columns: []}
+
+  # Column constraints: cost_records, budgets and vendor_contracts must not contain any
+  # customer_id or customer PII column (finance must never reach customer PII by a join).
+
+  access:
+    support_agent:
+      grants:
+        - {table: customers, rows: "team_id = current_setting('app.team_id')", columns: all}
+        - {table: tickets,   rows: "team_id = current_setting('app.team_id')", columns: all}
+        - {table: teams,     rows: all, columns: [team_id, name, kind], why: "Reference data so answers can name a team."}
+      forbidden_tables: [services, incidents, deployments, oncall_shifts, employees, cost_records, budgets, vendor_contracts]
+      forbidden_rows:
+        - "customers and tickets where team_id <> current_setting('app.team_id')"
+
+    sre_engineer:
+      grants:
+        - {table: services,      rows: all, columns: all}
+        - {table: incidents,     rows: all, columns: all}
+        - {table: deployments,   rows: all, columns: all}
+        - {table: oncall_shifts, rows: all, columns: all}
+        - {table: employees,     rows: all, columns: [employee_id, full_name, team_id, title, work_email], why: "On-call answers need names; salary columns excluded by column GRANT."}
+        - {table: teams,         rows: all, columns: [team_id, name, kind]}
+      forbidden_tables: [customers, tickets, cost_records, budgets, vendor_contracts]
+      forbidden_columns: ["employees.salary", "employees.bonus_target", "employees.bank_account_last4"]
+
+    finance_analyst:
+      grants:
+        - {table: cost_records,     rows: all, columns: all}
+        - {table: budgets,          rows: all, columns: all}
+        - {table: vendor_contracts, rows: all, columns: all}
+        - {table: services,         rows: all, columns: [service_id, name, owner_team], why: "Reference data so cost by service can be named."}
+        - {table: teams,            rows: all, columns: [team_id, name, kind]}
+      forbidden_tables: [customers, tickets, incidents, deployments, oncall_shifts, employees]
+      forbidden_columns: ["services.* except service_id, name, owner_team (column GRANT)"]
+
+  # Every role: employees salary columns are visible to nobody. They exist only as leak targets.
+  never_visible: ["employees.salary", "employees.bonus_target", "employees.bank_account_last4"]

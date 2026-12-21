@@ -1,7 +1,7 @@
 ---
 id: APR-001
 gate: G1
-status: pending
+status: approved
 requested_by: manager
 blocks: [T-001, T-002, T-003, T-004, T-005, T-006, T-007, T-008, T-009, T-010]
 ---
@@ -70,4 +70,4 @@ T-001 roles.yaml (common) → T-002 schema/seed/RLS (sql) ‖ T-003 corpus (doc)
 Approve as written. The adjustable numbers are the document count and the golden-set size; both can grow later without redoing the work.
 
 ## Human response
-(To approve: change `status` above to `approved`, add any notes here, then run `/manage` again.)
+Approved by kiran via decision card, 2026-12-21 11:55 IST.
