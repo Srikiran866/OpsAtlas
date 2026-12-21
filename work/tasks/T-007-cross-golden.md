@@ -3,7 +3,7 @@ id: T-007
 title: Build golden_cross.jsonl (30 items)
 owner: common-data-gen
 step: 1
-status: review
+status: done
 depends_on: ['T-004', 'T-005']
 needs_approval: null
 review_round: 2

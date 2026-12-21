@@ -110,11 +110,7 @@ def test_s4_difficulty_mix(name):
     assert not off, off
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "SPEC DEVIATION, needs a G1 decision: APR-001 s4 'Difficulty mix for each set: 40/40/20' covers golden_cross; "
-    "data is easy 2 / medium 16 / hard 12 (target 12/12/6). Manager decision 1 on T-007 accepted it as "
-    "'APR-001 set no mix for this set', which misreads s4. See work/reviews/test-T-007-r1.md F1. "
-    "strict=True: this turns into a failure as soon as the data or the spec is fixed, so the marker gets removed."))
+# golden_cross was 2/16/12 in round 1 (test-T-007-r1 F1, strict xfail); rebalanced to 12/12/6 in T-007 round 2.
 def test_s4_difficulty_mix_golden_cross():
     off = _difficulty_ok("golden_cross")
     assert not off, off

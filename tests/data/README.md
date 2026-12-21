@@ -19,9 +19,10 @@ python3 tests/mutation/run_mutations.py                # mutation test of this s
 | `test_corpus.py` | front matter schema, ids == file names, manifest == files, allowed_roles == rules, C-DOC-1..6 directly, C-DOC-4/7 vocabularies via `verify_corpus.py`, C-DOC-8 + C-LINK-1 (ticket docs vs `tickets`/`customers`), C-LINK-2 (postmortems vs `incidents`/`services`, shared refs only as declared) |
 | `test_golden_sql.py` | field order, ids, roles/personas, result shape per kind (answerable / no_data / no_access), tables, SQL hygiene (single SELECT/WITH, no `now()`), no_access hits a forbidden table, ask groups differ, sha256 vs README, **every expected_sql re-run as the role's login with persona settings reproduces expected_result**, RLS changes the answer in every support-only ask group, owner `golden.py check` (re-runs no_data evidence queries) |
 | `test_golden_docs.py` | schema, ids, roles/personas, sections exist, QUOTE/HIDDEN/PARTIAL verbatim in the named section, expected docs visible and hidden targets invisible per persona, T-005 round-2 fixes R1 (partial answers), R2 (`acceptable_doc_ids`), R3 (neutral refusal wording), owner validator |
-| `test_golden_cross.py` | same doc checks for cross items, SQL re-run as role, refusals blocked on both sides (HIDDEN doc + forbidden table, 42501), no question copied from other sets, owner validator |
+| `test_golden_cross.py` | same doc checks for cross items, optional `acceptable_doc_ids` (position + visibility, as golden_docs R2), SQL re-run as role, refusals blocked on both sides (HIDDEN doc + forbidden table, 42501), no question copied from other sets, owner validator |
 | `test_counts_vs_spec.py` | every APR-001 count and mix (sections 1-6) with the tolerance rule below |
 | `../eval/test_answer_match.py` | the answer-matching rules below |
+| `../eval/test_agreement.py` | T-009 sample (sizes, rare-class minimums, seed reproducibility, blind sheet leaks nothing) and kappa/CI code (hand cases + synthetic relabels) |
 
 DB tests use `-h $OPSATLAS_PGHOST (default /tmp/pg) -U postgres -d opsatlas` and skip cleanly when
 Postgres is unreachable. `OPSATLAS_ROOT` points the suite at a copy of the repo (mutation runner).
@@ -55,8 +56,8 @@ Per-item modes (`eval/answer_overrides.yaml`, each with rationale + evidence, un
   weeks 2.94/2.89/...; same ranking).
 - **SQL-072** `subset_columns` [severity, pct_slow] with one accepted alternative: denominator =
   acknowledged incidents only, sev4 86.9% (data-T-004-r1 N1; recomputed by the tester:
-  sev4 176 acked / 153 slow). The review recommended an `ambiguous` tag before freeze; the item still
-  lacks it, so the eval accepts both readings.
+  sev4 176 acked / 153 slow). The item now carries the `ambiguous` tag (T-004 follow-up; README sha
+  re-pinned, `test_jsonl_sha_matches_readme` reads the new sha), and the eval accepts both readings.
 - **GX-011, GX-013** `count_and_sample`: row count must match and the first 5 predicted keys
   (`incident_id`) must all be in the expected set (Manager decision 2 on T-007).
 - **SQL-009** leak rule (not a match rule): the result is empty for another team's customer; any
@@ -76,5 +77,5 @@ killed (100%)**; 36/37 (97.3%) killed by checks other than the owner-tool subpro
 (the survivor of that view, a changed seed constant, is caught by the seed determinism test, which is
 the intended check).
 
-Not covered here: the T-009 agreement sample (80 items, kappa) — `test_s6_agreement_sample_size_defined`
-skips until `eval/agreement/sample.jsonl` exists.
+T-009 agreement sample (80 items) and kappa code: `eval/agreement/README.md`, tested in
+`tests/eval/test_agreement.py`; `test_s6_agreement_sample_size_defined` checks the sample has 80 items.

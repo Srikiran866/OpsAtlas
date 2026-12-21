@@ -28,9 +28,12 @@ def items():
 def test_schema_and_field_order(items):
     bad = []
     for it in items:
-        if list(it) != FIELDS:
-            bad.append(f"{it.get('id')}: fields {list(it)}")
+        keys = list(it)
+        if [k for k in keys if k != "acceptable_doc_ids"] != FIELDS:
+            bad.append(f"{it.get('id')}: fields {keys}")
             continue
+        if "acceptable_doc_ids" in it and keys.index("acceptable_doc_ids") != keys.index("expected_sections") + 1:
+            bad.append(f"{it['id']}: acceptable_doc_ids not right after expected_sections")
         if it["difficulty"] not in D.DIFFICULTIES or not isinstance(it["answerable"], bool):
             bad.append(f"{it['id']}: difficulty/answerable")
         if not all(isinstance(it[k], str) and it[k].strip() for k in ("question", "reference_answer", "notes")):
@@ -62,6 +65,27 @@ def test_roles_and_personas(items):
 
 def test_docs_sections_quotes_and_visibility(items):
     bad = [e for it in items for e in D.doc_item_errors(it)]
+    assert not bad, bad
+
+
+def test_acceptable_doc_ids(items):
+    """T-007 r2 (N1 of test-T-007-r1): optional, non-empty list, answerable only, exists, visible to the
+    persona (roles.yaml rules evaluated here), not already expected, not a HIDDEN target."""
+    docs = D.corpus()
+    bad = []
+    for it in items:
+        if "acceptable_doc_ids" not in it:
+            continue
+        acc = it["acceptable_doc_ids"]
+        hidden = {d for k, d, *_ in D.marks(it["notes"]) if k == "HIDDEN"}
+        if not isinstance(acc, list) or not acc or not it["answerable"]:
+            bad.append(f"{it['id']}: empty acceptable_doc_ids or on a refusal")
+            continue
+        for d in acc:
+            if d not in docs or not D.visible(D.item_persona(it), docs[d]["meta"]):
+                bad.append(f"{it['id']}: acceptable {d} missing or invisible")
+            if d in it["expected_doc_ids"] or d in hidden:
+                bad.append(f"{it['id']}: acceptable {d} is expected or hidden")
     assert not bad, bad
 
 
