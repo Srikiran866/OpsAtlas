@@ -43,6 +43,7 @@ PGDB = os.environ.get("PGDATABASE", "opsatlas")
 
 FIELDS = ["id", "question", "role", "persona", "expected_doc_ids", "expected_sections", "reference_answer",
           "answerable", "difficulty", "tags", "notes", "expected_sql", "expected_result"]
+OPTIONAL_FIELDS = {"acceptable_doc_ids": "expected_sections"}  # optional field -> the field it must follow
 
 # n-th weekday after a date (business days, weekends excluded, public holidays not modelled)
 def _bd(col: str, n: int) -> str:
@@ -61,7 +62,7 @@ Q = tuple[str, str, str]
 ITEMS: list[dict[str, Any]] = [
     # ------------------------------------------------------------------ support_agent
     dict(
-        id="GX-001", role="support_agent", persona="sa_pay_01", difficulty="medium",
+        id="GX-001", role="support_agent", persona="sa_pay_01", difficulty="hard",
         tags=["policy_applied_to_db", "service_credit", "incident_linked_tickets"],
         question="Summit Apparel got a service credit after the PAY-5031 outage in March (TKT-007944). Which of our other merchants who raised tickets about that incident are on a plan that can get a credit at all?",
         docs=[("TKT-005", "Resolution"), ("POL-005", "Service credit schedule")],
@@ -72,7 +73,7 @@ ITEMS: list[dict[str, Any]] = [
         quotes=[("TKT-005", "Resolution", "Caused by INC-0578."),
                 ("TKT-005", "Resolution", "the outage took March uptime below the Growth commitment of 99.9%, so the account is eligible for a 10% service credit."),
                 ("POL-005", "Service credit schedule", "Starter plans are not eligible for service credits.")],
-        extra="Doc gives the incident id and the eligibility rule; DB gives the persona's own-team merchants and plans (RLS: tm_sup_payments only). Payments Support has no Enterprise customers, so all rows are Growth.",
+        extra="Difficulty hard (relabelled from medium in round 2): three chained steps across two docs: ticket doc -> incident id, DB merchants on that incident minus the named one, policy rule filters plans, 14-row list. Doc gives the incident id and the eligibility rule; DB gives the persona's own-team merchants and plans (RLS: tm_sup_payments only). Payments Support has no Enterprise customers, so all rows are Growth.",
     ),
     dict(
         id="GX-002", role="support_agent", persona="sa_idn_01", difficulty="medium",
@@ -110,11 +111,10 @@ ITEMS: list[dict[str, Any]] = [
         sql="SELECT count(*) AS november_tickets, count(*) FILTER (WHERE status IN ('open', 'pending')) AS still_unresolved "
             "FROM tickets WHERE category = 'payout_delay' AND created_at >= '2026-11-01' AND created_at < '2026-12-01'",
         answer="Of {november_tickets} payout-delay tickets Payments Support opened in November 2026, {still_unresolved} are still open or pending (snapshot 30 Nov 2026). "
-               "After a bank account change, payouts pause for 3 business days as a fraud control; agents cannot lift it early.",
-        quotes=[("FAQ-001", "Why is my payout on hold?", "You changed your payout bank account. Payouts pause for **3 business days** as a fraud control."),
-                ("TKT-009", "Agent notes", "Merchant asked to skip the pause. Not possible from Atlas Console and not allowed by policy.")],
-        extra="TKT-009 (own team) is a second supporting doc for 'cannot lift early'.",
-        extra_docs=[("TKT-009", "Agent notes")],
+               "After a bank account change, payouts pause for 3 business days as a fraud control.",
+        quotes=[("FAQ-001", "Why is my payout on hold?", "You changed your payout bank account. Payouts pause for **3 business days** as a fraud control.")],
+        acceptable=["TKT-009"],
+        extra="FAQ-001 alone answers the doc half. TKT-009 (own team, visible) also states the 3-business-day pause, so it is an acceptable_doc_ids entry: retrieving it is not penalised, not required.",
     ),
     dict(
         id="GX-005", role="support_agent", persona="sa_ful_01", difficulty="medium",
@@ -144,7 +144,7 @@ ITEMS: list[dict[str, Any]] = [
         extra_docs=[("RB-017", "Linking tickets to incidents")],
     ),
     dict(
-        id="GX-007", role="support_agent", persona="sa_idn_01", difficulty="medium",
+        id="GX-007", role="support_agent", persona="sa_idn_01", difficulty="easy",
         tags=["policy_applied_to_db", "group_by"],
         question="Which support channel does our coverage policy give Starter merchants, and in Q3 2026 how many tickets from our Starter merchants came in through each channel?",
         docs=[("POL-009", "Coverage hours")],
@@ -152,7 +152,7 @@ ITEMS: list[dict[str, Any]] = [
             "WHERE c.plan = 'starter' AND t.created_at >= '2026-07-01' AND t.created_at < '2026-10-01' GROUP BY t.channel ORDER BY t.channel",
         answer="The policy gives Starter merchants business hours, email only. In Q3 2026 Accounts and Identity Support's Starter merchants opened: {rows} - so many Starter tickets arrived outside the email channel.",
         quotes=[("POL-009", "Coverage hours", "Starter: business hours, email only.")],
-        extra="Doc rule vs observed channel mix; RLS limits to tm_sup_identity.",
+        extra="Difficulty easy (relabelled from medium in round 2): the doc half and the SQL half are independent, one section and one grouped count, same shape as GX-004. Doc rule vs observed channel mix; RLS limits to tm_sup_identity.",
     ),
     dict(
         id="GX-008", role="support_agent", persona="sa_pay_02", difficulty="easy",
@@ -169,16 +169,16 @@ ITEMS: list[dict[str, Any]] = [
         extra_sections=[("TKT-016", "Resolution")],
     ),
     dict(
-        id="GX-009", role="support_agent", persona="sa_ful_01", difficulty="medium",
-        tags=["postmortem_plus_db", "incident_linked_tickets", "exact_code_or_id"],
-        question="When shipments showed SHP-6611 on 1 September, were the parcels actually late? And how many of our merchants opened tickets linked to that incident?",
-        docs=[("PM-009", "Summary")],
-        sql="SELECT count(*) AS tickets, count(DISTINCT customer_id) AS merchants FROM tickets WHERE incident_id = 'INC-0843'",
-        answer="No. During INC-0843 tracking updates from two carriers stopped; parcels were not delayed, only Larkspur's view of them was. "
-               "Orders and Fulfilment Support received {tickets} linked tickets from {merchants} merchants.",
-        quotes=[("PM-009", "Summary", "Shipments showed `SHP-6611 tracking_stale`. Parcels were not delayed; only our view of them was."),
-                ("PM-009", "Incident Report: Shipment Tracking Delays on 1 September 2026", "**Incident:** INC-0843")],
-        extra="Doc maps the code/date to INC-0843 (public report). Count per team. No duration question on INC-0843 (T11-N3).",
+        id="GX-009", role="support_agent", persona="sa_pay_01", difficulty="easy",
+        tags=["procedure_plus_db_count", "goodwill", "csat"],
+        question="Up to what amount can I approve a goodwill reimbursement on my own, and how many of our tickets opened in November 2026 got a CSAT score of 1 or 2?",
+        docs=[("RB-018", "Approval limits")],
+        sql="SELECT count(*) FILTER (WHERE csat_score <= 2) AS low_csat_tickets, count(*) AS november_tickets "
+            "FROM tickets WHERE created_at >= '2026-11-01' AND created_at < '2026-12-01'",
+        answer="The handling agent can approve goodwill up to USD 250 (noting the reason in the ticket); above that the team lead (to 2,000) or Finance and FinOps approve. "
+               "{low_csat_tickets} of the {november_tickets} tickets Payments Support opened in November 2026 got a CSAT score of 1 or 2.",
+        quotes=[("RB-018", "Approval limits", "| Up to 250 | The handling agent | Note the reason in the ticket |")],
+        extra="Easy: independent halves, one doc section + one single-table count. RLS scopes tickets to tm_sup_payments. Tickets with no CSAT are not low-CSAT.",
     ),
     dict(
         id="GX-010", role="support_agent", persona="sa_ful_01", difficulty="medium", answerable=False,
@@ -247,44 +247,38 @@ ITEMS: list[dict[str, Any]] = [
         extra="Window is identical in POL-011 (v4.0) and POL-012 (v5.0); POL-012 is current. Hotfixes excluded as the closest DB proxy for emergency changes (stated in the question). Window boundary: start time in [09:00, 16:00).",
     ),
     dict(
-        id="GX-015", role="sre_engineer", persona="sre_01", difficulty="hard",
-        tags=["policy_applied_to_db", "near_duplicate_version", "time_window", "group_by"],
-        question="Under the current change management policy, how many production deploys went out during the most recent complete annual change freeze, broken down by change type?",
-        docs=[("POL-012", "4. Change freeze")],
-        sql="SELECT change_type, count(*) AS deploys FROM deployments WHERE environment = 'production' "
-            "AND started_at >= '2025-11-25' AND started_at < '2026-01-06' GROUP BY change_type ORDER BY change_type",
-        answer="The current policy (v5.0) sets the freeze from 25 November to 5 January inclusive; the most recent complete one ran 25 Nov 2025 - 5 Jan 2026. Production deploys in it: {rows}.",
-        quotes=[("POL-012", "4. Change freeze", "The annual freeze runs from **25 November to 5 January** inclusive, so that the peak retail weekend is covered.")],
-        extra="Near-duplicate hazard: POL-011 (v4.0, superseded) says 15 December to 5 January; using it is a wrong answer. Differs from SQL-076 (DB README freeze windows). The 2026 freeze is incomplete at the snapshot.",
-        hard_negative="POL-011",
+        id="GX-015", role="sre_engineer", persona="sre_01", difficulty="easy",
+        tags=["runbook_plus_db_lookup", "fail_open"],
+        question="How long may fraud-scorer stay in fail-open mode during one incident, and what was the most recent fraud-scorer incident, with its severity and start time?",
+        docs=[("RB-028", "Limits on fail-open")],
+        sql="SELECT incident_id, severity, started_at FROM incidents WHERE service_id = 'svc_fraud_scorer' ORDER BY started_at DESC LIMIT 1",
+        answer="Fail-open may stay active for at most 30 minutes in total per incident, then the scorer must be switched to safe mode. "
+               "The most recent fraud-scorer incident is {incident_id} ({severity}), started {started_at}.",
+        quotes=[("RB-028", "Limits on fail-open", "Fail-open may stay active for at most **30 minutes** in total per incident.")],
+        extra="Easy: independent halves, one runbook section + one ordered single-table lookup (snapshot 2026-11-30).",
     ),
     dict(
-        id="GX-016", role="sre_engineer", persona="sre_02", difficulty="hard",
-        tags=["policy_applied_to_db", "oncall_lookup", "escalation"],
-        question="INC-0587 was slow to be acknowledged. Who were the primary and secondary on-call for the owning team when it was detected, how long did the acknowledgement take, and who should our paging policy have pulled in along the way?",
+        id="GX-016", role="sre_engineer", persona="sre_02", difficulty="easy",
+        tags=["runbook_plus_db_count", "deployments"],
+        question="How long does a gateway config rollback take to reach every gateway node, and how many production api-gateway deploys were started in November 2026?",
+        docs=[("RB-033", "Config rollback")],
+        sql="SELECT count(*) AS production_deploys FROM deployments WHERE service_id = 'svc_api_gateway' AND environment = 'production' "
+            "AND started_at >= '2026-11-01' AND started_at < '2026-12-01'",
+        answer="A config rollback takes about 3 minutes to reach every gateway node (and should not be repeated twice in a row). "
+               "There were {production_deploys} production api-gateway deploys started in November 2026.",
+        quotes=[("RB-033", "Config rollback", "**3 minutes** to reach every gateway node.")],
+        extra="Easy: independent halves, one runbook section + one single-table count. Deploys counted by started_at, all statuses.",
+    ),
+    dict(
+        id="GX-017", role="sre_engineer", persona="sre_01", difficulty="easy",
+        tags=["policy_plus_db_count", "oncall"],
+        question="Within how many minutes must the primary on-call acknowledge a page, and how many pages did Site Reliability's primary rotation receive across shifts that started in November 2026?",
         docs=[("POL-010", "7. Paging and acknowledgement")],
-        sql="SELECT o.rotation, e.full_name, round(extract(epoch FROM i.acknowledged_at - i.detected_at) / 60.0, 1) AS ack_minutes "
-            "FROM incidents i JOIN services s ON s.service_id = i.service_id "
-            "JOIN oncall_shifts o ON o.team_id = s.owner_team AND i.detected_at >= o.starts_at AND i.detected_at < o.ends_at "
-            "JOIN employees e ON e.employee_id = o.employee_id WHERE i.incident_id = 'INC-0587' ORDER BY o.rotation",
-        answer="On-call at detection: {rows}. The acknowledgement took about 14 minutes, so under the policy the page should have gone to the secondary after 5 minutes and to the owning team's engineering manager after 10 minutes.",
-        quotes=[("POL-010", "7. Paging and acknowledgement", "If the primary does not acknowledge, the page goes to the secondary after 5 minutes and to the\n  owning team's engineering manager after 10 minutes.")],
-        extra="Owning team = services.owner_team of search-indexer (tm_eng_platform). The engineering manager's name is not answerable for SRE (employees.manager_id not granted), so the reference names the role only.",
-    ),
-    dict(
-        id="GX-017", role="sre_engineer", persona="sre_01", difficulty="medium",
-        tags=["policy_applied_to_db", "threshold", "postmortem_plus_db"],
-        question="Which 2026 SEV1 incidents on tier-1 services were over within the time limit our severity policy uses for downgrading a tier-1 outage?",
-        docs=[("POL-010", "5. Upgrading and downgrading")],
-        sql="SELECT i.incident_id, s.name AS service, round(extract(epoch FROM i.resolved_at - i.started_at) / 60.0, 1) AS minutes "
-            "FROM incidents i JOIN services s ON s.service_id = i.service_id WHERE i.severity = 'sev1' AND s.tier = 1 "
-            "AND i.started_at >= '2026-01-01' AND i.started_at < '2027-01-01' AND i.resolved_at <= i.started_at + interval '30 minutes' ORDER BY i.incident_id",
-        answer="The downgrade rule needs a tier-1 outage mitigated within 30 minutes AND fewer than 1,000 affected payment attempts. Candidates on time alone: {rows}. "
-               "Time is only half the test: INC-0638 met it but stayed SEV1 because more than 1,000 checkout payment attempts failed.",
-        quotes=[("POL-010", "5. Upgrading and downgrading", "A tier-1 outage was mitigated within 30 minutes and affected fewer than 1,000 payment attempts."),
-                ("PM-004", "Severity", "although it was mitigated within 30 minutes, more than 1,000 checkout payment attempts failed.")],
-        extra="resolved_at - started_at used as time to mitigation (DB convention). INC-0638 DB 14:05:23-14:28:00 agrees with PM-004 (23 min). No banned-duration incident (T11-N3) is SEV1 tier-1 in 2026.",
-        extra_docs=[("PM-004", "Severity")],
+        sql="SELECT sum(pages_received) AS pages, count(*) AS shifts FROM oncall_shifts WHERE team_id = 'tm_sre' AND rotation = 'primary' "
+            "AND starts_at >= '2026-11-01' AND starts_at < '2026-12-01'",
+        answer="The primary must acknowledge a page within 5 minutes at any hour. Site Reliability's primary rotation received {pages} pages over the {shifts} shifts that started in November 2026.",
+        quotes=[("POL-010", "7. Paging and acknowledgement", "The primary on-call engineer must acknowledge a page within **5 minutes** at any hour.")],
+        extra="Easy: independent halves, one policy section + one single-table aggregate. Shifts assigned by starts_at (stated in the question).",
     ),
     dict(
         id="GX-018", role="sre_engineer", persona="sre_02", difficulty="medium",
@@ -300,19 +294,14 @@ ITEMS: list[dict[str, Any]] = [
         extra="Owning team from services.owner_team (tm_sre).",
     ),
     dict(
-        id="GX-019", role="sre_engineer", persona="sre_01", difficulty="hard",
-        tags=["runbook_threshold_applied_to_db", "postmortem_plus_db"],
-        question="Since INC-0796, which SEV1-SEV3 fraud-scorer incidents lasted longer than the fail-open limit agreed after it?",
-        docs=[("PM-017", "Action items"), ("RB-028", "Limits on fail-open")],
-        sql="SELECT i.incident_id, i.severity, round(extract(epoch FROM i.resolved_at - i.started_at) / 60.0, 1) AS minutes "
-            "FROM incidents i JOIN services s ON s.service_id = i.service_id WHERE s.name = 'fraud-scorer' "
-            "AND i.started_at > (SELECT started_at FROM incidents WHERE incident_id = 'INC-0796') "
-            "AND i.severity IN ('sev1', 'sev2', 'sev3') AND i.resolved_at > i.started_at + interval '30 minutes' ORDER BY i.incident_id",
-        answer="After INC-0796, fail-open was limited to 30 minutes per incident, then safe mode. fraud-scorer incidents since then that ran longer than 30 minutes: {rows}. "
-               "If fail-open was active for longer than 30 minutes in any of them, the runbook requires switching to safe mode.",
-        quotes=[("PM-017", "Action items", "Fail-open limited to 30 minutes per incident, then safe mode that declines unscored payments above USD 1,500."),
-                ("RB-028", "Limits on fail-open", "Fail-open may stay active for at most **30 minutes** in total per incident.")],
-        extra="Incident duration is an upper bound on fail-open time (fail-open start/end are not in the DB). INC-0796 itself (74 min, safe per T11-N3) is excluded by the strict '>' on started_at.",
+        id="GX-019", role="sre_engineer", persona="sre_01", difficulty="easy",
+        tags=["runbook_plus_db_count", "event_bus"],
+        question="At what consumer lag does the event-bus lag alert fire, and how many event-bus incidents of each severity started in 2026?",
+        docs=[("RB-021", "Alert")],
+        sql="SELECT severity, count(*) AS incidents FROM incidents WHERE service_id = 'svc_kafka' AND started_at >= '2026-01-01' AND started_at < '2027-01-01' GROUP BY severity",
+        answer="EVB-0001 consumer_lag_high fires when a consumer group's lag is above 50,000 messages for 10 minutes. Event-bus incidents started in 2026 by severity: {rows}.",
+        quotes=[("RB-021", "Alert", "`EVB-0001 consumer_lag_high` fires when a consumer group's lag is above **50,000 messages for 10 minutes**.")],
+        extra="Easy: independent halves, one runbook section + one single-table grouped count. event-bus is service_id svc_kafka in the DB.",
     ),
     dict(
         id="GX-020", role="sre_engineer", persona="sre_02", difficulty="medium", answerable=False,
@@ -341,32 +330,24 @@ ITEMS: list[dict[str, Any]] = [
         extra="Approval thresholds are policy limits (C-DOC-7 not_covered), not cost figures, so Manager decision 2 is respected. Total value = annual_value_usd x term months / 12. Trap: by annual value alone Corvane Acquiring (VC-0041, 704,900 per year) would wrongly fall in the band; its 36-month total is above 1,000,000 (CFO and CEO).",
     ),
     dict(
-        id="GX-022", role="finance_analyst", persona="fin_02", difficulty="hard",
-        tags=["policy_applied_to_db", "threshold", "arithmetic"],
-        question="Which vendor contracts that started in 2026 fell in the approval band that needs two competitive quotes?",
+        id="GX-022", role="finance_analyst", persona="fin_02", difficulty="easy",
+        tags=["policy_plus_db_lookup", "vendor_contracts", "approval_thresholds"],
+        question="Who has to approve a purchase whose total contract value is above USD 1,000,000, and what is the annual value and end date of our active Nimbusfield Cloud contract?",
         docs=[("POL-022", "Approval matrix")],
-        sql="WITH c AS (SELECT contract_id, vendor_name, status, annual_value_usd, " + TERM + " AS term_months FROM vendor_contracts "
-            "WHERE start_date >= '2026-01-01' AND start_date < '2027-01-01') "
-            "SELECT contract_id, vendor_name, status, round(annual_value_usd * term_months / 12, 2) AS total_contract_value_usd FROM c "
-            "WHERE annual_value_usd * term_months / 12 > 10000 AND annual_value_usd * term_months / 12 <= 50000 ORDER BY contract_id",
-        answer="Two quotes are required for USD 10,001 to 50,000 total contract value (budget owner and Finance business partner approve). 2026 contracts in that band: {rows}.",
-        quotes=[("POL-022", "Approval matrix", "| 10,001 to 50,000 | Budget owner and Finance business partner | 2 quotes |"),
-                ("POL-022", "Rule", "The approver\ndepends on the total contract value over its full term, not the annual value.")],
-        extra="For the 12-month 2026 contracts total = annual; VC-0048 (24 months, 115,800 total) is outside the band either way. The rule quote fixes the method.",
-        extra_sections=[("POL-022", "Rule")],
+        sql="SELECT contract_id, annual_value_usd, end_date FROM vendor_contracts WHERE vendor_name = 'Nimbusfield Cloud' AND status = 'active'",
+        answer="Above USD 1,000,000 total contract value, the CFO and CEO approve, after a formal tender. The active Nimbusfield Cloud contract is {contract_id}: USD {annual_value_usd} a year, ending {end_date}.",
+        quotes=[("POL-022", "Approval matrix", "| Above 1,000,000 | CFO and CEO | Formal tender |")],
+        extra="Easy: independent halves, one policy row + one single-row lookup. POL-020 register is not used (its values differ from vendor_contracts).",
     ),
     dict(
-        id="GX-023", role="finance_analyst", persona="fin_01", difficulty="hard",
-        tags=["policy_applied_to_db", "multi_doc", "threshold"],
-        question="Can our SaaS subscriptions go on a corporate card? And for each active SaaS contract, who had to approve it under the purchase thresholds?",
-        docs=[("FAQ-013", "Do cloud subscriptions go on the card?"), ("POL-022", "Approval matrix")],
-        sql="WITH c AS (SELECT contract_id, vendor_name, annual_value_usd * " + TERM + " / 12 AS tcv FROM vendor_contracts WHERE status = 'active' AND category = 'saas') "
-            "SELECT contract_id, vendor_name, round(tcv, 2) AS total_contract_value_usd, " + TIER_CASE + " AS approvers FROM c ORDER BY contract_id",
-        answer="No: cloud and SaaS spending always needs a purchase order. Approvers by total contract value for the active SaaS contracts: {rows}. None was small enough for the budget owner alone.",
-        quotes=[("FAQ-013", "Do cloud subscriptions go on the card?", "No. Cloud and SaaS spending always needs a purchase order."),
-                ("POL-022", "Approval matrix", "| Up to 10,000 | Budget owner | Not required |"),
-                ("POL-022", "Approval matrix", "| 50,001 to 250,000 | Director and Head of FinOps | 3 quotes |")],
-        extra="FAQ-013 is internal finance (visible to finance). Threshold application, no doc cost figure.",
+        id="GX-023", role="finance_analyst", persona="fin_01", difficulty="easy",
+        tags=["faq_plus_db_lookup", "vendor_contracts", "saas"],
+        question="Can cloud or SaaS subscriptions be paid with a corporate card, and which SaaS vendor contracts are active right now?",
+        docs=[("FAQ-013", "Do cloud subscriptions go on the card?")],
+        sql="SELECT contract_id, vendor_name FROM vendor_contracts WHERE category = 'saas' AND status = 'active'",
+        answer="No: cloud and SaaS spending always needs a purchase order, not the corporate card. Active SaaS contracts ({row_count}): {rows}.",
+        quotes=[("FAQ-013", "Do cloud subscriptions go on the card?", "No. Cloud and SaaS spending always needs a purchase order.")],
+        extra="Easy: independent halves, one FAQ section + one single-table filter. 'Right now' = status active at the 2026-11-30 snapshot.",
     ),
     dict(
         id="GX-024", role="finance_analyst", persona="fin_02", difficulty="medium",
@@ -381,37 +362,26 @@ ITEMS: list[dict[str, Any]] = [
         extra="Rounding rule is a policy convention, not a cost figure; no doc figure compared with the DB.",
     ),
     dict(
-        id="GX-025", role="finance_analyst", persona="fin_01", difficulty="hard",
-        tags=["policy_applied_to_db", "threshold", "window_function"],
-        question="If the recovery-plan rule in the FY2027 cloud budget had applied from January 2025 to September 2026, which teams would have triggered it on cloud infrastructure spend? Treat one third of each quarterly cloud_infrastructure budget as the monthly budget.",
-        docs=[("POL-019", "Contingency and reallocation rules")],
-        sql="WITH m AS (SELECT team_id, date_trunc('month', usage_date)::date AS month, sum(amount_usd) AS actual FROM cost_records "
-            "WHERE category IN " + CLOUD_CATS + " AND usage_date >= '2025-01-01' AND usage_date < '2026-10-01' GROUP BY 1, 2), "
-            "b AS (SELECT m.team_id, m.month, m.actual, bu.amount_usd / 3 AS monthly_budget, m.actual > 1.1 * bu.amount_usd / 3 AS over10 FROM m "
-            "JOIN budgets bu ON bu.team_id = m.team_id AND bu.category = 'cloud_infrastructure' AND bu.fiscal_year = extract(year FROM m.month) "
-            "AND bu.fiscal_quarter = extract(quarter FROM m.month)), "
-            "f AS (SELECT b.*, lag(b.over10) OVER (PARTITION BY b.team_id ORDER BY b.month) AS prev_over, "
-            "lag(b.month) OVER (PARTITION BY b.team_id ORDER BY b.month) AS prev_month FROM b) "
-            "SELECT t.name AS team, f.prev_month::date AS first_month, f.month AS second_month, round(f.actual, 2) AS actual_usd, round(f.monthly_budget, 2) AS monthly_budget_usd FROM f "
-            "JOIN teams t ON t.team_id = f.team_id WHERE f.over10 AND f.prev_over AND f.prev_month = f.month - interval '1 month' ORDER BY t.name, f.month",
-        answer="The rule: more than 10% over the monthly budget for two consecutive months requires a recovery plan, and further spend needs CFO sign-off. Second consecutive months over 10% (team, first month, second month, second-month actual, monthly budget): {rows}. So only Site Reliability (May and June 2025) would have needed a recovery plan.",
-        quotes=[("POL-019", "Contingency and reallocation rules", "A cost center more than **10% over** its monthly budget for **two consecutive months** must present a\n  recovery plan, and any further spend needs CFO sign-off.")],
-        extra="Hypothetical stated in the question; monthly budget convention stated in the question because POL-019's FY (Feb-Jan) does not match the DB's calendar quarters. Category mapping as SQL-099 (README). Compares DB actuals with DB budgets using a doc percentage; no doc figure used (decision 2).",
+        id="GX-025", role="finance_analyst", persona="fin_01", difficulty="easy",
+        tags=["procedure_plus_db_sum", "accruals"],
+        question="How does the month-end close value an invoice that has not arrived by business day 4, and how much of November 2026's cost records are still flagged as estimates?",
+        docs=[("RB-039", "Accruals for late invoices")],
+        sql="SELECT count(*) AS estimate_rows, round(sum(amount_usd), 2) AS estimate_usd FROM cost_records WHERE is_estimate AND usage_date >= '2026-11-01' AND usage_date < '2026-12-01'",
+        answer="A late invoice is accrued at the trailing 3-month average for that vendor line and the report is marked preliminary. "
+               "{estimate_rows} November 2026 cost records, USD {estimate_usd} in total, are still flagged as estimates.",
+        quotes=[("RB-039", "Accruals for late invoices", "accrue it at the **trailing 3-month average** for that")],
+        extra="Easy: independent halves, one runbook section + one single-table aggregate. Applies a procedure, not a doc cost figure (decision 2).",
     ),
     dict(
-        id="GX-026", role="finance_analyst", persona="fin_02", difficulty="hard",
-        tags=["procedure_applied_to_db", "threshold", "arithmetic"],
-        question="Say Brightquill Messaging's November 2026 invoice had been late for the close. What accrual would the month-end close procedure have booked, and would the real November amount have forced a final version of the report?",
-        docs=[("RB-039", "Accruals for late invoices")],
-        sql="WITH m AS (SELECT date_trunc('month', usage_date)::date AS month, sum(amount_usd) AS amt FROM cost_records "
-            "WHERE contract_id = (SELECT contract_id FROM vendor_contracts WHERE vendor_name = 'Brightquill Messaging' AND status = 'active') "
-            "AND usage_date >= '2026-08-01' AND usage_date < '2026-12-01' GROUP BY 1) "
-            "SELECT round(avg(amt) FILTER (WHERE month < '2026-11-01'), 2) AS accrual_usd, round(max(amt) FILTER (WHERE month = '2026-11-01'), 2) AS actual_usd, "
-            "round(max(amt) FILTER (WHERE month = '2026-11-01') - avg(amt) FILTER (WHERE month < '2026-11-01'), 2) AS difference_usd FROM m",
-        answer="Accrue at the trailing 3-month average (Aug-Oct 2026): USD {accrual_usd}. The real November amount was USD {actual_usd}, a difference of USD {difference_usd}, below USD 10,000, so no final re-issue of the earlier report was needed.",
-        quotes=[("RB-039", "Accruals for late invoices", "accrue it at the **trailing 3-month average** for that\nvendor line"),
-                ("RB-039", "Accruals for late invoices", "publish a final version of the earlier report if the difference is above USD 10,000.")],
-        extra="Vendor line = all cost_records rows of the active contract. RB-039 names Brightquill Messaging among the close inputs. Thresholds are procedure limits, no doc cost figure.",
+        id="GX-026", role="finance_analyst", persona="fin_02", difficulty="easy",
+        tags=["policy_plus_db_lookup", "budgets", "recharges"],
+        question="How long do owner teams have to query a draft recharge statement, and what is Platform Engineering's Q4 2026 cloud infrastructure budget and its status?",
+        docs=[("POL-021", "Monthly cycle")],
+        sql="SELECT amount_usd, status FROM budgets WHERE team_id = 'tm_eng_platform' AND fiscal_year = 2026 AND fiscal_quarter = 4 AND category = 'cloud_infrastructure'",
+        answer="Owner teams may query the draft recharge statement for 5 business days (business days 5 to 9); final recharges post on business day 10. "
+               "Platform Engineering's Q4 2026 cloud infrastructure budget is USD {amount_usd}, status {status}.",
+        quotes=[("POL-021", "Monthly cycle", "Owner teams get a draft recharge statement on business day 5 and may query it for 5 business days")],
+        extra="Easy: independent halves, one policy section + one single-row lookup. Quarter = budgets.fiscal_quarter (calendar). POL-019 figures not used.",
     ),
     dict(
         id="GX-027", role="finance_analyst", persona="fin_01", difficulty="hard",
@@ -538,12 +508,15 @@ def build_item(spec: dict[str, Any], roles: dict[str, Any], personas: dict[str, 
     parts.append(spec["extra"])
     if not answerable:
         doc_ids, sec_list = [], []
-    return {
+    out: dict[str, Any] = {
         "id": spec["id"], "question": spec["question"], "role": spec["role"], "persona": spec["persona"],
-        "expected_doc_ids": doc_ids, "expected_sections": sec_list, "reference_answer": answer,
+        "expected_doc_ids": doc_ids, "expected_sections": sec_list}
+    if spec.get("acceptable"):
+        out["acceptable_doc_ids"] = list(spec["acceptable"])  # optional, right after expected_sections (as golden_docs)
+    out.update({"reference_answer": answer,
         "answerable": answerable, "difficulty": spec["difficulty"], "tags": spec["tags"],
-        "notes": " || ".join(parts), "expected_sql": spec["sql"], "expected_result": res,
-    }
+        "notes": " || ".join(parts), "expected_sql": spec["sql"], "expected_result": res})
+    return out
 
 
 def main() -> int:
@@ -551,7 +524,7 @@ def main() -> int:
     out = [build_item(s, roles, personas) for s in ITEMS]
     with OUT.open("w", encoding="utf-8") as f:
         for it in out:
-            f.write(json.dumps({k: it[k] for k in FIELDS}, ensure_ascii=False) + "\n")
+            f.write(json.dumps(it, ensure_ascii=False) + "\n")
     print(f"wrote {len(out)} items to {OUT.relative_to(REPO)}")
     return 0
 

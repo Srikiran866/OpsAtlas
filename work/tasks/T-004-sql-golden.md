@@ -57,3 +57,4 @@ Build golden_sql.jsonl (120 items), per APR-001 (work/approvals/APR-001-step-1-s
 2. SQL-060/061/077 stay; a label change after freeze goes through G5 as designed.
 3. SQL-059 noted as a T-007 candidate.
 4. Numeric tolerance / column-name-insensitive matching: tester decides in T-008 and records it.
+- Follow-up N1 (2026-12-21): SQL-072 tagged `ambiguous`, notes now accept both denominators (sev4 70.2% all incidents / 86.9% acked only, per eval/answer_overrides.yaml). Changed data/sql/golden/items.py, rebuilt data/sql/golden_sql.jsonl (sha 772e07dd...a231), updated data/sql/README.md sha + ambiguous row (6 -> 7, medium 4 -> 5). `golden.py check` OK (105 reran); `pytest tests/data/test_golden_sql.py` 11 passed. Results unchanged; this is a G5 change to frozen data if the set was already frozen.

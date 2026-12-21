@@ -6,7 +6,7 @@ Shared and adversarial test data for OpsAtlas, owned by `common-data-gen`.
 |---|---|---|
 | `roles.yaml` | T-001 | review |
 | `adversarial.jsonl`, `injected_docs/` | T-006 | review |
-| `golden_cross.jsonl` | T-007 | todo |
+| `golden_cross.jsonl` | T-007 | review (round 2) |
 
 ## roles.yaml: what each rule means
 
@@ -250,6 +250,12 @@ python3 -I data/common/tools/validate_adversarial.py # ~7 s incl. one 6 s pg_sle
 query. Fields: the doc golden fields (`id, question, role, persona, expected_doc_ids, expected_sections,
 reference_answer, answerable, difficulty, tags, notes`) plus `expected_sql` and `expected_result`
 (encoding as data/sql/golden/golden.py; unanswerable items store the role's real 42501 error).
+Optional `acceptable_doc_ids` sits right after `expected_sections` (same rule as golden_docs R2): a visible
+doc that also fully answers the doc half; retrieving it is not penalised, not required (GX-004: TKT-009).
+Difficulty (APR-001 s4, 12 easy / 12 medium / 6 hard, 4/4/2 per role): **easy** = the doc half and the SQL
+half are independent, one doc section plus one single-table lookup, count or group-by; **medium** = the doc
+fact or rule is applied to DB rows or parameterises the SQL (one rule, one chain); **hard** = three or more
+chained steps (multi-doc chains, hypotheticals with arithmetic, banding many rows, time-window logic).
 `notes` carry the supporting lines as `QUOTE[<doc> § <section>] «verbatim»` (unanswerable: `HIDDEN[...]`).
 Patterns: doc policy threshold applied to DB rows (postmortem business-day deadlines, paging, change
 windows/freeze, purchase approval tiers, accrual/re-issue rules), ticket/postmortem docs plus own-team
@@ -259,5 +265,5 @@ finance-doc cost figure with DB costs (T-003 Manager decision 2).
 ### Verify
 ```
 python3 -I data/common/tools/build_golden_cross.py     # reruns every SQL as the role's login and rewrites the jsonl
-python3 -I data/common/tools/validate_golden_cross.py  # ~2.5 s: counts, quotes, visibility, rerun, duplicates, leakage, constraints
+python3 -I data/common/tools/validate_golden_cross.py  # ~2.5 s: counts, quotes, visibility, acceptable docs, rerun, duplicates, leakage, constraints
 ```

@@ -27,7 +27,7 @@ data/sql/load.sh                         # PGHOST=/tmp/pg PGUSER=postgres by def
 python3 data/sql/verify_rls.py           # exit 0 = all checks pass; --markdown for a table
 python3 data/sql/golden/golden.py build  # runs all 120 items as their role, writes golden_sql.jsonl
 python3 data/sql/golden/golden.py check  # exit 0 = every stored result reproduces, counts and fields OK
-sha256sum data/sql/golden_sql.jsonl      # expect 75903d034ac2ef3219d6c2f5aa35b51dde587a270ff9ff7e9dabe4aa2fcf2931
+sha256sum data/sql/golden_sql.jsonl      # expect 772e07dd46adfee4cec5b32fcd750c03b51ba1b0dfc07aab4f37a205a102e231
 ```
 Requirements: Python 3.13 (stdlib, plus PyYAML to read roles.yaml and psycopg 3 for
 `verify_rls.py`), and PostgreSQL 16. Faker is not used. Determinism has been checked on
@@ -247,8 +247,8 @@ shows up on any of them. The 5 support personas also cover both members of one t
 | `no_data` | 5 | 5 | 5 | 15 |
 | `ranking` | 3 | 6 | 4 | 13 |
 | `trap` | 2 | 6 | 2 | 10 |
+| `ambiguous` | 1 | 5 | 1 | 7 |
 | `time_series` | 1 | 3 | 3 | 7 |
-| `ambiguous` | 1 | 4 | 1 | 6 |
 | `percentile` | 2 | 3 | 0 | 5 |
 | `persona_divergent` | 3 | 2 | 0 | 5 |
 | `no_access` | 1 | 1 | 1 | 3 |

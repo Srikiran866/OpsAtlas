@@ -3,10 +3,10 @@ id: T-007
 title: Build golden_cross.jsonl (30 items)
 owner: common-data-gen
 step: 1
-status: in_progress
+status: review
 depends_on: ['T-004', 'T-005']
 needs_approval: null
-review_round: 0
+review_round: 2
 ---
 ## Goal
 Build golden_cross.jsonl (30 items), per APR-001 (work/approvals/APR-001-step-1-spec.md).
@@ -76,3 +76,41 @@ OK: all checks passed
 3. Business days ignore holidays: documented assumption, no holiday calendar exists.
 Review of T-007 is folded into T-008 (tester).
 - Manager correction (2026-12-22, after test-T-007-r1): decision 1 above was wrong. APR-001 §4 sets 40/40/20 for each set, golden_cross included. Rebalance to 12/12/6 (round 2) rather than amend the spec. Also add `acceptable_doc_ids` (GX-004: FAQ-001).
+
+
+## Round 2 (common-data-gen, 2026-12-22): rebalance after test-T-007-r1 F1 and N1
+Difficulty rule used (now in data/common/README.md): easy = doc half and SQL half independent, one section +
+one single-table lookup/count/group-by; medium = doc rule applied to DB rows or doc fact parameterises the SQL;
+hard = 3+ chained steps (multi-doc chain, hypothetical + arithmetic, banding many rows, window logic).
+- Replaced with new easy items (9; ids kept so GX-011/GX-013 overrides and mutation targets stay valid):
+  support GX-009 (RB-018 agent goodwill limit + Nov 2026 CSAT<=2 count, persona moved to sa_pay_01 so every support
+  persona has 2 items); SRE GX-015 (RB-028 fail-open limit + latest fraud-scorer incident), GX-016 (RB-033 rollback
+  time + Nov 2026 production api-gateway deploys), GX-017 (POL-010 ack target + SRE primary pages, Nov 2026 shifts),
+  GX-019 (RB-021 lag alert + 2026 event-bus incidents by severity); finance GX-022 (POL-022 top band + active
+  Nimbusfield contract), GX-023 (FAQ-013 card rule + active SaaS contracts), GX-025 (RB-039 accrual rule + Nov 2026
+  estimate rows), GX-026 (POL-021 query window + Platform Q4 2026 budget). Removed: old GX-009 (medium), GX-017
+  (medium), GX-015/016/019/022/023/025/026 (hard). Removed items were correct, only over-represented in hard.
+- Relabelled (label honestly wrong under the rule above): GX-007 medium -> easy (independent halves, one section +
+  one grouped count, same shape as the already-easy GX-004); GX-001 medium -> hard (ticket doc -> incident id ->
+  own-team merchants minus the named one -> plan rule from a second doc, 14-row list). Reason stored in each item's notes.
+- N1: GX-004 expected_doc_ids now [FAQ-001]; TKT-009 moved to new optional `acceptable_doc_ids` (it also states
+  the 3-business-day pause). Field placed right after expected_sections, as golden_docs. No other acceptable docs added:
+  none known from round 1 review; I did not run a full corpus search for second answering docs (tester may flag any).
+- Validator: [S] accepts the optional field only in that position; new [A] check (non-empty, answerable only, exists,
+  visible to persona, not expected, not HIDDEN). Mutations on temp copies: acceptable=POL-010 (invisible to support)
+  -> [A] caught; acceptable=FAQ-001 (already expected) -> [A] caught; acceptable on refusal GX-010 -> [A] caught. 3/3.
+
+### Handoff (round 2)
+- Files changed: data/common/tools/build_golden_cross.py, data/common/tools/validate_golden_cross.py,
+  data/common/golden_cross.jsonl (rebuilt), data/common/README.md.
+- Verified: `python3 -I data/common/tools/build_golden_cross.py` -> wrote 30 items;
+  `python3 -I data/common/tools/validate_golden_cross.py` -> OK: all checks passed. 30 items, 10/10/10, unanswerable
+  3 (GX-010/020/030), difficulty easy 12 / medium 12 / hard 6, per role 4/4/2 for all three roles; personas
+  sa_* 2 each, sre_01/sre_02/fin_01/fin_02 5 each; 43 QUOTE verbatim, 31 doc-visible, 1 acceptable-visible,
+  3 hidden-invisible, 27 SQL OK as role login, 3 x 42501, 30/30 reruns match, max dup ratio 0.623 (< 0.85).
+- `python3 -m pytest tests/data/test_golden_cross.py tests/data/test_counts_vs_spec.py -q -p no:cacheprovider`
+  -> 2 failed, 23 passed, 1 skipped (T-009 sample not drawn). Both failures are expected and need tester edits:
+  1. test_s4_difficulty_mix_golden_cross XPASS(strict): data now meets 12/12/6; remove the xfail marker.
+  2. test_schema_and_field_order: FIELDS check is exact, so GX-004's new optional `acceptable_doc_ids` fails it;
+     allow it right after expected_sections (as test_golden_docs.py does) and add an R2-style visibility test.
+- Open questions: none. Tester may want to re-sample the 9 new items and the 2 relabels.

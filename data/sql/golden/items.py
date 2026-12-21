@@ -600,8 +600,10 @@ item("SQL-072", SRE, "sre_02", "medium",
      "count(*) FILTER (WHERE acknowledged_at > detected_at + interval '15 minutes') AS slow_ack, "
      "round(100.0 * count(*) FILTER (WHERE acknowledged_at > detected_at + interval '15 minutes') / count(*), 1) AS pct_slow "
      "FROM incidents WHERE started_at >= '2026-01-01' AND started_at < '2027-01-01' GROUP BY severity ORDER BY severity",
-     ["incidents"], ["aggregate", "null_handling", "date_range"],
-     "Denominator = all incidents; never-acked sev4 rows (NULL) are not counted as slow.", ordered=True)
+     ["incidents"], ["aggregate", "null_handling", "date_range", "ambiguous"],
+     "Denominator = all incidents; never-acked sev4 rows (NULL) are not counted as slow (sev4 = 70.2%). "
+     "Ambiguous: excluding never-acknowledged incidents from the denominator (sev4 = 86.9%) is also "
+     "acceptable if the answer states its denominator; see eval/answer_overrides.yaml SQL-072.", ordered=True)
 
 # ---- sre hard
 item("SQL-073", SRE, "sre_01", "hard",

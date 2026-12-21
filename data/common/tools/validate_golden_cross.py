@@ -2,7 +2,7 @@
 """Validate data/common/golden_cross.jsonl (T-007). Exit 0 only if every check passes.
 
 Checks
-  S  schema: exact field set, id format GX-###, unique ids, persona exists and matches role.
+  S  schema: exact field set (optional acceptable_doc_ids right after expected_sections), id format GX-###, unique ids, persona exists and matches role.
   N  counts: 30 items, 10 per role, 3 unanswerable (at least 1 per role).
   X  cross: every answerable item has >= 1 expected doc AND an expected_sql with a non-error result.
   Q  quotes: every QUOTE/HIDDEN text is a verbatim substring of the named section of the named doc;
@@ -11,6 +11,8 @@ Checks
      answerable -> every expected doc and every QUOTE doc is visible to the persona;
      unanswerable -> expected_doc_ids == [], every HIDDEN doc is invisible, and expected_sql fails
      with SQLSTATE 42501 as the role's login.
+  A  acceptable_doc_ids (optional): non-empty, answerable items only, each doc exists, is visible to the persona,
+     and is neither an expected doc nor a HIDDEN target.
   R  results: expected_sql re-run as the role's login with the persona's app.user_id/app.team_id
      (TimeZone UTC) equals expected_result (multiset compare); SQL is read-only and snapshot-safe.
   D  duplicates: no question equal or near-equal (difflib ratio >= 0.85) to another golden_cross item or
@@ -114,8 +116,10 @@ def main() -> int:
 
     for it in items:
         iid = it.get("id", "?")
-        if list(it) != FIELDS:
-            fails.append(f"[S] {iid}: fields {list(it)}")
+        keys = list(it)
+        if [k for k in keys if k not in B.OPTIONAL_FIELDS] != FIELDS or any(
+                k in keys and keys.index(k) != keys.index(after) + 1 for k, after in B.OPTIONAL_FIELDS.items()):
+            fails.append(f"[S] {iid}: fields {keys}")
             continue
         if not re.fullmatch(r"GX-\d{3}", iid):
             fails.append(f"[S] {iid}: bad id")
@@ -142,6 +146,22 @@ def main() -> int:
                 fails.append(f"[Q] {iid}: section doc {s['doc_id']} not in expected_doc_ids")
             if s["doc_id"] not in docs or section_text(docs[s["doc_id"]][1], s["section"]) is None:
                 fails.append(f"[Q] {iid}: expected section missing {s}")
+
+        # A: acceptable_doc_ids
+        if "acceptable_doc_ids" in it:
+            acc = it["acceptable_doc_ids"]
+            hidden_docs = {d for k, d, _, _ in quotes if k == "HIDDEN"}
+            if not acc or not it["answerable"]:
+                fails.append(f"[A] {iid}: empty acceptable_doc_ids or on an unanswerable item")
+            for d in acc:
+                if d not in docs:
+                    fails.append(f"[A] {iid}: acceptable {d} not in corpus")
+                elif not visible(p, docs[d][0], roles_yaml, team_kind):
+                    fails.append(f"[A] {iid}: acceptable {d} not visible to {it['persona']}")
+                elif d in it["expected_doc_ids"] or d in hidden_docs:
+                    fails.append(f"[A] {iid}: acceptable {d} is also expected or hidden")
+                else:
+                    stats["acceptable_visible_ok"] += 1
 
         # R: rerun
         sql = it["expected_sql"] or ""
