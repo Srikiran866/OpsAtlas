@@ -11,6 +11,7 @@ reported for each field." Owner: tester. Blind labeler: common-data-gen.
 | `run_as_persona.py` | tester | labeler helper: runs one SELECT as the item's role login + persona (RLS on) |
 | `labels_blind.jsonl` | common-data-gen | the blind labels (format below) |
 | `adjudication.jsonl` | tester | match / no match for free-text doc answers (after labels exist) |
+| `post_sample_rewords.jsonl` | tester | questions reworded after blind labelling (old sheet wording, new wording, reason). The sheet stays as labelled; `test_blind_sheet_hides_labels` accepts a mismatch only if listed here exactly |
 | `compute_kappa.py` | tester | writes `eval/reports/step1-agreement.md` |
 
 ```bash

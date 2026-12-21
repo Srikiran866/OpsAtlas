@@ -225,7 +225,7 @@ ITEMS: list[dict[str, Any]] = [
     dict(
         id="GX-013", role="sre_engineer", persona="sre_01", difficulty="medium",
         tags=["policy_applied_to_db", "threshold"],
-        question="Which SEV1 and SEV2 incidents in 2026 were acknowledged later than our paging policy allows, measured from detection?",
+        question="Treating the detection time as the page time, which SEV1 and SEV2 incidents in 2026 missed the acknowledgement deadline in our paging policy?",
         docs=[("POL-010", "7. Paging and acknowledgement")],
         sql="SELECT i.incident_id, i.severity, s.name AS service, round(extract(epoch FROM i.acknowledged_at - i.detected_at) / 60.0, 1) AS ack_minutes "
             "FROM incidents i JOIN services s ON s.service_id = i.service_id WHERE i.severity IN ('sev1', 'sev2') AND i.started_at >= '2026-01-01' "

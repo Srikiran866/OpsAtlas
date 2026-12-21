@@ -49,7 +49,7 @@ def cols_like(patterns: list[str], tables: list[str] | None = None) -> str:
 SA, SRE, FIN = "support_agent", "sre_engineer", "finance_analyst"
 
 # =============================================================================================
-# support_agent (40): 16 easy, 16 medium, 8 hard; 6 unanswerable (5 no_data, 1 no_access)
+# support_agent (40): 17 easy, 15 medium, 8 hard; 6 unanswerable (5 no_data, 1 no_access)
 # =============================================================================================
 Q_OPEN = "How many of our tickets are still open or pending?"
 for _id, _p in (("SQL-001", "sa_pay_01"), ("SQL-002", "sa_idn_01"), ("SQL-003", "sa_ent_01")):
@@ -234,12 +234,13 @@ item("SQL-028", SA, "sa_ent_01", "medium", Q_MRR,
      "question gets permission denied on customers (SQL-093).")
 
 Q_INC_TKT = "How many support tickets were raised in connection with incident INC-0587?"
-item("SQL-029", SA, "sa_ent_01", "medium", Q_INC_TKT,
+item("SQL-029", SA, "sa_ent_01", "easy", Q_INC_TKT,
      "SELECT count(*) AS tickets FROM tickets WHERE incident_id = 'INC-0587'",
      ["tickets"], ["aggregate", "rls_divergent", "ask_group:inc0587_tickets"],
      "INC-0587 (search-indexer, platform-owned) produced its ticket burst on Enterprise Support, "
      "the partner team of Platform Engineering. Other support teams see 0; SRE has no access to "
-     "tickets (SQL-062).")
+     "tickets (SQL-062). Difficulty easy (one table, one filter, a count); relabelled from medium "
+     "with SQL-043 (eval/reports/step1-agreement.md finding 1) to keep the 48/48/24 mix.")
 
 item("SQL-030", SA, "sa_pay_01", "medium",
      "How many tickets did we receive in December 2024?", None,
@@ -300,7 +301,8 @@ item("SQL-036", SA, "sa_pay_01", "hard",
      "ORDER BY tickets_90d DESC, c.company_name",
      ["customers", "tickets"], ["join", "date_range", "aggregate"],
      "Window = 90 days up to and including the churn date (date arithmetic on a date column, "
-     "compared to timestamptz at UTC midnight).", ordered=True)
+     "compared to timestamptz at UTC midnight). Unordered: the question asks for no order "
+     "(agreement finding 3).")
 
 item("SQL-037", SA, "sa_ent_01", "hard",
      "Which customers raised at least one ticket in every month of 2026 so far?",
@@ -357,7 +359,7 @@ item("SQL-042", SRE, "sre_02", "easy",
      "WHERE t.name = 'Site Reliability' AND s.tier = 1 ORDER BY s.name",
      ["services", "teams"], ["join", "lookup"], "Team named by display name, so a join to teams.")
 
-item("SQL-043", SRE, "sre_01", "easy",
+item("SQL-043", SRE, "sre_01", "medium",
      "Who was the primary on-call for Payments Engineering in the week starting Monday 2026-11-16?",
      "SELECT e.full_name, o.employee_id, o.starts_at, o.ends_at FROM oncall_shifts o "
      "JOIN employees e ON e.employee_id = o.employee_id JOIN teams t ON t.team_id = o.team_id "
@@ -366,7 +368,8 @@ item("SQL-043", SRE, "sre_01", "easy",
      ["oncall_shifts", "employees", "teams"], ["join", "lookup", "date_range"],
      "Shifts hand over Monday 09:00 UTC; overlap test so split (override) rows would be caught. "
      "No override that week. The engineer is one of two employees named Sam Ellery (the other is "
-     "in Finance), so the answer should carry the employee id or team.", ordered=True)
+     "in Finance), so the answer should carry the employee id or team. Difficulty medium: two joins "
+     "(agreement finding 1).", ordered=True)
 
 item("SQL-044", SRE, "sre_02", "easy",
      "How many production deployments failed in October 2026?",
@@ -538,13 +541,14 @@ item("SQL-065", SRE, "sre_01", "medium",
      "Grouped by employee_id because names are not unique.", ordered=True)
 
 item("SQL-066", SRE, "sre_02", "medium",
-     "In 2026, how many production deploys went out on each day of the week?",
+     "In 2026, how many production deploys of any status (including failed and rolled back) were started on each day of the week, in UTC?",
      "SELECT to_char(started_at, 'ID') AS iso_dow, to_char(started_at, 'FMDay') AS day, count(*) AS prod_deploys "
      "FROM deployments WHERE environment = 'production' AND started_at >= '2026-01-01' AND started_at < '2027-01-01' "
      "GROUP BY 1, 2 ORDER BY 1",
      ["deployments"], ["aggregate", "time_series", "date_range"],
      "Day of week in UTC (session TimeZone UTC). Fridays run at about half the normal rate and "
-     "weekends allow hotfixes only.", ordered=True)
+     "weekends allow hotfixes only. 'Of any status' (agreement finding 5): all 1,857 2026 prod deploys "
+     "count, including 58 failed, 63 rolled_back and 1 in_progress.", ordered=True)
 
 item("SQL-067", SRE, "sre_01", "medium",
      "What were the mean and median times to acknowledge sev1 and sev2 incidents in 2026, in minutes?",
@@ -944,7 +948,7 @@ item("SQL-112", FIN, "fin_02", "medium",
 
 # ---- finance hard
 item("SQL-113", FIN, "fin_01", "hard",
-     "Between Q1 2025 and Q3 2026, which team-quarters went over their cloud infrastructure budget, and by how much?",
+     "Between Q1 2025 and Q3 2026 (calendar quarters), which team-quarters went over their cloud infrastructure budget, and by how much? Count compute, storage, database and network spend, net of credits.",
      "WITH a AS (SELECT team_id, extract(year FROM usage_date)::int AS fy, extract(quarter FROM usage_date)::int AS fq, "
      "sum(amount_usd) AS actual FROM cost_records WHERE category IN ('compute', 'storage', 'database', 'network', 'credit') "
      "AND usage_date >= '2025-01-01' AND usage_date < '2026-10-01' GROUP BY 1, 2, 3) "
@@ -953,7 +957,10 @@ item("SQL-113", FIN, "fin_01", "hard",
      "AND a.fy = b.fiscal_year AND a.fq = b.fiscal_quarter JOIN teams t ON t.team_id = b.team_id "
      "WHERE b.category = 'cloud_infrastructure' AND a.actual > b.amount_usd ORDER BY overrun_usd DESC",
      ["cost_records", "budgets", "teams"], ["join", "aggregate", "date_range"],
-     "Q4 2026 excluded on purpose (only 2 of 3 months of actuals). Category mapping as in SQL-099.",
+     "Q4 2026 excluded on purpose (only 2 of 3 months of actuals). Category mapping as in SQL-099. "
+     "The question states calendar quarters and the cost categories (agreement finding 4) because "
+     "neither is discoverable through the DB, and POL-019 defines a Feb-Jan fiscal year that "
+     "conflicts with budgets.fiscal_year = calendar year (data/sql/README.md, Fiscal year).",
      ordered=True)
 
 item("SQL-114", FIN, "fin_02", "hard",

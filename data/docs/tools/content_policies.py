@@ -924,6 +924,8 @@ CC-4150 came down by USD 5,500 from October after the first ledger archive parti
         body="""
 **Prepared by:** Finance and FinOps · **Fiscal year:** 1 February 2027 to 31 January 2028
 
+This document uses the Finance fiscal year above. Budget tables in the ops database are kept by calendar year and calendar quarter (Q1 = January to March), so their FY2027 rows are not the same 12 months as this allocation.
+
 ## Total envelope
 The FY2027 cloud budget is **USD 5,640,000**, up 9.3% from FY2026 (USD 5,160,000).
 

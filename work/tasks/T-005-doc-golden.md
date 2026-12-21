@@ -57,3 +57,5 @@ Build golden_docs.jsonl (120 items), per APR-001 (work/approvals/APR-001-step-1-
 
 ## Manager decision after round 2 (2026-12-22)
 Round-2 changes are the 3 review fixes, each enforced by a new validator check (A, R) with a negative test. Marked done; the tester re-verifies them in T-008 instead of a separate review round, to save a cycle.
+- 2026-12-21 doc-data-gen (T-009 findings 2, 6, pre-freeze): GD-085 easy->medium and GD-090 medium->easy (keeps finance 16/16/8); README gains a refusal-difficulty rubric (GD-075, GD-079 flagged for re-rating, unchanged); POL-019 gains a sentence that DB budget tables are by calendar year/quarter (no front-matter change). validate_golden PASS (0 errors), verify_corpus OK 150 docs, tests/data 210 passed; corpus sha256 now 1265b560...10e3aa.
+- Manager (2026-12-22): accept GD-090 medium->easy swap (one sentence, one section). GD-075/GD-079 refusal difficulty left as labelled; logged as known gap.

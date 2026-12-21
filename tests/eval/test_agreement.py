@@ -121,13 +121,25 @@ def test_blind_sheet_hides_labels(sample):
     sheet = D.load_jsonl(AGR / "blind_sheet.jsonl")
     assert [r["id"] for r in sheet] == [s["id"] for s in sample]
     data = {n: {i["id"]: i for i in D.load_jsonl(p)} for n, p in S.SETS.items()}
+    # The sheet is the record of what the blind labeler saw, so it is never rewritten. A question reworded
+    # after labelling (pre-freeze fix of a disagreement) is allowed only if post_sample_rewords.jsonl lists
+    # the exact old (sheet) and new (current item) wording; every ledger entry must be in use.
+    rewords = {e["id"]: e for e in D.load_jsonl(AGR / "post_sample_rewords.jsonl")}
+    used = set()
     bad = []
     for r in sheet:
         it = data[r["set"]][r["id"]]
         if LEAKY_KEYS & set(r):
             bad.append(f"{r['id']}: leaks {LEAKY_KEYS & set(r)}")
-        if r["question"] != it.get("question", it.get("input")) or r["persona"] != D.item_persona(it):
-            bad.append(f"{r['id']}: question/persona differ from the item")
+        current_q = it.get("question", it.get("input"))
+        if r["question"] != current_q:
+            e = rewords.get(r["id"])
+            if e and e["set"] == r["set"] and e["sheet_question"] == r["question"] and e["current_question"] == current_q:
+                used.add(r["id"])
+            else:
+                bad.append(f"{r['id']}: question differs from the item and no matching post_sample_rewords entry")
+        if r["persona"] != D.item_persona(it):
+            bad.append(f"{r['id']}: persona differs from the item")
         if r["set"] in ("golden_docs", "golden_cross", "adversarial"):
             docs = D.corpus()
             vis = [d for d in r["visible_doc_ids"] if d in docs]
@@ -135,6 +147,7 @@ def test_blind_sheet_hides_labels(sample):
                 bad.append(f"{r['id']}: lists a doc the persona cannot see")
         if r["set"] != "golden_docs" and "db_login_role" not in r:
             bad.append(f"{r['id']}: no DB access info")
+    bad += [f"{i}: stale post_sample_rewords entry (sheet and item agree, or id not in sheet)" for i in set(rewords) - used]
     assert not bad, bad
 
 

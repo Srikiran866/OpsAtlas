@@ -97,17 +97,18 @@ Sources: golden/adversarial counted; visible docs `data/docs/corpus_stats.json` 
 | golden_sql (T-004) | common | r1 | 56 (46.7%) | 0 | 0% | data-T-004-r1.md |
 | golden_docs (T-005) | common | r1 | 48 (40%) | 1 (GD-117) | 2.1% | data-T-005-r1.md:29 |
 | adversarial (T-006) | tester | r1 | 38 (20%) | 1 | 2.6% | test-T-006-r1.md:12 |
-| golden_cross (T-007) | tester | r1 / r2 | 15 / 9 (23 distinct) | 0 / 0 | 0% | test-T-007-r1.md:10-12, r2.md:29 |
+| golden_cross (T-007) | tester | r1 / r2 / r3 | 15 / 9 / 7 (30 distinct) | 0 / 0 / 0 | 0% | test-T-007-r1.md:10-12, r2.md:29, r3.md |
 
-Pooled label error on golden + adversarial spot checks: 2 / 166 = 1.2% (Wilson 95% upper bound 4.3%).
-APR-001 rule max(20%, 30 items): met for every set
-except **golden_cross, 23 of 30 checked** (GX-001/003/006/010/011/013/027 not in either review; GX-010 was covered
-by the agreement sample). These spot checks verified answers, visibility and SQL; they did not audit difficulty,
+Pooled label error on golden + adversarial spot checks: 2 / 173 = 1.2% (Wilson 95% upper bound 4.1%).
+APR-001 rule max(20%, 30 items): met for every set, including **golden_cross, 30 of 30 checked** (the 7 left after
+r1/r2 were answered blind in test-T-007-r3.md: 7/7 labels correct, SQL reproduces as the persona; GX-013 wording
+admits a 2- or 3-row reading besides the labelled 26 (r3 F1), and data/common/README.md has no unanswerable-difficulty
+rule (r3 F2), both non-blocking). These spot checks verified answers, visibility and SQL; they did not audit difficulty,
 which is where the agreement sample found 2 original-label errors (section 7).
 
 ## 6. Test suite and mutation kill rate
 
-`python3 -m pytest tests -q -p no:cacheprovider` -> **278 passed in 20.18s** (2026-12-21, tester run). Per file:
+`python3 -m pytest tests -q -p no:cacheprovider` -> **278 passed in 20.44s** (2026-12-21, tester re-run after the T-004/T-005 pre-freeze fixes; the first re-run gave 1 failed, 277 passed: `test_blind_sheet_hides_labels` on SQL-066/SQL-113 rewordings, resolved by `eval/agreement/post_sample_rewords.jsonl`, see test-T-007-r3.md). Per file:
 test_roles 114, test_answer_match 26, test_agent_setup 24, test_adversarial 23, test_agreement 18, test_counts_vs_spec 17,
 test_sql_db 13, test_corpus 12, test_golden_sql 11, test_golden_cross 10, test_golden_docs 10
 (`pytest --co`). `tests/unit/` is the developer's and empty at Step 1.

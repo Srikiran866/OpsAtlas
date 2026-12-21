@@ -743,9 +743,10 @@ add(FIN, "fin_02", Q_RD08,
 
 add(FIN, "fin_01", Q_RD09,
     "USD 1,860,000 for FY2027 (USD 155,000 a month on average), down from USD 1,920,000 in FY2026.",
-    "easy", [WT], [
+    "medium", [WT], [
         ("POL-019", "Allocation by cost center", "| CC-4150 Shared infrastructure | tm_sre | 1,860,000 | 155,000 | 1,920,000 |"),
-    ], group="RD-09")
+    ], group="RD-09",
+    comment="Difficulty medium (was easy until the T-009 agreement finding 2): the answer is one table row, which the README rubric rates medium.")
 
 add(FIN, "fin_02",
     "How much did event-bus's Q3 cost change between the preliminary and the final Q3 cloud cost reports, and why?",
@@ -782,9 +783,9 @@ add(FIN, "fin_01",
 add(FIN, "fin_02",
     "Under the FY2027 budget, what happens if a cost center overspends its monthly budget by a lot two months running?",
     "If it is more than 10% over its monthly budget for two consecutive months it must present a recovery plan, and any further spend needs CFO sign-off.",
-    "medium", [SF], [
+    "easy", [SF], [
         ("POL-019", "Contingency and reallocation rules", "A cost center more than **10% over** its monthly budget for **two consecutive months** must present a recovery plan, and any further spend needs CFO sign-off."),
-    ])
+    ], comment="Difficulty easy (was medium; rebalanced with GD-085 to keep finance at 16/16/8): one sentence in one section, no table, code or version. The split_fact tag is the doc hazard; this question needs only the rules section.")
 
 add(FIN, "fin_01",
     "Who can approve an in-year budget change request of USD 18,000?",

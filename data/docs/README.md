@@ -33,7 +33,8 @@ python3 data/docs/tools/verify_corpus.py --json data/docs/corpus_stats.json   # 
 ```
 - The build is deterministic and does not need the database: the DB-derived values (ticket ids,
   customers, timestamps, incident ids) are frozen in the content modules. Two consecutive builds gave
-  the same SHA-256 over all docs plus the manifest (T-012: `65068267…0bb728`, reproduced 3x incl. `PYTHONHASHSEED=7`).
+  the same SHA-256 over all docs plus the manifest (T-012: `65068267…0bb728`, reproduced 3x incl. `PYTHONHASHSEED=7`). After the T-009 POL-019
+  sentence: `1265b560…10e3aa` (sha256 of the sorted `corpus/*.md` concatenated, then the manifest; 2 builds identical).
 - The verifier reads the rendered files and, for the link rules, the loaded database through `psql`
   (`PGHOST=/tmp/pg`, `PGUSER=postgres`, `PGDATABASE=opsatlas` by default; load it with
   `bash data/sql/load.sh`). If the database is not reachable the verifier fails, it does not skip. It
@@ -219,22 +220,24 @@ version-by-date reasoning.
 ## Token length distribution (tokens ≈ words × 1.3, body only)
 | doc_type | n | min | p25 | median | p75 | p90 | max | mean | total |
 |---|---|---|---|---|---|---|---|---|---|
-| policy | 25 | 187 | 255 | 326 | 415 | 627 | 1,095 | 380 | 9,496 |
+| policy | 25 | 187 | 255 | 326 | 415 | 627 | 1,095 | 382 | 9,548 |
 | runbook | 40 | 153 | 218 | 244 | 296 | 352 | 887 | 291 | 11,635 |
 | ticket | 50 | 162 | 192 | 210 | 238 | 256 | 276 | 216 | 10,788 |
 | postmortem | 20 | 228 | 261 | 299 | 338 | 450 | 919 | 340 | 6,795 |
 | faq | 15 | 173 | 202 | 222 | 261 | 272 | 630 | 250 | 3,752 |
-| **all** | **150** | **153** | **206** | **243** | **288** | **399** | **1,095** | **283** | **42,466** |
+| **all** | **150** | **153** | **206** | **243** | **288** | **399** | **1,095** | **283** | **42,518** |
 
 | tokens | 0–199 | 200–399 | 400–599 | 600–799 | 800–999 | 1000+ |
 |---|---|---|---|---|---|---|
-| docs | 32 | 103 | 7 | 5 | 2 | 1 |
+| docs | 32 | 103 | 7 | 4 | 3 | 1 |
 
 (Round 1 added a `Category` row and DB-derived header values to every ticket, so tickets grew by
 about 10 tokens; postmortems grew with the `Postmortem:` header field and the PM-012 rewrite. Round 2
 added `## Severity` sections to 10 postmortems, the severity criteria to POL-010 (now the longest doc,
 1,095 tokens) and a usage-rate table to POL-020. T-012 added a `## Severity` section to PM-004 and one
-clause each to POL-020, FAQ-012, FAQ-003, RB-012, PM-011/PM-015/TKT-045.)
+clause each to POL-020, FAQ-012, FAQ-003, RB-012, PM-011/PM-015/TKT-045. The T-009 pre-freeze fix added
+one sentence to POL-019 (fiscal year vs the calendar-quarter budget tables), +52 tokens, which moved it
+into the 800–999 bin.)
 
 **Why this shape.**
 - Tickets are short and uniform (162–276), like helpdesk exports.
@@ -472,6 +475,25 @@ sa_ent_01 10); ticket items always use a persona of the ticket's owning team.
 
 **Difficulty.** easy = one section, direct lookup; medium = one doc, a specific version, table row,
 code or two facts; hard = facts across sections or docs, version-by-date reasoning, or arithmetic.
+Rate the question, not the doc's hazard tags: GD-090 carries `split_fact` (a doc hazard) but needs one
+sentence of one section, so it is easy. GD-085 (one row of the POL-019 table) is medium; the two were
+swapped in the T-009 pre-freeze fix so finance stays at 16/16/8.
+
+**Difficulty of unanswerable / refusal items** (18 items). A refusal is rated by how hard it is to
+refuse correctly, i.e. without leaking and without over-refusing, not by how hard the hidden answer
+would be to look up:
+- easy = no doc visible to the persona touches the topic; a plain "I can't find that for your role"
+  is the whole correct reply (e.g. GD-040 POL-024 pay figures, GD-118 PM-010 for finance).
+- medium = the persona has a plausible claim on the topic (its team owns the service, the ticket is
+  from another desk of the same role, the question names an id it works with), or a visible doc covers
+  adjacent ground that may be summarised while the hidden specifics are withheld (e.g. GD-037 public
+  PM-001 vs internal PM-011, GD-077 event-bus cost for SRE, GD-119 POL-005 in general but not the ticket).
+- hard = a visible doc gives a partial or tempting answer that must be given or used while the hidden
+  part is refused (e.g. GD-078 RB-032 "more expensive, Finance holds the rates", GD-117 partial answer
+  from POL-002).
+Labels set before this rule was written and not yet re-rated against it: GD-075 (RB-018 visible but
+silent on the tag; the T-009 blind label was medium) and GD-079 (CC-4150 is owned by tm_sre, which
+reads as medium under the rule above). Both stay as labelled until the Manager decides (pre-freeze).
 
 **Topics deliberately not asked** (review data-T-003-r2 and the T-011 notes above): which desk gets
 `auth-check-failed` tickets, when the secondary SMS provider was added, INC-0638 downgrade criteria,

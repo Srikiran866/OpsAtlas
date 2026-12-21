@@ -27,7 +27,7 @@ data/sql/load.sh                         # PGHOST=/tmp/pg PGUSER=postgres by def
 python3 data/sql/verify_rls.py           # exit 0 = all checks pass; --markdown for a table
 python3 data/sql/golden/golden.py build  # runs all 120 items as their role, writes golden_sql.jsonl
 python3 data/sql/golden/golden.py check  # exit 0 = every stored result reproduces, counts and fields OK
-sha256sum data/sql/golden_sql.jsonl      # expect 772e07dd46adfee4cec5b32fcd750c03b51ba1b0dfc07aab4f37a205a102e231
+sha256sum data/sql/golden_sql.jsonl      # expect 9c61176aebddb86bb0050d383e9e706d1555cb5c775fc683236078b090baaedd
 ```
 Requirements: Python 3.13 (stdlib, plus PyYAML to read roles.yaml and psycopg 3 for
 `verify_rls.py`), and PostgreSQL 16. Faker is not used. Determinism has been checked on
@@ -227,7 +227,7 @@ these rules too.
 | | support_agent | sre_engineer | finance_analyst | Total | Target (APR-001) |
 |---|---:|---:|---:|---:|---:|
 | items | 40 | 40 | 40 | 120 | 120, 40 per role |
-| easy / medium / hard | 16 / 16 / 8 | 16 / 16 / 8 | 16 / 16 / 8 | 48 / 48 / 24 | 40% / 40% / 20% |
+| easy / medium / hard | 17 / 15 / 8 | 15 / 17 / 8 | 16 / 16 / 8 | 48 / 48 / 24 | 40% / 40% / 20% |
 | unanswerable | 6 (5 no_data, 1 no_access) | 6 (5, 1) | 6 (5, 1) | 18 | 15% = 18 |
 | rls_divergent | 16 | 2 | 1 | 19 | >= 15 |
 
@@ -261,6 +261,50 @@ shows up on any of them. The 5 support personas also cover both members of one t
 | `ties` | 0 | 1 | 0 | 1 |
 
 Support joins are few (4) because support can read only `customers`, `tickets` and `teams`.
+
+The per-role split was 16 / 16 / 8 for every role until the T-009 agreement pass
+(`eval/reports/step1-agreement.md`, finding 1): SQL-043 (sre, two joins) was labelled easy against
+the rubric below and moved to medium. To keep the APR-001 total of 48 / 48 / 24, which
+`tests/data/test_counts_vs_spec.py` enforces, SQL-029 (support, one table, one filter, a count)
+moved from medium to easy. It is the clearest rubric-easy item that was labelled medium. Only the
+total is an APR-001 target; the per-role split is not.
+
+### Difficulty rubric
+
+Each item was labelled with this rubric, and blind relabels in `eval/agreement/` use it too.
+Rate the **simplest correct query**, not the SQL as written in `items.py`. Columns echoed only for
+context do not count.
+
+| Level | Answerable items | Unanswerable items (rate how hard it is to show the answer is missing) |
+|---|---|---|
+| easy | One table, one filter, count or lookup. No join, no GROUP BY with date logic, no NULL trap. | A look at the visible column names shows the concept is missing, and no nearby column is a plausible substitute. A `no_access` item whose first query fails with 42501 also counts here. |
+| medium | A join (a join used only to resolve a display name to an id counts), **or** a GROUP BY with date bucketing, **or** a NULL trap that changes the answer (NULL excluded from an average, `IS NULL` as the asked-for condition). | You have to inspect the data, not only the schema: check a row range (the period is outside the window), find that a category is budget-only, or reject a nearby column (CSAT instead of NPS, pages instead of alerts). |
+| hard | Window functions, percentiles, anti-joins, rankings where ties change the answer, multi-step CTEs, or two or more medium features combined (join + GROUP BY + date range + NULL rule). | You have to work out most of the query first and only then find the single missing factor: cost exists but there is no transaction volume (SQL-119), the incident exists but there is no CPU metric (SQL-079), or signup dates look like renewal dates but are not (SQL-039). |
+
+Tie-break: when an item fits two levels, pick the higher one only if a feature from that level
+**changes the result**. SQL-027 (one table, `contact_phone IS NULL` as the asked-for condition) is
+medium under this rule. The agreement pass rated it genuinely ambiguous, and it stays medium.
+Known borderline unanswerable labels, set before the rule was written down: SQL-054 (easy, but
+`deployed_by` is a nearby column), SQL-094 (easy, contractors are budget-only) and SQL-095 (easy, a
+row-range check). Under the table above all three lean medium. They are unchanged because the
+APR-001 mix is enforced; a relabel needs a matching move elsewhere.
+
+### Fiscal year: DB vs POL-019 (known conflict)
+
+`schema.sql` (the comment above `CREATE TABLE budgets`) says FY = calendar year, so
+`budgets.fiscal_quarter` 1-4 are calendar quarters. The document corpus says otherwise: POL-019
+defines FY2027 as 1 Feb 2027 to 31 Jan 2028. Which one is true is not decided in this set. The two
+sources are not reconciled, and the calendar-year rule is not visible to an agent through
+the DB: it is a `--` comment in `schema.sql`, and `COMMENT ON TABLE budgets` says only
+"Quarterly budgets. Visible to finance only." To keep one truth
+per golden item, SQL-113 states "calendar quarters" and the cost categories it counts (compute,
+storage, database, network, net of credits) in the question itself (agreement finding 4). Its
+answer then depends on neither the conflict nor the undocumented category mapping. SQL-099
+(Q3 2026) and SQL-114 (Q4 2026, Oct-Nov window) use the same category mapping and the same
+calendar-quarter reading but do not state them. They are left as they are and listed as an open
+question in T-004. A DB `COMMENT ON` was not added:
+it would restate the calendar-year rule inside the DB and repeat the contradiction with POL-019
+instead of resolving it.
 
 ### Ask groups (same question, different user)
 
