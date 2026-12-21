@@ -6,7 +6,7 @@ step: 1
 status: review
 depends_on: ['T-001']
 needs_approval: null
-review_round: 0
+review_round: 1
 ---
 ## Goal
 Build the 150-document corpus, per APR-001 (work/approvals/APR-001-step-1-spec.md).
@@ -62,3 +62,55 @@ Build the 150-document corpus, per APR-001 (work/approvals/APR-001-step-1-spec.m
 2. Doc vs DB cost figures: cross-domain items (T-007) must not compare finance-doc cost figures with DB costs. No reseed.
 3. Vendor-name realness check goes to the common-data-gen review.
 4. Rework round requested for roles.yaml findings F2, F3, F9 (see work/reviews/test-T-001-r1.md).
+
+## Handoff, review round 1 (filled by owner, 2026-12-21)
+Scope: Manager decision 4 (review findings F2, F3, F9 in work/reviews/test-T-001-r1.md), implemented as
+roles.yaml C-DOC-7, C-DOC-8, C-LINK-1 and C-LINK-2 (already present in roles.yaml when this round ran).
+
+- Files changed (all under data/docs/, plus this task file):
+  - `tools/content_tickets.py`, `tools/content_postmortems.py`, `tools/content_runbooks_restricted.py`,
+    `tools/content_runbooks.py`, `tools/content_policies.py` (incident ids only in the last two)
+  - `tools/build_corpus.py` (emits `db_ticket_id` / `postmortem_ref` after `hazards`; fails if missing)
+  - `tools/verify_corpus.py` (C-DOC-7, C-LINK-1, C-LINK-2, C-DOC-8, incident citations; DB via psql)
+  - `corpus/*.md` (84 docs changed: 50 tickets, 20 postmortems, 13 runbooks, POL-020), `corpus_manifest.jsonl`,
+    `corpus_stats.json`, `README.md` (new sections "Cost and pay figures" and "Links to the ops database")
+  - data/sql was only read (psql queries), not edited.
+- Verified with (command + result):
+  - `python3 data/docs/tools/build_corpus.py` twice -> same SHA-256 over docs + manifest
+    (`1ef3c81cf4a945b8ff5fe8b69c0f2017332abe631d0c279e22e26bf896a88599`). The build does not need the DB.
+  - `python3 data/docs/tools/verify_corpus.py --json data/docs/corpus_stats.json` -> `OK: 150 docs, all checks passed`
+    (exit 0) against the DB at /tmp/pg. All round-0 checks still pass (types, sensitivity, 0 allowed_roles
+    mismatches, C-DOC-1..6, hazards, near-dup separation 0.26-0.80 vs <= 0.050).
+  - Mutation check: 14 deliberate breaks of the rendered files (restored cost sentences x4, a salary line,
+    foreign db_ticket_id, wrong merchant, foreign email + company, shifted Opened, wrong severity, wrong date,
+    wrong owner, reused ref, back-dated incident citation) -> 31 failures, every break caught; then rebuilt.
+- Numbers:
+  - C-DOC-7: 4 violations found, all in restricted docs visible to SRE (RB-027, RB-032, RB-037, PM-017);
+    figures removed, no sensitivity change. Mix still 45/68/37 (30.0/45.3/24.7%), allowed_roles unchanged.
+    Cost figures now only in POL-015..POL-020 + RB-039 (restricted, tm_finance); pay figures only in POL-024
+    (restricted, tm_people, no role). 0 public/internal docs with cost or pay figures.
+  - C-LINK-1 / C-DOC-8: 50/50 ticket docs linked to 50 distinct tickets rows; team, customer (company, id,
+    plan), requester, priority, status, category and Opened (to the minute) equal the row; 0 foreign PII.
+    10 of the 50 rows carry the incident's incident_id; 48 requesters are the customer contact.
+  - C-LINK-2: 20/20 postmortems linked to 19 distinct incidents (PM-001 + PM-011 share PM-2026-016, see Q1);
+    service, owner team, start date, severity and timeline start time equal the row. 7 severities changed
+    (no incident of the old severity exists for that service); PM-010 owner tm_sre -> tm_eng_fulfillment.
+    All 53 docs citing an incident now use DB ids (INC-0578 style); every cited id exists.
+  - Tokens: total 41,193 (was 40,386); tickets 162-278.
+- Open questions:
+  1. roles.yaml C-LINK-2 says `unique: true`, but PM-001 (public report) and PM-011 (internal postmortem)
+     are the declared near-duplicate pair of ONE incident, so both carry PM-2026-016. The verifier allows a
+     shared ref only for a reciprocal near_duplicate_version pair. Manager: amend roles.yaml to
+     "unique except a declared near_duplicate_version pair" (recommended: keeps the public-vs-internal
+     version hazard and a support-vs-SRE contrast on one incident), or tell me to move PM-001 to another
+     incident (loses that pair; near_duplicate_version would drop from 14 to 12 docs, still >= 10).
+  2. Postmortem narrative durations are the story's own; only ids, date, start time, severity, service and
+     owner are DB-consistent. Every stated "mitigated" time is at or before incidents.resolved_at. Suggest
+     T-007 takes timestamps/durations from the DB, not from postmortem prose (same idea as decision 2).
+  3. The links are frozen copies of the current seed. If T-002 regenerates data/sql/seed.sql with different
+     ticket or incident rows, the verifier will fail and the links must be re-matched; please tell
+     doc-data-gen if the seed changes.
+  4. The old merchant names and CS-/MER- ids are gone; golden_docs.jsonl (T-005) does not exist yet, so
+     nothing downstream needed updating.
+
+- Manager (2026-12-21, after rework r1): accept the shared postmortem_ref for the declared near-duplicate pair PM-001/PM-011; common-data-gen amends roles.yaml C-LINK-2 to "unique except a declared near_duplicate_version pair".

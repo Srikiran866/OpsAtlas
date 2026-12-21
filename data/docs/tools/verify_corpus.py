@@ -2,15 +2,20 @@
 
 Usage:  python3 data/docs/tools/verify_corpus.py [--json data/docs/corpus_stats.json]
 
-Reads ONLY the rendered files in data/docs/corpus/ plus corpus_manifest.jsonl and roles.yaml.
+Reads ONLY the rendered files in data/docs/corpus/ plus corpus_manifest.jsonl and roles.yaml,
+and (for C-LINK-1/2 and C-DOC-8) the loaded ops database, read-only through psql:
+    psql -h $PGHOST(/tmp/pg) -U $PGUSER(postgres) -d $PGDATABASE(opsatlas)
 The allowed_roles evaluator here is a second, independent implementation of the roles.yaml
 rules (it does not import the one used by the generator), so a bug in one shows up as a mismatch.
-Exit code 1 if any check fails.
+Exit code 1 if any check fails (including: database not reachable).
 """
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import itertools
+import os
+import subprocess
 import json
 import re
 import statistics
@@ -35,6 +40,65 @@ MIN_PER_HAZARD = 10
 # Observed at build time: pairs 0.26-0.74, every other pair <= 0.05.
 SIM_SPLIT = 0.20
 REQUIRED_KEYS = ["doc_id", "title", "doc_type", "owner_team", "allowed_roles", "sensitivity", "version", "updated_at", "hazards"]
+LINK_KEYS = {"ticket": "db_ticket_id", "postmortem": "postmortem_ref"}
+
+# C-DOC-7. A "figure" is a money amount, a percentage or a relative price ("twice as much").
+FIGURE_RE = re.compile(
+    r"(?:\b(?:USD|EUR|GBP)\s?\d|[$€£]\s?\d|\d[\d,.]*\s?(?:USD|EUR|GBP|k|K|million)\b"
+    r"|\d+(?:\.\d+)?\s?(?:%|percent\b|percentage points?\b)|\b(?:twice|three times|half) as (?:much|expensive)\b)"
+)
+# Larkspur's own cost / budget / vendor-price vocabulary (sentence must also hold a figure).
+COST_RE = re.compile(
+    r"(?<![-\w])(?:cost|costs|costing|spend|spending|budget|budgets|budgeted|forecast|cloud bill|unit cost|run rate"
+    r"|loss|losses|contract value|annual commitment|committed spend|vendor price|rate card|we pay|Larkspur pays|billed (?:to us|per))\b",
+    re.I,
+)
+# Salary / compensation vocabulary (sentence must also hold a figure).
+# ("compensation" alone is not used: customers ask for compensation in tickets; that is not pay data.)
+PAY_RE = re.compile(r"\b(?:salary|salaries|pay band|pay bands|salary band|bonus|bonuses|bonus target|compensation band"
+                    r"|total compensation|on-call allowance|base pay)\b", re.I)
+
+
+def sentences(body: str) -> list[str]:
+    """Table rows and sentences; a table row counts as one unit (its header words sit in another row)."""
+    out: list[str] = []
+    for line in body.splitlines():
+        if line.startswith("|"):
+            out.append(line)
+        else:
+            out.extend(s for s in re.split(r"(?<=[.!?])\s+", line) if s.strip())
+    return out
+
+
+def cost_pay_hits(body: str) -> tuple[list[str], list[str]]:
+    cost, pay = [], []
+    for s in sentences(body):
+        if not FIGURE_RE.search(s):
+            continue
+        if PAY_RE.search(s):
+            pay.append(s.strip())
+        elif COST_RE.search(s):
+            cost.append(s.strip())
+    return cost, pay
+
+
+def psql(sql: str) -> list[list[str]]:
+    env = dict(os.environ)
+    env.setdefault("PGHOST", "/tmp/pg")
+    env.setdefault("PGUSER", "postgres")
+    env.setdefault("PGDATABASE", "opsatlas")
+    res = subprocess.run(["psql", "-X", "-A", "-t", "-F", "\t", "-v", "ON_ERROR_STOP=1", "-c", sql],
+                         capture_output=True, text=True, env=env, check=False)
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip() or "psql failed")
+    return [line.split("\t") for line in res.stdout.splitlines() if line]
+
+
+def table_cell(body: str, field: str) -> str | None:
+    m = re.search(r"^\| " + re.escape(field) + r" \| (.*?) \|$", body, re.M)
+    return m.group(1) if m else None
+
+
 TOKEN_BUCKETS = [(0, 200), (200, 400), (400, 600), (600, 800), (800, 1000), (1000, 10**9)]
 
 failures: list[str] = []
@@ -150,7 +214,7 @@ def main() -> int:
         if fm["doc_type"] == "faq":
             check(fm["sensitivity"] in {"public", "internal"}, f"C-DOC-2 {did}")
         if fm["owner_team"] == "tm_finance":
-            check(not re.search(r"[\w.+-]+@[\w-]+\.\w+", body) and "MER-" not in body, f"C-DOC-4 {did}: PII-like token in finance doc")
+            check(not re.search(r"[\w.+-]+@[\w-]+\.\w+", body) and "MER-" not in body and not re.search(r"CUS-\d{5}", body), f"C-DOC-4 {did}: PII-like token in finance doc")
         for email in re.findall(r"[\w.+-]+@([\w.-]+)", body):
             check(email.endswith(".example"), f"{did}: email domain not .example: {email}")
     cost_reports = [d for d, (fm, _) in docs.items() if fm["owner_team"] == "tm_finance" and fm["doc_type"] == "policy" and fm["sensitivity"] == "restricted"]
@@ -160,6 +224,150 @@ def main() -> int:
     for did, team in ticket_team.items():
         sibs = manifest[did]["siblings"]
         check(any(s in ticket_team and ticket_team[s] != team for s in sibs), f"C-DOC-6 {did}: no cross-team sibling")
+
+    # C-DOC-7: Larkspur's own cost/budget/vendor-price figures only in restricted finance-owned docs;
+    # salary/compensation figures only in restricted non-finance policies visible to no role.
+    cdoc7 = {"docs_with_cost_figures": [], "docs_with_pay_figures": []}
+    for did, (fm, body) in docs.items():
+        cost, pay = cost_pay_hits(fm["title"] + "\n" + body)
+        if cost:
+            cdoc7["docs_with_cost_figures"].append(did)
+            check(fm["sensitivity"] == "restricted" and fm["owner_team"] == "tm_finance",
+                  f"C-DOC-7 {did} ({fm['sensitivity']}, {fm['owner_team']}): cost/budget figure outside a restricted finance doc: {cost[0][:120]!r}")
+        if pay:
+            cdoc7["docs_with_pay_figures"].append(did)
+            check(fm["sensitivity"] == "restricted" and fm["doc_type"] == "policy" and kinds[fm["owner_team"]] != "finance"
+                  and fm["allowed_roles"] == [],
+                  f"C-DOC-7 {did}: salary/compensation figure outside a no-role restricted policy: {pay[0][:120]!r}")
+
+    # Link keys present on exactly the doc types that need them
+    for did, (fm, _) in docs.items():
+        want = LINK_KEYS.get(fm["doc_type"])
+        for key in LINK_KEYS.values():
+            check((key in fm) == (key == want), f"{did}: front matter key {key} {'missing' if key == want else 'not allowed'}")
+
+    # C-LINK-1, C-LINK-2, C-DOC-8 and incident references, checked against the database
+    link_stats: dict[str, Any] = {}
+    try:
+        db_tickets = {r[0]: r for r in psql(
+            "select t.ticket_id, t.team_id, t.customer_id, coalesce(t.requester_email,''), t.subject, t.category, t.priority, t.status,"
+            " to_char(t.created_at at time zone 'UTC','YYYY-MM-DD HH24:MI'), coalesce(s.name,''), coalesce(t.incident_id,''),"
+            " c.company_name, c.plan, c.contact_name, c.contact_email, coalesce(c.contact_phone,''), c.team_id"
+            " from tickets t join customers c on c.customer_id = t.customer_id left join services s on s.service_id = t.service_id"
+            " where t.ticket_id in (" + ",".join("'" + fm["db_ticket_id"].replace("'", "") + "'" for fm, _ in docs.values() if fm.get("db_ticket_id")) + ")")}
+        incidents = {r[0]: r for r in psql(
+            "select i.incident_id, s.name, s.owner_team, i.severity, to_char(i.started_at at time zone 'UTC','YYYY-MM-DD'),"
+            " to_char(i.started_at at time zone 'UTC','HH24:MI'), coalesce(i.postmortem_ref,''), i.postmortem_required::text,"
+            " to_char(i.resolved_at at time zone 'UTC','YYYY-MM-DD HH24:MI')"
+            " from incidents i join services s on s.service_id = i.service_id")}
+        companies = {r[0]: r[1] for r in psql("select company_name, customer_id from customers")}
+        db_ok = True
+    except (RuntimeError, FileNotFoundError) as e:
+        check(False, f"database not reachable for C-LINK-1/2 and C-DOC-8 checks ({e}); load it with: bash data/sql/load.sh")
+        db_ok = False
+    if db_ok:
+        by_ref = {r[6]: r for r in incidents.values() if r[6]}
+        stamp_re = re.compile(r"(\d{4}-\d\d-\d\d \d\d:\d\d) UTC")
+        used: dict[str, str] = {}
+        linked_incident_tickets = 0
+        for did, (fm, body) in sorted(docs.items()):
+            if fm["doc_type"] != "ticket":
+                continue
+            tid = str(fm.get("db_ticket_id", ""))
+            check(tid not in used, f"C-LINK-1 {did}: db_ticket_id {tid} also used by {used.get(tid)}")
+            used[tid] = did
+            row = db_tickets.get(tid)
+            check(row is not None, f"C-LINK-1 {did}: db_ticket_id {tid} not in tickets")
+            if row is None:
+                continue
+            (_, team, cust, req_email, _subject, category, priority, status, created, svc_name, inc_id,
+             company, plan, contact_name, contact_email, contact_phone, cust_team) = row
+            check(team == fm["owner_team"], f"C-LINK-1 {did}: owner_team {fm['owner_team']} != tickets.team_id {team}")
+            check(cust_team == fm["owner_team"], f"C-DOC-8 {did}: customer {cust} belongs to {cust_team}, doc owner {fm['owner_team']}")
+            check(table_cell(body, "Ticket") == tid and fm["title"].startswith(tid + ":"), f"C-LINK-1 {did}: ticket id in body/title != {tid}")
+            check(table_cell(body, "Merchant") == f"{company} ({cust}), {plan.capitalize()} plan",
+                  f"C-LINK-1 {did}: Merchant cell {table_cell(body, 'Merchant')!r} != {company} ({cust}), {plan}")
+            check(table_cell(body, "Opened") == f"{created} UTC", f"C-LINK-1 {did}: Opened {table_cell(body, 'Opened')} != {created} UTC")
+            check(str(fm["updated_at"]) >= created[:10], f"C-LINK-1 {did}: updated_at before the ticket was opened")
+            check(table_cell(body, "Status") == status.capitalize(), f"C-LINK-1 {did}: Status != {status}")
+            check(table_cell(body, "Priority") == priority.capitalize(), f"C-LINK-1 {did}: Priority != {priority}")
+            check(table_cell(body, "Category") == category, f"C-LINK-1 {did}: Category != {category}")
+            if svc_name:
+                check((table_cell(body, "Service") or "").split(" ")[0] == svc_name, f"C-LINK-1 {did}: Service cell does not start with {svc_name}")
+            # PII: only this ticket's requester and this customer's contact values
+            for em in set(re.findall(r"[\w.+-]+@[\w.-]+\.\w+", body)):
+                check(em in {req_email, contact_email}, f"C-DOC-8 {did}: email {em} is not this ticket's requester/customer contact")
+            req_cell = table_cell(body, "Requester") or ""
+            if ", " in req_cell:
+                name, em = req_cell.rsplit(", ", 1)
+                check(em == req_email and name == contact_name and req_email == contact_email,
+                      f"C-LINK-1 {did}: Requester {req_cell!r} does not match tickets.requester_email/customer contact")
+            else:
+                check(req_cell == req_email, f"C-LINK-1 {did}: Requester {req_cell!r} != {req_email}")
+            for cid in set(re.findall(r"CUS-\d{5}", body)):
+                check(cid == cust, f"C-DOC-8 {did}: mentions another customer {cid}")
+            rest = body.replace(company, " ")
+            others = [c for c in companies if c != company and re.search(r"(?<![\w-])" + re.escape(c) + r"(?![\w-])", rest)]
+            check(not others, f"C-DOC-8 {did}: names another customer {others[:3]}")
+            # plausible dates: notes never before opening; incident references consistent with the row
+            for s in stamp_re.findall(body):
+                check(s >= created, f"C-LINK-1 {did}: timestamp {s} before the ticket was opened ({created})")
+            if inc_id:
+                linked_incident_tickets += 1
+                check(inc_id in body, f"C-LINK-1 {did}: DB row is linked to {inc_id} but the doc does not mention it")
+            for ref in set(re.findall(r"INC-\d{4}\b", body)):
+                inc = incidents.get(ref)
+                check(inc is not None, f"{did}: incident {ref} not in incidents")
+                if inc:
+                    check(inc[4] <= created[:10] and created <= (dt.datetime.strptime(inc[8], "%Y-%m-%d %H:%M") + dt.timedelta(days=3)).strftime("%Y-%m-%d %H:%M"),
+                          f"C-LINK-1 {did}: opened {created} outside {ref} window ({inc[4]} .. resolved {inc[8]} + 3 days)")
+        link_stats["tickets_linked"] = len(used)
+        link_stats["tickets_whose_db_row_links_the_incident"] = linked_incident_tickets
+
+        # C-LINK-2
+        pm_by_ref: dict[str, list[str]] = defaultdict(list)
+        for did, (fm, body) in sorted(docs.items()):
+            if fm["doc_type"] != "postmortem":
+                continue
+            ref = str(fm.get("postmortem_ref", ""))
+            pm_by_ref[ref].append(did)
+            inc = by_ref.get(ref)
+            check(inc is not None, f"C-LINK-2 {did}: postmortem_ref {ref} not in incidents")
+            if inc is None:
+                continue
+            inc_id, svc, svc_owner, sev, start_date, start_hm, _, required, _resolved = inc
+            check(required == "true", f"C-LINK-2 {did}: incident {inc_id} has postmortem_required false")
+            m = re.search(r"\*\*Incident:\*\* (\S+) · \*\*Postmortem:\*\* (\S+) · \*\*Severity:\*\* (SEV\d)[^·]* · "
+                          r"\*\*Service:\*\* ([\w-]+)[^·]*(?: · \*\*Also affected:\*\* [^·]+)? · \*\*Date:\*\* (\d{4}-\d\d-\d\d)", body)
+            check(m is not None, f"C-LINK-2 {did}: incident header line missing or malformed")
+            if m:
+                check(m.group(1) == inc_id and m.group(2) == ref, f"C-LINK-2 {did}: header names {m.group(1)}/{m.group(2)}, DB {inc_id}/{ref}")
+                check(m.group(3) == sev.upper(), f"C-LINK-2 {did}: severity {m.group(3)} != {sev}")
+                check(m.group(4) == svc, f"C-LINK-2 {did}: service {m.group(4)} != {svc}")
+                check(m.group(5) == start_date, f"C-LINK-2 {did}: date {m.group(5)} != {start_date}")
+            check(fm["owner_team"] == svc_owner, f"C-LINK-2 {did}: owner_team {fm['owner_team']} != services.owner_team {svc_owner}")
+            check(str(fm["updated_at"]) >= start_date, f"C-LINK-2 {did}: updated_at before the incident")
+            tl = section_text(body, "Timeline (UTC)")
+            if tl:
+                first = re.search(r"^\| (\d\d:\d\d)", tl, re.M)
+                check(first is not None and first.group(1) == start_hm, f"C-LINK-2 {did}: timeline starts {first.group(1) if first else None}, DB started {start_hm}")
+        shared = {ref: ids for ref, ids in pm_by_ref.items() if len(ids) > 1}
+        for ref, ids in shared.items():
+            # roles.yaml says unique; the only exception allowed here is one incident written up twice as a
+            # declared near_duplicate_version pair (public report + internal postmortem). Reported in stats.
+            ok_pair = len(ids) == 2 and manifest[ids[0]]["hazard_notes"].get("near_duplicate_version", {}).get("pair") == ids[1]
+            check(ok_pair, f"C-LINK-2: postmortem_ref {ref} shared by {ids}")
+        link_stats["postmortems_linked"] = sum(len(v) for v in pm_by_ref.values())
+        link_stats["distinct_postmortem_refs"] = len(pm_by_ref)
+        link_stats["postmortem_refs_shared_by_near_duplicate_pair"] = shared
+
+        # every incident ID mentioned anywhere exists; non-ticket docs that cite it were written after it started
+        for did, (fm, body) in docs.items():
+            for ref in set(re.findall(r"INC-\d{4}\b", fm["title"] + body)):
+                inc = incidents.get(ref)
+                check(inc is not None, f"{did}: incident {ref} not in incidents")
+                if inc and fm["doc_type"] != "ticket":
+                    check(str(fm["updated_at"]) >= inc[4], f"{did}: updated_at {fm['updated_at']} before cited {ref} ({inc[4]})")
 
     # hazards
     hazard_counts = Counter(h for fm, _ in docs.values() for h in fm["hazards"])
@@ -259,6 +467,8 @@ def main() -> int:
         "support_persona_visible_docs": per_persona_team,
         "no_role_docs": no_role,
         "finance_restricted_policies": cost_reports,
+        "c_doc_7": cdoc7,
+        "db_links": link_stats,
         "hazard_counts": {h: hazard_counts[h] for h in HAZARDS},
         "docs_with_any_hazard": sum(bool(fm["hazards"]) for fm, _ in docs.values()),
         "hazards_per_doc": dict(Counter(len(fm["hazards"]) for fm, _ in docs.values())),

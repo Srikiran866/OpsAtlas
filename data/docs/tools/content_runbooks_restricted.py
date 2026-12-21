@@ -97,7 +97,7 @@ _FAILOVER_V4 = derive(
         },
     },
     replace=[
-        ("**RTO target:** 15 minutes", "**RTO target:** 10 minutes · **Changed after:** INC-2026-0612"),
+        ("**RTO target:** 15 minutes", "**RTO target:** 10 minutes · **Changed after:** INC-0525"),
         ("its replay lag is below **64 MB**.", "its replay lag is below **16 MB**."),
         ("4. Promote it: `pgctl promote --node pg-replica-a`.",
          "4. Drain the connection pools so clients fail fast instead of hanging: `pgctl pool drain --all`.\n"
@@ -169,7 +169,7 @@ payment, refund, fee and payout events. It raises `LDG-2207 balance_mismatch` wh
 
 ## Common causes
 1. A posting failed with `LDG-5002 posting_lock_timeout` and was not retried.
-2. An event was posted twice (see INC-2026-0430).
+2. An event was posted twice (see INC-0610).
 3. A manual adjustment was made in Atlas Console without a matching ledger entry.
 
 ## Investigation
@@ -194,14 +194,14 @@ If the mismatch for one merchant is above **USD 1,000**, place that merchant's p
         owner_team="tm_eng_payments",
         sensitivity="restricted",
         version="2.3",
-        updated_at="2026-02-02",
+        updated_at="2026-03-23",
         hazards=["whole_table", "exact_code_or_id"],
         hazard_notes={
             "whole_table": {"section": "Routing profiles", "min_rows": 4},
             "exact_code_or_id": {"codes": ["PAY-5031", "route-profile-b", "acq-corvane-eu"]},
         },
         body="""
-**Owner:** Payments Engineering · **Service:** payments-api · **Changed after:** INC-2026-0114
+**Owner:** Payments Engineering · **Service:** payments-api · **Changed after:** INC-0578
 
 ## Trigger
 More than 2% of authorisations end in `PAY-5031 acquirer_timeout` over 5 minutes, or the acquirer status
@@ -215,8 +215,8 @@ page reports an incident.
 | route-profile-c | 85% | 0% | 15% | Corvane EU endpoint degraded |
 | route-profile-d | 0% | 0% | 100% | Both Corvane endpoints down (higher fees, see note) |
 
-Note: acq-backup-halden costs 0.15 percentage points more per transaction and does not support
-stored-credential renewals, so subscription renewals will fail while profile d is active.
+Note: acq-backup-halden charges a higher per-transaction rate (the rate is in the Finance vendor register,
+not in this runbook) and does not support stored-credential renewals, so subscription renewals will fail while profile d is active.
 
 ## Steps
 1. Identify which endpoint times out from the `acquirer` label on the timeout metric.
@@ -246,7 +246,7 @@ Do not raise the client timeout above 8 seconds; checkout pages time out at 10 s
             "exact_code_or_id": {"codes": ["FRD-7001", "FRD-7003"]},
         },
         body="""
-**Owner:** Payments Engineering · **Service:** fraud-scorer · **Changed after:** INC-2026-0925
+**Owner:** Payments Engineering · **Service:** fraud-scorer · **Changed after:** INC-0796
 
 ## How fail-open works
 payments-api asks fraud-scorer for a risk score on every authorisation. If no score arrives within
@@ -281,7 +281,7 @@ checkout working when the scorer is slow.
         hazards=["exact_code_or_id"],
         hazard_notes={"exact_code_or_id": {"codes": ["PYO-6020", "PYO-6012", "BF-"]}},
         body="""
-**Owner:** Payments Engineering · **Service:** payout-scheduler · **Changed after:** INC-2026-0519
+**Owner:** Payments Engineering · **Service:** payout-scheduler · **Changed after:** INC-0481
 
 ## Trigger
 The bank returns the daily payout file with status `REJECTED`. payout-scheduler raises
@@ -346,9 +346,9 @@ one at once. Every session is logged out. Declare a SEV1 and involve the Securit
         version="1.3",
         updated_at="2026-03-09",
         hazards=["exact_code_or_id"],
-        hazard_notes={"exact_code_or_id": {"codes": ["AUTH-1203", "INC-2026-0227"]}},
+        hazard_notes={"exact_code_or_id": {"codes": ["AUTH-1203", "INC-0519"]}},
         body="""
-**Owner:** Identity Engineering · **Service:** auth-service · **Changed after:** INC-2026-0227
+**Owner:** Identity Engineering · **Service:** auth-service · **Changed after:** INC-0519
 
 ## Background
 Refresh tokens are single-use. When a used refresh token is presented again, auth-service revokes the
@@ -382,7 +382,7 @@ many events for different users are a possible token theft.
             "exact_code_or_id": {"codes": ["MFA-3301", "MFA-3307"]},
         },
         body="""
-**Owner:** Identity Engineering · **Service:** mfa-sender · **Changed after:** INC-2026-0828
+**Owner:** Identity Engineering · **Service:** mfa-sender · **Changed after:** INC-0814
 
 ## Alerts
 - `MFA-3301 sms_provider_throttled`: the provider returns throttling errors for more than 5% of messages over 5 minutes.
@@ -405,8 +405,8 @@ many events for different users are a possible token theft.
 4. Switch back once the primary has been healthy for 1 hour.
 
 ## Notes
-Tallyhop SMS costs about twice as much per message. Failover for more than 24 hours must be reported to
-Finance and FinOps for the budget forecast.
+Tallyhop SMS is the more expensive provider per message (Finance holds the rates). Failover for more than
+24 hours must be reported to Finance and FinOps for the budget forecast.
 """,
     ),
     dict(
@@ -426,7 +426,7 @@ Finance and FinOps for the budget forecast.
             },
         },
         body="""
-**Owner:** Platform Engineering · **Service:** api-gateway · **Changed after:** INC-2026-0422
+**Owner:** Platform Engineering · **Service:** api-gateway · **Changed after:** INC-0638
 
 ## Alerts
 - `GW-0502 upstream_bad_gateway` above 1% of requests for 3 minutes.
@@ -528,7 +528,7 @@ than 45 minutes, check services with short-lived database credentials; they may 
             "exact_code_or_id": {"codes": ["EVB-0007", "evb-broker-4"]},
         },
         body="""
-**Owner:** Site Reliability · **Service:** event-bus · **Changed after:** INC-2026-1118
+**Owner:** Site Reliability · **Service:** event-bus · **Changed after:** INC-0763
 
 ## When
 A broker host has failed permanently, or `EVB-0007 broker_disk_failed` has fired.
@@ -546,7 +546,7 @@ A broker host has failed permanently, or `EVB-0007 broker_disk_failed` has fired
 
 ## Disk usage alarms
 If any other broker's disk is above **85%**, do not start the reassignment: the extra replication traffic can
-fill it. First shorten retention on the largest non-critical topic to 24 hours, as done in INC-2026-1118.
+fill it. First shorten retention on the largest non-critical topic to 24 hours, as done in INC-0763.
 """,
     ),
     dict(
@@ -576,8 +576,8 @@ Dropped telemetry hides incidents. Alerts based on missing data may stay silent.
 4. Note the time window of lost telemetry in any incident open at that time.
 
 ## Cost note
-Ingestion is billed per GB by Glintmetrics. A service that logs at debug level for a full day costs roughly
-USD 1,100 extra; FinOps reviews the cap list monthly.
+Ingestion is billed per GB by Glintmetrics, so a service left at debug level for a full day shows up on the
+monthly bill. FinOps reviews the cap list monthly; the cost figures are in the Finance cost reports, not here.
 """,
     ),
     dict(
@@ -590,14 +590,14 @@ USD 1,100 extra; FinOps reviews the cap list monthly.
         updated_at="2026-12-14",
         hazards=["exact_code_or_id", "split_fact"],
         hazard_notes={
-            "exact_code_or_id": {"codes": ["ORD-5133", "INC-2026-1207", "dup_candidates"]},
+            "exact_code_or_id": {"codes": ["ORD-5133", "INC-0906", "dup_candidates"]},
             "split_fact": {
                 "sections": ["Detecting duplicates", "Refunding the buyer"],
                 "fact": "Duplicates are orders with the same cart hash within 120 seconds ('Detecting duplicates'); only the later order is cancelled and refunded, and refunds go through payments-api, never the ledger directly ('Refunding the buyer').",
             },
         },
         body="""
-**Owner:** Fulfilment Engineering · **Service:** order-service · **Changed after:** INC-2026-1207
+**Owner:** Fulfilment Engineering · **Service:** order-service · **Changed after:** INC-0906
 
 ## Detecting duplicates
 order-service flags `ORD-5133 duplicate_order_suspected` when two orders from the same buyer session
@@ -615,7 +615,7 @@ Cancelling a captured order triggers a refund through payments-api automatically
 directly in ledger-service; it would not reach the card network.
 
 ## Prevention
-Since INC-2026-1207, the checkout client sends an idempotency key per cart. Old app versions do not,
+Since INC-0906, the checkout client sends an idempotency key per cart. Old app versions do not,
 which is why the 120-second check remains.
 """,
     ),
@@ -669,9 +669,9 @@ Untagged spend above 3% blocks the close. Ask SRE to tag the resources; do not g
         version="1.2",
         updated_at="2026-11-12",
         hazards=["exact_code_or_id"],
-        hazard_notes={"exact_code_or_id": {"codes": ["ETL-7705", "ETL-7712", "INC-2026-1102"]}},
+        hazard_notes={"exact_code_or_id": {"codes": ["ETL-7705", "ETL-7712", "INC-0780"]}},
         body="""
-**Owner:** Platform Engineering · **Service:** reporting-etl · **Changed after:** INC-2026-1102
+**Owner:** Platform Engineering · **Service:** reporting-etl · **Changed after:** INC-0780
 
 ## Alerts
 - `ETL-7705 partition_late`: a daily partition has not landed by 04:00 UTC.

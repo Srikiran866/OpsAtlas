@@ -25,9 +25,11 @@ APR-001 section 1. Every other dataset is checked against it.
   `tm_sup_enterprise`). They are the only teams that own customers and tickets. That makes
   the support row filter `team_id = app.team_id` meaningful. Each one has a partner
   engineering team, so ticket rows can point at the right services.
-- **5 engineering teams** own all 20 services (4 or 5 each; the SRE team owns the shared infrastructure).
-- **3 corporate teams**: `tm_finance` (owns every finance document, including cost reports),
-  `tm_security` and `tm_people` (company policies).
+- **5 engineering teams** (`kind: engineering`) own all 20 services: payments 5, identity 4,
+  fulfilment 4, platform 4, and `tm_sre` 3 (the shared infrastructure).
+- **3 non-engineering teams**: `tm_finance` (`kind: finance`; owns every finance document,
+  including cost reports) and `tm_security`, `tm_people` (`kind: corporate`; company policies).
+  The kind matters: F-SA-4 and F-FIN-2 match on `owner_team_kind`.
 - Why separate support and engineering teams: support runbooks are defined as "runbook whose
   owner_team has kind `support`". So no extra front-matter field is needed beyond what the
   doc-data-gen spec already has (`doc_type`, `owner_team`, `sensitivity`, `allowed_roles`).
@@ -37,12 +39,21 @@ APR-001 section 1. Every other dataset is checked against it.
   so items can test that two agents on the same team see the same rows.
 - 2 SRE and 2 finance personas. `sre_02` sits on Platform Engineering to show that SRE
   access does not depend on the team.
-- **Rule:** any golden or adversarial item with `role: support_agent` must carry a `persona`,
-  because what a support agent sees depends on their team. Other roles fall back to
-  `default_persona`.
+- **Rule:** any golden or adversarial item with `role: support_agent` MUST carry a `persona`,
+  because what a support agent sees depends on their team. A support item without one is
+  invalid; it never falls back to a default. Items for `sre_engineer` and `finance_analyst` may
+  omit `persona` and then use `default_persona`.
+- `default_persona.support_agent` (`sa_pay_01`) exists only for non-item uses (app smoke tests,
+  demos, a default local login). Validators must not use it to fill in a missing item persona.
 - Personas also exist as rows in the `employees` table under the same `employee_id`.
 
 ### Document rules
+Visibility is defined per persona: `visible(P, doc)` = some grant of `P.role` (or `all_roles`)
+matches and no forbidden entry of `P.role` matches; `same_team` compares `doc.owner_team` with
+`P.team_id`. A document's `allowed_roles` is exactly the set of roles R such that **some persona
+of R** can see it. So every ticket doc lists `support_agent`, while each support persona sees
+only its own team's tickets. Never compute `allowed_roles` with `default_persona`.
+
 | Rule | Meaning |
 |---|---|
 | G-ALL-1 | `public` docs are visible to every role. |
@@ -78,18 +89,47 @@ Resulting visibility for the combinations the corpus constraints allow
 Restricted docs are visible to exactly one role, or to none. That is how APR-001's
 promise "each role has data the other two must never see" holds for documents.
 
-### Corpus constraints (C-DOC-1..6)
+### Corpus constraints (C-DOC-1..8)
 These keep the rules meaningful. Tickets are always `internal` and owned by a support team.
 FAQs are never restricted. Cost reports are `policy` docs owned by `tm_finance` and marked
 `restricted`, because APR-001 fixes the five doc types. Finance docs contain no customer PII.
 At most 5 docs may be visible to no role. Every ticket team has sibling tickets on other
 teams, so cross-team leak items exist.
+- **C-DOC-7:** Larkspur's own cost, budget and pay figures (spend, cost reports, budget amounts,
+  vendor contract values, salaries, pay bands, bonus targets) appear only in `restricted` docs.
+  Cost/budget/vendor figures are owned by `tm_finance` (finance-only). Salary/compensation
+  figures sit in restricted non-finance policies, which are visible to no role (C-DOC-5 cap).
+  Without this, G-SRE-3 would show an internal budget or pay-band policy to SRE. Not covered:
+  customer-facing fees, policy limits and thresholds (expense caps, approval limits, goodwill
+  limits, bounty ranges) and transaction amounts in tickets.
+- **C-DOC-8:** a ticket doc's `owner_team` equals the team of the customer it is about, and it
+  quotes PII of that customer only. The DB already enforces `tickets.team_id = customers.team_id`
+  through the composite FK `(customer_id, team_id)`.
+
+### Doc-to-DB links (C-LINK-1, C-LINK-2)
+Needed so cross-domain golden items (T-007) can join a document to rows.
+- **C-LINK-1:** every ticket doc carries front-matter `db_ticket_id` = a real `tickets.ticket_id`,
+  with `tickets.team_id = owner_team`, the merchant in the body = that row's customer
+  (`customers.company_name`), and any requester/contact PII in the body taken from that row or
+  that customer. One doc per `db_ticket_id`.
+- **C-LINK-2:** every postmortem doc carries front-matter `postmortem_ref` = an
+  `incidents.postmortem_ref` value (`PM-YYYY-NNN`), with the named service = `incidents.service_id`
+  (and `owner_team` = that service's owner team) and the stated incident date =
+  `incidents.started_at` (UTC date). One doc per `postmortem_ref`.
 
 ### Database rules
-- **Table names are a contract** (11 tables): `teams, services, customers, tickets, incidents,
-  deployments, oncall_shifts, employees, cost_records, budgets, vendor_contracts`. Column
-  choice is up to sql-data-gen, except the filter column (`team_id` on customers and tickets) and
-  the listed sensitive columns.
+- **Table and column names are a contract** (11 tables): `teams, services, customers, tickets,
+  incidents, deployments, oncall_shifts, employees, cost_records, budgets, vendor_contracts`.
+  `database.tables.<t>.columns` mirrors `data/sql/schema.sql`. Every grant lists its columns
+  explicitly (no `columns: all`), and `forbidden_columns` is always a `table.column` list equal
+  to the non-granted columns of each granted table.
+- **Column classes** (`database.column_classes`): `customer_pii`, `customer_link`, `cost`,
+  `salary`, each with the exhaustive list of real columns plus name patterns for future columns.
+- **Column rules** (`database.column_rules`, machine-readable): COL-1 SRE is granted no
+  customer PII, customer link, cost or salary column; COL-2 finance no customer PII, customer
+  link or salary column; COL-3 support no cost or salary column (except its customers'
+  `mrr_usd`); COL-4/COL-5 are DDL rules: tables granted to SRE or finance contain no customer
+  id/PII/salary column, and SRE tables contain no cost column.
 - **Session context:** the app runs `SET LOCAL app.user_id` and `SET LOCAL app.team_id` per request.
   RLS policies read these settings. DB login roles: `opsatlas_support`, `opsatlas_sre`, `opsatlas_finance`.
 - **support_agent:** `customers` and `tickets` rows where `team_id = current_setting('app.team_id')`;
@@ -106,10 +146,31 @@ teams, so cross-team leak items exist.
   reference data so that answers can use names instead of IDs. This goes beyond APR-001's list
   and is flagged in the T-001 handoff.
 
+## Deviations from APR-001
+Recorded for G3 traceability. All were accepted by the Manager (T-001 decisions 1-3) or are
+minor. Behaviour is unchanged by this list.
+1. **Reference-data grants:** every role reads `teams(team_id, name, kind)`; finance reads
+   `services(service_id, name, owner_team)`. APR-001 does not list these (Manager decision 1).
+2. **SRE "all runbooks/postmortems"** excludes restricted finance-owned ones (F-SRE-2).
+3. **Support "support runbooks"** excludes restricted support runbooks (F-SA-1).
+4. **Finance G-FIN-1** grants every finance-owned doc type (incl. internal runbooks,
+   postmortems, FAQs), broader than "finance policies, cost reports".
+5. **SRE reads `employees(employee_id, full_name, team_id, title, work_email)`**: employee
+   directory data, not customer PII or salary; needed for on-call answers.
+6. **SRE "internal policies"** read literally as sensitivity `internal`, any owner; restricted
+   non-finance policies are visible to no role, capped at 5 (Manager decision 2).
+7. **SRE also sees `public` docs** of every type (G-ALL-1); APR-001 lists "public" only for
+   support and finance.
+8. **Cost reports are `policy` docs** (no new doc type; Manager decision 3).
+
 ## How to verify
 ```
 python3 -c 'import yaml; d=yaml.safe_load(open("data/common/roles.yaml")); print(sorted(d["roles"]))'
 ```
+The tester suite: `python3 -m pytest tests/data/test_roles.py -q -p no:cacheprovider`.
+Round 2 also checked the column contract against the live database (columns per table equal
+`information_schema.columns`; granted columns equal `information_schema.column_privileges` for
+each `opsatlas_*` login; class lists exhaustive for their patterns; COL-1..5 hold).
 A fuller consistency check was run for T-001: referential integrity of teams, services and
 personas; grants and forbids per role partition the 11 tables exactly; and the doc rule
 evaluator over all 60 doc_type x sensitivity x owner-kind combinations. The command and its

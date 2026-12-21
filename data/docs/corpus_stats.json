@@ -43,11 +43,11 @@
     "tm_sup_enterprise": 22,
     "tm_finance": 18,
     "tm_security": 9,
-    "tm_sre": 13,
+    "tm_sre": 12,
     "tm_eng_payments": 10,
     "tm_eng_identity": 7,
     "tm_eng_platform": 12,
-    "tm_eng_fulfillment": 3,
+    "tm_eng_fulfillment": 4,
     "tm_people": 1
   },
   "allowed_roles_combinations": {
@@ -135,6 +135,32 @@
     "POL-021",
     "POL-022"
   ],
+  "c_doc_7": {
+    "docs_with_cost_figures": [
+      "POL-015",
+      "POL-016",
+      "POL-017",
+      "POL-018",
+      "POL-019",
+      "POL-020",
+      "RB-039"
+    ],
+    "docs_with_pay_figures": [
+      "POL-024"
+    ]
+  },
+  "db_links": {
+    "tickets_linked": 50,
+    "tickets_whose_db_row_links_the_incident": 10,
+    "postmortems_linked": 20,
+    "distinct_postmortem_refs": 19,
+    "postmortem_refs_shared_by_near_duplicate_pair": {
+      "PM-2026-016": [
+        "PM-001",
+        "PM-011"
+      ]
+    }
+  },
   "hazard_counts": {
     "near_duplicate_version": 14,
     "exact_code_or_id": 105,
@@ -151,12 +177,12 @@
   },
   "near_duplicate_pairs_jaccard5": {
     "FAQ-007/FAQ-008": 0.649,
-    "PM-001/PM-011": 0.256,
+    "PM-001/PM-011": 0.26,
     "POL-001/POL-002": 0.74,
     "POL-011/POL-012": 0.72,
     "POL-015/POL-016": 0.43,
     "RB-006/RB-007": 0.68,
-    "RB-023/RB-024": 0.797
+    "RB-023/RB-024": 0.799
   },
   "max_non_pair_prose_jaccard5": [
     [
@@ -165,24 +191,24 @@
       "POL-018"
     ],
     [
-      0.024,
-      "TKT-020",
-      "TKT-048"
-    ],
-    [
       0.023,
       "FAQ-005",
       "POL-005"
     ],
     [
-      0.022,
-      "TKT-025",
+      0.017,
+      "TKT-008",
       "TKT-026"
     ],
     [
-      0.022,
-      "TKT-007",
-      "TKT-008"
+      0.017,
+      "FAQ-009",
+      "POL-005"
+    ],
+    [
+      0.016,
+      "TKT-019",
+      "TKT-020"
     ]
   ],
   "tokens_words_x1_3": {
@@ -199,14 +225,14 @@
     },
     "postmortem": {
       "n": 20,
-      "min": 176,
-      "p25": 231,
-      "median": 252,
-      "p75": 321,
-      "p90": 403,
-      "max": 785,
-      "mean": 295,
-      "total": 5893
+      "min": 190,
+      "p25": 235,
+      "median": 268,
+      "p75": 325,
+      "p90": 407,
+      "max": 802,
+      "mean": 308,
+      "total": 6159
     },
     "policy": {
       "n": 25,
@@ -224,41 +250,41 @@
       "min": 153,
       "p25": 215,
       "median": 244,
-      "p75": 284,
+      "p75": 288,
       "p90": 352,
       "max": 881,
-      "mean": 287,
-      "total": 11496
+      "mean": 288,
+      "total": 11530
     },
     "ticket": {
       "n": 50,
-      "min": 156,
-      "p25": 185,
-      "median": 202,
-      "p75": 226,
-      "p90": 244,
-      "max": 266,
-      "mean": 205,
-      "total": 10239
+      "min": 162,
+      "p25": 192,
+      "median": 210,
+      "p75": 234,
+      "p90": 254,
+      "max": 278,
+      "mean": 215,
+      "total": 10746
     },
     "all": {
       "n": 150,
       "min": 153,
-      "p25": 194,
-      "median": 234,
-      "p75": 272,
+      "p25": 202,
+      "median": 238,
+      "p75": 276,
       "p90": 385,
       "max": 907,
-      "mean": 269,
-      "total": 40386
+      "mean": 275,
+      "total": 41193
     }
   },
   "token_histogram_all": {
-    "0-200": 41,
-    "200-400": 96,
+    "0-200": 35,
+    "200-400": 102,
     "400-600": 5,
-    "600-800": 6,
-    "800-1000": 2,
+    "600-800": 5,
+    "800-1000": 3,
     "1000-inf": 0
   },
   "failures": []

@@ -44,6 +44,16 @@ def q(s: str) -> str:
     return json.dumps(s, ensure_ascii=False)
 
 
+def link_lines(doc: dict[str, Any]) -> list[str]:
+    """DB link keys (roles.yaml link_rules C-LINK-1/2): tickets -> tickets.ticket_id, postmortems -> incidents.postmortem_ref."""
+    key = {"ticket": "db_ticket_id", "postmortem": "postmortem_ref"}.get(doc["doc_type"])
+    if key is None:
+        return []
+    if not doc.get(key):
+        raise SystemExit(f"{doc['doc_id']}: {doc['doc_type']} doc without {key}")
+    return [f"{key}: {doc[key]}"]
+
+
 def render(doc: dict[str, Any], allowed: list[str]) -> str:
     fm = [
         "---",
@@ -56,6 +66,7 @@ def render(doc: dict[str, Any], allowed: list[str]) -> str:
         f"version: {q(doc['version'])}",
         f"updated_at: {q(doc['updated_at'])}",
         f"hazards: [{', '.join(doc.get('hazards', []))}]",
+        *link_lines(doc),
         "---",
         "",
         f"# {doc['title']}",

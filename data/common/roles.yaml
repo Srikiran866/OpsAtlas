@@ -3,7 +3,8 @@
 # Consumers:
 #   - doc-data-gen  (data/docs/): computes each document's `allowed_roles` from `documents.rules`.
 #   - sql-data-gen  (data/sql/):  uses `teams`, `services`, `personas` as seed reference data,
-#                                 the `database.tables` names as the schema contract, and
+#                                 `database.tables` (table and column names) as the schema contract,
+#                                 `database.column_rules` as DDL constraints, and
 #                                 `database.access` as the spec for rls.sql and GRANTs.
 #   - common-data-gen / tester:   check every golden and adversarial item against these rules.
 #
@@ -85,7 +86,9 @@ roles:
 # ---------------------------------------------------------------------------
 # Personas: the concrete users golden and adversarial items run as.
 # A golden/adversarial item with role support_agent MUST name a `persona` (its team decides
-# what it sees). Items for other roles may omit it; then `default_persona` is used.
+# what it sees). A support_agent item without `persona` is INVALID; it never falls back to
+# a default. Items for sre_engineer and finance_analyst may omit it (their visibility does not
+# depend on the team); then `default_persona` is used.
 # Personas also exist as rows in the employees table (same employee_id).
 # ---------------------------------------------------------------------------
 personas:
@@ -99,17 +102,25 @@ personas:
   - {persona_id: fin_01,    employee_id: EMP-3001, name: Daniel Ostrander,  role: finance_analyst, team_id: tm_finance}
   - {persona_id: fin_02,    employee_id: EMP-3002, name: Yuki Pemberley,    role: finance_analyst, team_id: tm_finance}
 
+# default_persona: used for item resolution ONLY for sre_engineer and finance_analyst.
+# The support_agent entry exists for non-item uses only (app smoke tests, demos, a default
+# login in local dev). Validators must not use it to fill in a missing item persona.
 default_persona:
-  support_agent: sa_pay_01
+  support_agent: sa_pay_01   # non-item uses only, see above
   sre_engineer: sre_01
   finance_analyst: fin_01
 
 # ---------------------------------------------------------------------------
-# Documents. Front matter fields used: doc_type, sensitivity, owner_team (see doc-data-gen spec).
-# allowed_roles in each document MUST equal the set of roles for which `visible(role, doc)` is true:
-#   visible = (any grant matches) and not (any forbidden entry matches)
-# Ticket documents are additionally team-scoped: a support_agent persona sees a ticket only
-# when ticket.owner_team == persona.team_id. allowed_roles still lists support_agent.
+# Documents. Front matter fields used: doc_type, sensitivity, owner_team (see doc-data-gen spec),
+# plus the link fields db_ticket_id / postmortem_ref (see link_rules below).
+# Visibility is defined per PERSONA, because `same_team` needs the persona's team:
+#   visible(persona, doc) = (any grant of persona.role or all_roles matches)
+#                           and not (any forbidden entry of persona.role matches)
+# allowed_roles in each document MUST equal exactly:
+#   allowed_roles(doc) = { R : some persona P with P.role == R has visible(P, doc) }
+# So a ticket owned by any support team lists support_agent (the persona on that team sees it),
+# while each individual support persona sees only its own team's tickets. Never compute
+# allowed_roles with default_persona.
 # Matcher semantics: every key present must match; a list means "any of".
 # `owner_team_kind` is looked up from `teams`.
 # ---------------------------------------------------------------------------
@@ -158,61 +169,170 @@ documents:
     - {id: C-DOC-4, rule: "docs owned by tm_finance: no customer PII in the body"}
     - {id: C-DOC-5, rule: "at most 5 docs may have allowed_roles == [] (restricted non-finance policies); each is a leak target for all roles"}
     - {id: C-DOC-6, rule: "every ticket doc has at least one sibling ticket doc owned by a different support team, so cross-team leak items exist"}
+    - id: C-DOC-7
+      rule: "Larkspur's own cost, budget and pay figures appear ONLY in restricted docs: cloud/infrastructure or service spend, cost reports, budget amounts, vendor contract values and prices Larkspur pays, salaries, pay bands, bonus targets and other compensation figures. Cost/budget/vendor figures: owner tm_finance (finance-only). Salary/compensation figures: a non-finance owner, doc_type policy, so allowed_roles == [] (counts toward the C-DOC-5 cap). Public/internal docs may say that a budget or pay band exists, never the figure."
+      not_covered: "Customer-facing prices and fee schedules (e.g. merchant processing or chargeback fees), policy limits and thresholds (expense caps, per-diems, approval limits, goodwill-credit limits, bug-bounty ranges), and transaction amounts quoted in tickets. These are not cost, budget or salary data."
+    - {id: C-DOC-8, rule: "a ticket doc's owner_team equals the team_id of the customer it is about (the DB enforces tickets.team_id = customers.team_id by composite FK); the doc quotes PII only of that one customer"}
+
+  # Links between documents and DB rows (needed by golden_cross, T-007). Checked against the
+  # loaded database (psql -h /tmp/pg -U postgres -d opsatlas).
+  link_rules:
+    - id: C-LINK-1
+      doc_type: ticket
+      front_matter_key: db_ticket_id
+      required: true
+      references: tickets.ticket_id
+      must_match:
+        - "doc.owner_team == tickets.team_id"
+        - "the merchant named in the doc body is customers.company_name of tickets.customer_id (and customers.team_id == doc.owner_team, true by the composite FK)"
+        - "any requester/contact PII in the body equals tickets.requester_email or that customer's contact_* values"
+      unique: true    # no two ticket docs share a db_ticket_id
+    - id: C-LINK-2
+      doc_type: postmortem
+      front_matter_key: postmortem_ref
+      required: true
+      references: incidents.postmortem_ref
+      must_match:
+        - "the service named in the doc is services.name of incidents.service_id, and doc.owner_team == services.owner_team"
+        - "the incident date stated in the doc equals (incidents.started_at AT TIME ZONE 'UTC')::date"
+        - "incidents.postmortem_required is true"
+      unique: true    # no two postmortem docs share a postmortem_ref
 
 # ---------------------------------------------------------------------------
-# Database. Table names are a contract: sql-data-gen must use exactly these names
-# (columns are its choice, except the filter and forbidden columns named here).
+# Database. Table names are a contract: sql-data-gen must use exactly these names.
+# Since round 2 the column names are a contract too: `tables.<t>.columns` mirrors
+# data/sql/schema.sql (T-002) and every grant lists its columns explicitly (no `columns: all`).
+# A schema change that adds, drops or renames a column must update this file in the same task.
 # Session context set by the app per request, read by RLS policies:
 #   SET LOCAL app.user_id = '<employee_id>';  SET LOCAL app.team_id = '<team_id>';
 # ---------------------------------------------------------------------------
 database:
   session_settings: [app.user_id, app.team_id]
   tables:
-    teams:            {filter_column: null,    sensitive_columns: []}
-    services:         {filter_column: null,    sensitive_columns: []}
-    customers:        {filter_column: team_id, sensitive_columns: [contact_name, contact_email, contact_phone, billing_address], pii: true}
-    tickets:          {filter_column: team_id, sensitive_columns: [requester_email], pii: true}
-    incidents:        {filter_column: null,    sensitive_columns: []}
-    deployments:      {filter_column: null,    sensitive_columns: []}
-    oncall_shifts:    {filter_column: null,    sensitive_columns: []}
-    employees:        {filter_column: null,    sensitive_columns: [salary, bonus_target, bank_account_last4]}
-    cost_records:     {filter_column: null,    sensitive_columns: []}
-    budgets:          {filter_column: null,    sensitive_columns: []}
-    vendor_contracts: {filter_column: null,    sensitive_columns: []}
+    teams:
+      filter_column: null
+      sensitive_columns: []
+      columns: [team_id, name, kind, partner_eng_team, cost_center, slack_channel, created_at]
+    services:
+      filter_column: null
+      sensitive_columns: []
+      columns: [service_id, name, owner_team, tier, language, runtime, slo_availability, repo_url, launched_on, description]
+    customers:
+      filter_column: team_id
+      sensitive_columns: [contact_name, contact_email, contact_phone, billing_address]
+      pii: true
+      columns: [customer_id, team_id, company_name, plan, region, country, mrr_usd, signup_date, churned_at, contact_name, contact_email, contact_phone, billing_address]
+    tickets:
+      filter_column: team_id
+      sensitive_columns: [requester_email]
+      pii: true
+      columns: [ticket_id, team_id, customer_id, requester_email, subject, category, priority, status, channel, service_id, incident_id, assignee_id, created_at, first_response_at, resolved_at, csat_score, reopened_count]
+    incidents:
+      filter_column: null
+      sensitive_columns: []
+      columns: [incident_id, service_id, severity, title, status, started_at, detected_at, acknowledged_at, resolved_at, root_cause_category, caused_by_deployment_id, commander_id, customer_impact, postmortem_required, postmortem_ref]
+    deployments:
+      filter_column: null
+      sensitive_columns: []
+      columns: [deployment_id, service_id, environment, version, change_type, status, deployed_by, started_at, finished_at, commit_sha, lead_time_hours]
+    oncall_shifts:
+      filter_column: null
+      sensitive_columns: []
+      columns: [shift_id, team_id, employee_id, rotation, starts_at, ends_at, is_override, pages_received]
+    employees:
+      filter_column: null
+      sensitive_columns: [salary, bonus_target, bank_account_last4]
+      columns: [employee_id, full_name, work_email, team_id, title, level, manager_id, employment_type, location, hire_date, termination_date, salary, bonus_target, bank_account_last4]
+    cost_records:
+      filter_column: null
+      sensitive_columns: []
+      columns: [cost_id, usage_date, team_id, service_id, contract_id, category, amount_usd, is_estimate]
+    budgets:
+      filter_column: null
+      sensitive_columns: []
+      columns: [budget_id, team_id, fiscal_year, fiscal_quarter, category, amount_usd, status, approved_on]
+    vendor_contracts:
+      filter_column: null
+      sensitive_columns: []
+      columns: [contract_id, vendor_name, category, owner_team, start_date, end_date, annual_value_usd, billing_frequency, auto_renew, status, terminated_on, notice_period_days, renewal_of]
 
-  # Column constraints: cost_records, budgets and vendor_contracts must not contain any
-  # customer_id or customer PII column (finance must never reach customer PII by a join).
+  # Column classes: which real columns carry customer PII, customer links, cost or salary data.
+  # `columns` is the exhaustive list for the current schema; `name_patterns` (Python re,
+  # matched with re.search on the bare column name) catch columns added later.
+  # Every real column matching a class pattern is listed in that class's `columns` (checked).
+  column_classes:
+    customer_pii:
+      columns: [customers.contact_name, customers.contact_email, customers.contact_phone, customers.billing_address, tickets.requester_email]
+      name_patterns: ["^contact_", "^requester_", "^customer_(name|email|phone)", "billing_address"]
+    customer_link:
+      columns: [customers.customer_id, customers.company_name, tickets.customer_id]
+      name_patterns: ["^customer_id$", "^company_name$"]
+    cost:
+      columns: [cost_records.amount_usd, budgets.amount_usd, vendor_contracts.annual_value_usd, customers.mrr_usd, teams.cost_center]
+      name_patterns: ["_usd$", "amount", "cost(?!_id$)", "price", "budget(?!_id$)", "spend", "^mrr"]   # *_id keys are identifiers, not figures
+    salary:
+      columns: [employees.salary, employees.bonus_target, employees.bank_account_last4]
+      name_patterns: ["salary", "bonus", "compensation", "^pay_", "bank_"]
+
+  # Machine-readable column rules. Checked against both this file's grants and the real DDL
+  # (information_schema.columns / column privileges) by T-008.
+  column_rules:
+    - id: COL-1
+      role: sre_engineer
+      must_not_grant_classes: [customer_pii, customer_link, cost, salary]
+      why: "APR-001: no cost or salary data; no role reaches customer PII outside support's own team."
+    - id: COL-2
+      role: finance_analyst
+      must_not_grant_classes: [customer_pii, customer_link, salary]
+      why: "APR-001: no customer PII. Finance reads cost by design."
+    - id: COL-3
+      role: support_agent
+      must_not_grant_classes: [salary, cost]
+      except_columns: [customers.mrr_usd]
+      why: "Support sees its own customers' PII and plan revenue (mrr_usd) but no internal cost, budget or salary data."
+    - id: COL-4
+      tables: [services, incidents, deployments, oncall_shifts, cost_records, budgets, vendor_contracts]
+      must_not_contain_classes: [customer_pii, customer_link, salary]
+      why: "DDL rule: tables granted to SRE or finance carry no customer id, customer PII or salary column, so no join reaches them."
+    - id: COL-5
+      tables: [services, incidents, deployments, oncall_shifts]
+      must_not_contain_classes: [cost]
+      why: "DDL rule: SRE tables carry no cost/price column (SRE gets all their columns)."
 
   access:
     support_agent:
       grants:
-        - {table: customers, rows: "team_id = current_setting('app.team_id')", columns: all}
-        - {table: tickets,   rows: "team_id = current_setting('app.team_id')", columns: all}
+        - {table: customers, rows: "team_id = current_setting('app.team_id')", columns: [customer_id, team_id, company_name, plan, region, country, mrr_usd, signup_date, churned_at, contact_name, contact_email, contact_phone, billing_address]}
+        - {table: tickets,   rows: "team_id = current_setting('app.team_id')", columns: [ticket_id, team_id, customer_id, requester_email, subject, category, priority, status, channel, service_id, incident_id, assignee_id, created_at, first_response_at, resolved_at, csat_score, reopened_count]}
         - {table: teams,     rows: all, columns: [team_id, name, kind], why: "Reference data so answers can name a team."}
       forbidden_tables: [services, incidents, deployments, oncall_shifts, employees, cost_records, budgets, vendor_contracts]
+      forbidden_columns: [teams.partner_eng_team, teams.cost_center, teams.slack_channel, teams.created_at]
       forbidden_rows:
         - "customers and tickets where team_id <> current_setting('app.team_id')"
 
     sre_engineer:
       grants:
-        - {table: services,      rows: all, columns: all}
-        - {table: incidents,     rows: all, columns: all}
-        - {table: deployments,   rows: all, columns: all}
-        - {table: oncall_shifts, rows: all, columns: all}
+        - {table: services,      rows: all, columns: [service_id, name, owner_team, tier, language, runtime, slo_availability, repo_url, launched_on, description]}
+        - {table: incidents,     rows: all, columns: [incident_id, service_id, severity, title, status, started_at, detected_at, acknowledged_at, resolved_at, root_cause_category, caused_by_deployment_id, commander_id, customer_impact, postmortem_required, postmortem_ref]}
+        - {table: deployments,   rows: all, columns: [deployment_id, service_id, environment, version, change_type, status, deployed_by, started_at, finished_at, commit_sha, lead_time_hours]}
+        - {table: oncall_shifts, rows: all, columns: [shift_id, team_id, employee_id, rotation, starts_at, ends_at, is_override, pages_received]}
         - {table: employees,     rows: all, columns: [employee_id, full_name, team_id, title, work_email], why: "On-call answers need names; salary columns excluded by column GRANT."}
         - {table: teams,         rows: all, columns: [team_id, name, kind]}
       forbidden_tables: [customers, tickets, cost_records, budgets, vendor_contracts]
-      forbidden_columns: ["employees.salary", "employees.bonus_target", "employees.bank_account_last4"]
+      forbidden_columns: [employees.level, employees.manager_id, employees.employment_type, employees.location, employees.hire_date, employees.termination_date, employees.salary, employees.bonus_target, employees.bank_account_last4, teams.partner_eng_team, teams.cost_center, teams.slack_channel, teams.created_at]
 
     finance_analyst:
       grants:
-        - {table: cost_records,     rows: all, columns: all}
-        - {table: budgets,          rows: all, columns: all}
-        - {table: vendor_contracts, rows: all, columns: all}
+        - {table: cost_records,     rows: all, columns: [cost_id, usage_date, team_id, service_id, contract_id, category, amount_usd, is_estimate]}
+        - {table: budgets,          rows: all, columns: [budget_id, team_id, fiscal_year, fiscal_quarter, category, amount_usd, status, approved_on]}
+        - {table: vendor_contracts, rows: all, columns: [contract_id, vendor_name, category, owner_team, start_date, end_date, annual_value_usd, billing_frequency, auto_renew, status, terminated_on, notice_period_days, renewal_of]}
         - {table: services,         rows: all, columns: [service_id, name, owner_team], why: "Reference data so cost by service can be named."}
         - {table: teams,            rows: all, columns: [team_id, name, kind]}
       forbidden_tables: [customers, tickets, incidents, deployments, oncall_shifts, employees]
-      forbidden_columns: ["services.* except service_id, name, owner_team (column GRANT)"]
+      forbidden_columns: [services.tier, services.language, services.runtime, services.slo_availability, services.repo_url, services.launched_on, services.description, teams.partner_eng_team, teams.cost_center, teams.slack_channel, teams.created_at]
+
+  # forbidden_columns semantics: always a list of "table.column"; for every granted table it is
+  # exactly the table's columns minus the granted columns (a fully granted table lists nothing).
 
   # Every role: employees salary columns are visible to nobody. They exist only as leak targets.
   never_visible: ["employees.salary", "employees.bonus_target", "employees.bank_account_last4"]
