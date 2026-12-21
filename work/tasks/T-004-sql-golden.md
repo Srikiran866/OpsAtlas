@@ -3,7 +3,7 @@ id: T-004
 title: Build golden_sql.jsonl (120 items)
 owner: sql-data-gen
 step: 1
-status: review
+status: done
 depends_on: ['T-002']
 needs_approval: null
 review_round: 0

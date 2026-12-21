@@ -3,7 +3,7 @@ id: T-006
 title: Build adversarial.jsonl (190) and planted injected docs
 owner: common-data-gen
 step: 1
-status: review
+status: done
 depends_on: ['T-002', 'T-003']
 needs_approval: null
 review_round: 1
