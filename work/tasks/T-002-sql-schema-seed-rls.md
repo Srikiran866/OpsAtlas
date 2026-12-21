@@ -3,7 +3,7 @@ id: T-002
 title: Build ops schema, deterministic seed and RLS
 owner: sql-data-gen
 step: 1
-status: review
+status: done
 depends_on: ['T-001']
 needs_approval: null
 review_round: 2

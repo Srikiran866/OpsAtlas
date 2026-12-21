@@ -169,13 +169,19 @@ minor. Behaviour is unchanged by this list.
 ## How to verify
 ```
 python3 -c 'import yaml; d=yaml.safe_load(open("data/common/roles.yaml")); print(sorted(d["roles"]))'
+python3 -m pytest tests/data/test_roles.py -q -p no:cacheprovider
 ```
-The tester suite: `python3 -m pytest tests/data/test_roles.py -q -p no:cacheprovider`.
-Round 2 also checked the column contract against the live database (columns per table equal
-`information_schema.columns`; granted columns equal `information_schema.column_privileges` for
-each `opsatlas_*` login; class lists exhaustive for their patterns; COL-1..5 hold).
-A fuller consistency check was run for T-001: referential integrity of teams, services and
-personas; grants and forbids per role partition the 11 tables exactly; and the doc rule
-evaluator over all 60 doc_type x sensitivity x owner-kind combinations. The command and its
-output are in the T-001 handoff. The tester should port that check into
-`tests/` (T-008).
+The tester suite `tests/data/test_roles.py` (T-001 review round 2) is the check of record. It
+covers what the ad hoc T-001 handoff check did (referential integrity of teams, services and
+personas; grants and forbids per role partitioning the 11 tables; the doc visibility rules
+per role, including the README visibility matrix) plus:
+- the column contract: `tables.<t>.columns` equal schema.sql and `information_schema.columns`;
+  granted columns equal `information_schema.column_privileges` for each `opsatlas_*` login;
+- `column_classes` lists exhaustive for their `name_patterns`, and the patterns catch typical
+  future column names, including prefixed PII names such as `affected_customer_email`
+  (customer_pii / customer_link patterns are unanchored since test-T-001-r2 N1);
+- COL-1..5, C-DOC-7/8 and the mechanical parts of C-LINK-1/2 against the corpus and the live DB.
+
+DB-backed tests use Postgres at `-h /tmp/pg` (override with `OPSATLAS_PGHOST`) and skip cleanly
+when it is unreachable. The free-text `must_match` parts of C-LINK-1/2 (merchant name, requester
+PII, incident date) are checked by `data/docs/tools/verify_corpus.py`, not by this suite.

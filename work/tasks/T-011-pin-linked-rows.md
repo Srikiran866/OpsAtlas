@@ -44,3 +44,8 @@ The documents are the richer narrative, so the DB is pinned to them: changing 69
   4. Rerun after doc-data-gen finishes: `python3 data/sql/extract_pinned_links.py && python3 data/sql/seed.py && bash data/sql/load.sh`, then the two verifiers; the seed sha will change if any pinned fact (incident titles are pinned and doc-data-gen does edit them, e.g. PM-006 title changed during this task) changes. load.sh warns if this was forgotten.
   5. Docs-only vendors (Tallyhop SMS, ParcelTrail, Ostwind Fraud Labs) have no vendor_contracts row, and POL-020 uses `VC-2025-011`-style ids and values that differ from the DB. Adding rows would change counts and cost rows; left as is (Manager ruled out numeric comparison). "Quillmail" vs "Brightquill" share a stem; rename Quillmail if the reviewer sees a confusable risk.
   6. TKT-028 names a team lead "Bastien Kolloway" who is not in employees (doc lane; likely N3).
+
+## Manager decisions after data-T-011-r1 (2026-12-21)
+- Fix F1-F3. Rename Quillmail (and Quillcode) to names with no shared stem.
+- Pin `service_id` and `incident_id` on linked tickets to the docs; re-query the incident-ticket counts in README.
+- INC-0906: pin to the doc's 26 minutes (one truth beats a DB-only exception).

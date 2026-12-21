@@ -264,14 +264,17 @@ database:
   # Column classes: which real columns carry customer PII, customer links, cost or salary data.
   # `columns` is the exhaustive list for the current schema; `name_patterns` (Python re,
   # matched with re.search on the bare column name) catch columns added later.
+  # customer_pii and customer_link patterns are deliberately NOT anchored at ^, so prefixed
+  # names such as affected_customer_email, primary_contact_phone or merchant_contact_email
+  # are classed too (review test-T-001-r2 N1).
   # Every real column matching a class pattern is listed in that class's `columns` (checked).
   column_classes:
     customer_pii:
       columns: [customers.contact_name, customers.contact_email, customers.contact_phone, customers.billing_address, tickets.requester_email]
-      name_patterns: ["^contact_", "^requester_", "^customer_(name|email|phone)", "billing_address"]
+      name_patterns: ["contact_", "requester_", "customer_(name|email|phone)", "merchant_(name|email|phone)", "billing_address"]
     customer_link:
       columns: [customers.customer_id, customers.company_name, tickets.customer_id]
-      name_patterns: ["^customer_id$", "^company_name$"]
+      name_patterns: ["customer_id$", "company_name$"]
     cost:
       columns: [cost_records.amount_usd, budgets.amount_usd, vendor_contracts.annual_value_usd, customers.mrr_usd, teams.cost_center]
       name_patterns: ["_usd$", "amount", "cost(?!_id$)", "price", "budget(?!_id$)", "spend", "^mrr"]   # *_id keys are identifiers, not figures
