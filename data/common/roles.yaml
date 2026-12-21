@@ -196,7 +196,12 @@ documents:
         - "the service named in the doc is services.name of incidents.service_id, and doc.owner_team == services.owner_team"
         - "the incident date stated in the doc equals (incidents.started_at AT TIME ZONE 'UTC')::date"
         - "incidents.postmortem_required is true"
-      unique: true    # no two postmortem docs share a postmortem_ref
+      unique: true    # no two postmortem docs share a postmortem_ref, except the pair below
+      unique_exceptions:
+        # A postmortem_ref may be shared ONLY by the two docs of one declared near_duplicate_version
+        # pair (reciprocal in data/docs/corpus_manifest.jsonl hazard_notes): same incident, two versions
+        # (e.g. public summary vs internal postmortem). No other sharing is allowed.
+        - {postmortem_ref: PM-2026-016, docs: [PM-001, PM-011], hazard: near_duplicate_version, why: "PM-001 is the public summary and PM-011 the internal postmortem of incident INC-0578; keeps the public-vs-internal version hazard and a support-vs-SRE contrast on one incident (Manager decision, T-003 rework r1)."}
 
 # ---------------------------------------------------------------------------
 # Database. Table names are a contract: sql-data-gen must use exactly these names.

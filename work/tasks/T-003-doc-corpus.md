@@ -114,3 +114,4 @@ roles.yaml C-DOC-7, C-DOC-8, C-LINK-1 and C-LINK-2 (already present in roles.yam
      nothing downstream needed updating.
 
 - Manager (2026-12-21, after rework r1): accept the shared postmortem_ref for the declared near-duplicate pair PM-001/PM-011; common-data-gen amends roles.yaml C-LINK-2 to "unique except a declared near_duplicate_version pair".
+- Manager (after data-T-003-r1): B6 resolved by pinning the DB to the docs (T-011, sql-data-gen). doc-data-gen fixes B1-B5 and minors in round 2 without changing the linked fields T-011 pins.

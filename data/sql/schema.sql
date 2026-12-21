@@ -151,6 +151,8 @@ CREATE TABLE incidents (
     postmortem_required     boolean NOT NULL,
     postmortem_ref          text,                               -- PM-YYYY-NNN when written, else NULL
     CHECK (detected_at >= started_at),
+    CHECK (acknowledged_at IS NULL OR acknowledged_at >= detected_at),
+    CHECK (acknowledged_at IS NULL OR resolved_at IS NULL OR acknowledged_at <= resolved_at),
     CHECK ((status = 'resolved') = (resolved_at IS NOT NULL))
 );
 COMMENT ON TABLE incidents IS 'Production incidents. Visible to SRE only.';

@@ -608,7 +608,8 @@ def gen_deployments(w: World) -> None:
                     if sstart >= WINDOW_START:
                         r2 = rng.random()
                         sstat = "failed" if r2 < 0.08 else "rolled_back" if r2 < 0.10 else "succeeded"
-                        deploys.append(Deployment(sid, "staging", version, ct, sstat, deployer, sstart,
+                        deploys.append(Deployment(sid, "staging", version, ct, sstat,
+                                                  _staging_deployer(w, deployer, sstart.date()), sstart,
                                                   sstart + timedelta(minutes=lognormal(8, 0.5)), sha, None))
     # Planted: one hotfix still in progress at the snapshot (status in_progress, finished_at NULL).
     eng = emp_pool(w, "tm_eng_payments", LAST_DAY, ("L3", "L4"))[0]
@@ -619,6 +620,19 @@ def gen_deployments(w: World) -> None:
     for n, dep in enumerate(deploys, 1):
         dep.deployment_id = f"DEP-{n:05d}"
     w.deployments = deploys
+
+
+def _staging_deployer(w: World, prod_deployer: str, d: date) -> str:
+    """The prod deployer also runs the staging deploy, unless they were not yet employed on the
+    staging date (staging can be up to 30 h earlier, i.e. before a hire date). Then the
+    lowest-id active colleague in the same team takes it. No RNG is consumed, so the rest of the
+    stream (and every linked ticket / incident row) is unchanged (T-002 review r1, B3)."""
+    emp = next(e for e in w.employees if e.employee_id == prod_deployer)
+    if emp.active_on(d):
+        return prod_deployer
+    pool = sorted(emp_pool(w, emp.team_id, d, ("L2", "L3", "L4", "L5", "M1")) or emp_pool(w, emp.team_id, d),
+                  key=lambda e: e.employee_id)
+    return pool[0].employee_id
 
 
 def _deployer(w: World, owner_team: str, d: date) -> str:
@@ -716,6 +730,11 @@ def _incident(w: World, sid: str, sev: str, start: datetime, cause: str, dep: De
         res = None  # long-lived "known issue"
     if res is not None and res > SNAPSHOT:
         res = None
+    if ack is not None and res is not None and ack > res:
+        # ack and res are drawn independently; never acknowledge after resolution. Clamp ack
+        # (not res, so resolved_at stays as the doc corpus cites it) to 90% of the way from
+        # detection to resolution. No RNG is consumed (T-002 review r1, B4).
+        ack = detected + (res - detected) * 0.9
     if res is None:
         status = "investigating" if ack is None or SNAPSHOT - start < timedelta(hours=2) else "monitoring"
         root: str | None = None
@@ -1098,7 +1117,11 @@ def gen_costs(w: World) -> None:
                 amt *= rng.uniform(0.85, 1.15) * (1.35 if d.month == 11 else 1.0)
             else:
                 amt *= rng.choice([1.0, 1.0, 1.0, rng.uniform(1.0, 1.08)])  # occasional seat true-up
-            rows.append((d, c.owner_team, c.service_id, c.contract_id, c.cost_category, round(amt, 2), False))
+            # An invoice dated before the attributed service launched (Ringlet SMS, 2025-04-01, vs
+            # mfa-sender launch 2025-04-14) is a setup invoice: kept, but not attributed to the
+            # service, so no service has a cost row before launched_on (T-002 review r1, B2).
+            svc = c.service_id if c.service_id is None or d >= SERVICE_BY_ID[c.service_id]["launched_on"] else None
+            rows.append((d, c.owner_team, svc, c.contract_id, c.cost_category, round(amt, 2), False))
     # Credits (negative): Nimbus committed-use credit after each quarter, plus one SLA credit.
     for q_end in [date(2025, 3, 31), date(2025, 6, 30), date(2025, 9, 30), date(2025, 12, 31),
                   date(2026, 3, 31), date(2026, 6, 30), date(2026, 9, 30)]:

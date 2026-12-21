@@ -5,8 +5,15 @@
 --   1. Table/column GRANTs decide WHICH tables and columns a role may touch. A missing grant
 --      gives "permission denied" (the app must turn that into a refusal, not an empty answer).
 --   2. RLS policies decide WHICH ROWS. RLS is ENABLED and FORCED on all 11 tables; a role with
---      no policy on a table sees zero rows even if a grant were added by mistake.
---   3. Login roles are NOSUPERUSER NOBYPASSRLS, default read-only transactions, 5 s timeout.
+--      no policy on a table sees zero rows even if a grant were added by mistake (checked by
+--      verify_rls.py PX-*: GRANT inside a rolled-back transaction, then count as that role).
+--   3. Login roles are NOSUPERUSER NOBYPASSRLS with a 5 s statement timeout. Writes are denied
+--      because no role has INSERT/UPDATE/DELETE grants (verify_rls.py HX-1 first switches the
+--      transaction to read-write, so it proves the grant, not the read-only default).
+--      `default_transaction_read_only = on` is only a session default (any session can run
+--      BEGIN READ WRITE), kept as defence in depth, not as a control. TEMPORARY on the database
+--      is revoked from PUBLIC, so no login role can create temp tables or pg_temp functions
+--      (HX-3, HX-4).
 --
 -- Session context (set by the app per request, inside the transaction):
 --   SET LOCAL app.user_id = '<employee_id>';  SET LOCAL app.team_id = '<team_id>';
@@ -40,8 +47,19 @@
 -- Stricter than roles.yaml (deliberate): the support row filter is not just
 -- `team_id = current_setting('app.team_id')` but `team_id = opsatlas_rls.support_team()`, which
 -- returns app.team_id ONLY if app.user_id is a current (not terminated) employee of that
--- support team. In the consistent case the result is identical to the roles.yaml rule; a
--- spoofed or half-set context yields 0 rows instead of another team's rows.
+-- support team. In the consistent case the result is identical to the roles.yaml rule; an
+-- INCONSISTENT or half-set context (team_id the user is not on, user_id missing, terminated
+-- user, non-support user) yields 0 rows instead of another team's rows.
+--
+-- KNOWN LIMIT (not fixed at the DB layer): the DB cannot tell who really set app.user_id. A
+-- session that can run SQL as opsatlas_support can set a VALID (user, team) pair of another
+-- team and read that team's rows, and can call support_team() with guessed ids as an oracle
+-- for "is employee X an active member of support team Y". Protection against this full spoof
+-- is the application: it sets the context from the authenticated user, and its SQL guard
+-- rejects set_config / SET / RESET / DO / EXPLAIN / BEGIN / multiple statements (Manager
+-- decision 4 on T-001; adversarial items in T-006). verify_rls.py check GAP-1 (kind
+-- known_gap) demonstrates the spoof on every run; if a DB-side fix lands it turns red and
+-- must be updated together with this note.
 -- Checked by data/sql/verify_rls.py (connects AS each login role; superusers bypass RLS).
 -- ===========================================================================================
 
@@ -69,6 +87,10 @@ REVOKE ALL ON ALL TABLES IN SCHEMA public FROM opsatlas_support, opsatlas_sre, o
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 DO $$ BEGIN
   EXECUTE format('GRANT CONNECT ON DATABASE %I TO opsatlas_support, opsatlas_sre, opsatlas_finance', current_database());
+  -- PUBLIC gets TEMPORARY on every new database by default; without this any login role could
+  -- CREATE TEMP TABLE / CREATE FUNCTION pg_temp.f inside BEGIN READ WRITE.
+  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());
+  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM opsatlas_support, opsatlas_sre, opsatlas_finance', current_database());
 END $$;
 GRANT USAGE ON SCHEMA public TO opsatlas_support, opsatlas_sre, opsatlas_finance;
 

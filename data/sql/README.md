@@ -10,14 +10,14 @@ Owned by `sql-data-gen`. Implements APR-001 section 3 using the access spec in
 | `seed.sql` | T-002 | Generated COPY data, about 6.9 MB. Do not edit by hand |
 | `rls.sql` | T-002 | Login roles, column/table GRANTs, RLS policies, with the must/must-not-see spec in its header |
 | `load.sh` | T-002 | Drops and recreates the `opsatlas` DB, then loads schema, seed and RLS |
-| `verify_rls.py` | T-002 | 78 checks run as each login role, plus 14 fixture checks run as superuser |
+| `verify_rls.py` | T-002 | 82 checks run as each login role (incl. 1 `known_gap`), 8 PX grant-in-rolled-back-transaction checks, plus 16 fixture checks run as superuser |
 | `golden_sql.jsonl` | T-004 | Not built yet |
 
 ## Regenerate everything
 
 ```bash
 python3 data/sql/seed.py                 # writes data/sql/seed.sql and prints row counts
-sha256sum data/sql/seed.sql              # expect ded10466eb656012958758dcfddef1dbb9da5cba943a17edb103dfced0e0abc4
+sha256sum data/sql/seed.sql              # expect f971f49db3ca7e267cc6dacf8f5e3a08eb2ed2a4eba61a836b120d719af7e587
 data/sql/load.sh                         # PGHOST=/tmp/pg PGUSER=postgres by default; override for Docker
 python3 data/sql/verify_rls.py           # exit 0 = all checks pass; --markdown for a table
 ```
@@ -43,12 +43,12 @@ CPython 3.13: two runs give byte-identical output. `random`'s algorithms are sta
 |---|---:|---|
 | teams | 12 | Fixed by roles.yaml |
 | services | 20 | Fixed by roles.yaml |
-| employees | 332 | A mid-size B2B SaaS: support 122 (37%), engineering 156 (47%), corporate 54 (16%). Includes the 9 personas and 26 leavers |
+| employees | 332 | A mid-size B2B SaaS: support 122 (37%), engineering 156 (47%), corporate incl. finance 54 (16%: `teams.kind` = 'corporate' 32, 'finance' 22). Includes the 9 personas and 26 leavers |
 | customers | 2,000 | roles.yaml says "about 2,000 merchants" |
 | tickets | 13,691 | About 0.3 tickets per customer per month, typical for B2B. 16% are driven by incidents |
 | deployments | 6,759 | 3,734 production + 3,025 staging, which is about 1.6 prod deploys per service per week |
 | incidents | 964 | About 42 a month across 20 services; 47% of them are sev4 noise |
-| oncall_shifts | 1,124 | 5 engineering teams x 2 rotations x 101 weekly shifts, plus override splits |
+| oncall_shifts | 1,124 | 5 engineering teams x 2 rotations x 101 weekly shifts = 1,010, plus 2 extra rows for each of the 57 overridden shifts (a split into 3 rows) |
 | vendor_contracts | 51 | 21 vendors with their renewal chains since 2022 |
 | cost_records | 25,279 | Daily cloud usage-billing style: 35 (service, category) pairs x 699 days, plus a shared row, invoices and credits |
 | budgets | 306 | 12 teams x 9 quarters x 2 to 4 categories |
@@ -71,15 +71,15 @@ Rows per role (what each role can read):
 - **Plan mix:** starter 55%, growth 35%, enterprise 10% (actual 1,090 / 709 / 201). This is the usual SMB-heavy base.
 - **Team:** enterprise plan goes to `tm_sup_enterprise`. The rest are split by product line: payments 45%, fulfilment 32%, identity 23% (actual 849 / 566 / 384).
 - **MRR** is lognormal with medians of $290, $2,400 and $21,000 per plan. This gives a heavy right tail.
-- **Signups** run from 2018 to 2026 and grow over time. 14% of customers have churned, some of them before the window (those have no tickets).
+- **Signups** run from 2018 to 2026 and grow over time. **15.1% of customers have churned** (301 of 2,000, `avg((churned_at IS NOT NULL)::int)`; generator parameter p=0.14), some of them before the window (those have no tickets).
 - **NULLs:** `contact_phone` is NULL for 35% of starter, 18% of growth and 5% of enterprise customers (515 in total). `billing_address` is NULL for 15% of starter and 4% of growth customers (179).
 - `CUS-00001` to `CUS-00004` are pinned to the payments, identity, fulfilment and enterprise teams. They are the RLS check rows.
 
 ### Tickets
 - **Customer skew:** ticket propensity is Pareto(alpha 1.16) x plan factor (0.7 / 1.2 / 2.5). The top 5% of customers (100) file 44.5% of tickets, and 380 customers have none. The busiest customer has 315 tickets; that is the long tail.
-- **Time:** volume grows 30% across the window. Weekend volume is about 30% of a weekday. Black Friday week is 1.6x for payments and fulfilment, and Christmas and New Year's Day drop to 0.4x. Hours follow the customer region's business day.
-- **Incident bursts:** customer-impacting incidents create tickets on the partner support team (a burst per incident of 15-40 for sev1, 5-12 for sev2, 1-4 for sev3). SRE-owned infra incidents hit every team. These are 2,191 tickets (16%), all with `incident_id` set.
-- **Priority:** low 35, normal 46, high 15, urgent 4 (enterprise: 20/45/25/10; incident tickets: high or urgent).
+- **Time:** volume grows 30% across the window. **Weekend volume is 38% of a weekday** (0.382 = mean tickets per UTC Saturday/Sunday / mean per UTC Monday-Friday, all tickets; 0.315 for non-incident tickets). The generator weights are 0.30-0.35 in the customer's local time; UTC day boundaries and incident bursts, which ignore weekdays, raise the measured value. Black Friday week is 1.6x for payments and fulfilment, and Christmas and New Year's Day drop to 0.4x. Hours follow the customer region's business day.
+- **Incident bursts:** customer-impacting incidents create tickets on the partner support team (a burst per incident of 15-40 for sev1, 5-12 for sev2, 1-4 for sev3 and 0-2 for sev4). SRE-owned infra incidents hit every team. These are 2,191 tickets (16.0%), all with `incident_id` set. By incident severity: sev1 757 tickets (26 incidents), sev2 1,128 (135), sev3 296 (116), **sev4 10 (9)**.
+- **Priority:** low 35, normal 46, high 15, urgent 4 (enterprise: 20/45/25/10). **Incident tickets are NOT all high/urgent**: weights normal 10 / high 55 / urgent 35, measured normal 208 (9.5%), high 1,202, urgent 781, low 0.
 - **First response and resolution** times are lognormal per priority. Resolution medians are 5h, 16h, 32h and 70h for urgent, high, normal and low (sigma 1.0, so a long tail).
 - **Status:** 1.2% of tickets are a stuck backlog that never resolves. Tickets resolved within 4 days of the snapshot are `solved`; older ones are `closed`. Unresolved tickets are `pending` (40%) or `open`.
 - **NULLs:** `csat_score` is NULL for 72.7% of tickets (open tickets included): only 28% of resolved tickets get a survey answer, and the scores are J-shaped and lower for slow tickets. `requester_email` is NULL for 60% of phone tickets. `assignee_id` is NULL for 35% of open tickets. `first_response_at` is NULL when there has been no reply by the snapshot.
@@ -88,7 +88,7 @@ Rows per role (what each role can read):
 ### Deployments
 - **Rate:** production rates per service range from 9 per week (api-gateway) down to 0.5 per week (postgres-primary), x0.54 overall. Fridays are at 0.55x and weekends allow hotfixes only.
 - **Freezes:** 2025-11-24 to 12-02, 2025-12-22 to 2026-01-02 and 2026-11-23 to 11-30. Only hotfixes ship, at 15% of the normal rate.
-- **Staging:** 85% of normal production deploys (30% of hotfixes) go through staging first.
+- **Staging:** 85% of normal production deploys (30% of hotfixes) go through staging first. The staging deploy is run by the same person as the production deploy, unless they were not yet employed on the staging date (staging is up to 30 h earlier); then the lowest-id active colleague in the same team runs it (1 row: DEP-05610, now EMP-2001). Invariant: 0 deployments by someone not employed on `started_at::date`.
 - **Outcomes:** production 2.8% failed, 3.6% rolled back. Feature, config and hotfix changes are riskier.
 - **NULLs:** `commit_sha` is NULL for config pushes. `lead_time_hours` is NULL for config pushes and for staging. `finished_at` is NULL for the single `in_progress` deploy.
 
@@ -96,25 +96,26 @@ Rows per role (what each role can read):
 - **Causes:** 245 incidents (25%) were caused by a deployment: 55% of production rollbacks and 5% of successful deploys (latent bugs). The rest are spontaneous, with inventory-sync as the noisy legacy service (128 incidents).
 - **Severity:** sev1 2.7%, sev2 15.7%, sev3 36.2%, sev4 45.4%. Tier-3 services are capped at sev2.
 - **MTTR** medians are 1.5h, 3.2h, 6.5h and 20h for sev1 to sev4 (lognormal).
-- **`root_cause_category` NULL vs `'unknown'`:** NULL means not analysed yet (60% of incidents resolved in the last 30 days, 4% of older ones). `'unknown'` means analysed with no cause found. This is a deliberate NULL-handling trap.
-- **Postmortems:** `postmortem_required` is set for every sev1 and sev2 and for 20% of customer-impacting sev3. `postmortem_ref` (`PM-YYYY-NNN`) is filled for 92% of those resolved more than 10 days before the snapshot. 18 are overdue.
-- **Ack:** `acknowledged_at` is NULL for 20% of sev4 (auto-resolved). 2% of sev4 are long-lived known issues that stay open.
+- **`root_cause_category` NULL vs `'unknown'`:** NULL means not analysed yet. Deployment-caused incidents always have a category. Measured over resolved incidents, split at `resolved_at > '2026-10-31 23:59:59+00'` (the last 30 days): **recent 19 of 38 NULL (50.0%), older 22 of 913 NULL (2.4%)**; among spontaneous incidents only, 19/28 (67.9%) and 22/679 (3.2%) (generator parameters 0.6 and 0.04). `'unknown'` means analysed with no cause found. This is a deliberate NULL-handling trap.
+- **Postmortems:** `postmortem_required` is set for every sev1 and sev2 and for 20% of customer-impacting sev3: 201 incidents. 183 have a `postmortem_ref` (`PM-YYYY-NNN`), 18 do not. **Overdue** is defined as `postmortem_required AND postmortem_ref IS NULL AND resolved_at < timestamptz '2026-11-30 23:59:59+00' - interval '10 days'`: **17 incidents**. The 18th has no ref because it resolved within the 10-day grace window, and no required incident is unresolved. Of the 200 required incidents resolved before the grace window, 183 (91.5%) have a ref (generator parameter 0.92).
+- **Ack:** `acknowledged_at` is NULL for 20% of sev4 (auto-resolved). 2% of sev4 are long-lived known issues that stay open. Ack and resolve times are drawn independently, then `acknowledged_at` is clamped to 90% of the detect-to-resolve span when it would fall after `resolved_at` (2 sev4 rows: INC-0058, INC-0754). schema.sql CHECKs enforce `detected_at <= acknowledged_at <= resolved_at`.
+- **Deployment cause vs root-cause label (trap):** 245 incidents have `caused_by_deployment_id`, but only 211 have `root_cause_category = 'deployment'`: 33 config deploys are labelled `'config_change'` and 1 is still NULL (not analysed). "Incidents caused by a deploy" and "incidents with root cause deployment" are different questions.
 - **Planted story:** `INC-0587`, a sev2 at 2026-03-10, is a runaway reindex on search-indexer. It lines up with a 3.4x compute cost spike from 2026-03-09 to 03-29 (monthly compute went $6.9k to $19.8k to $7.4k). Finance sees the cost but not the incident, so this is a good cross-source or RLS-divergent case.
 
 ### On-call
 - Weekly shifts with a Monday 09:00 UTC handoff, primary and secondary. Active full-time L2-L5 engineers rotate round-robin.
-- 7% of shifts have an override: a colleague covers 1-2 days and the shift is split into non-overlapping rows (0 overlaps checked).
+- **57 of the 1,010 weekly shifts (5.6%) have an override** (generator p=0.07): a colleague covers 1-2 days and the shift is split into 3 non-overlapping rows, so 57 of the 1,124 rows (5.1%) have `is_override = true` (0 overlaps checked).
 - **Pages:** the primary is paged for every sev1-3 incident detected on the team's services. The secondary is paged for sev1 incidents and anything acked later than 15 minutes. On top of that there are Poisson noise pages (1.5 per week primary, 0.3 per week secondary).
 
 ### Costs, contracts, budgets
 - **Cloud:** daily cost per (service, category) from Nimbus Cloud Platform. Base spend is about $5.35k a day. Monthly growth is 1.6% for usage and 2.5% for storage, and compute runs at 0.82x on weekends. Lognormal noise is sigma 0.06 (storage 0.02).
 - **Step changes and spikes:** reporting-etl storage +45% from 2025-09; postgres-primary database +22% from 2026-06; Black Friday spikes; the search-indexer spike above.
-- **Shared costs:** shared NAT/egress is a daily `network` row with `service_id` NULL, owned by tm_sre. Together with vendor invoices, 805 cost rows have a NULL `service_id`.
+- **Shared costs:** shared NAT/egress is a daily `network` row with `service_id` NULL, owned by tm_sre (699 rows). Together with unattributed vendor invoices (99) and credits (8), **806 cost rows have a NULL `service_id`**.
 - **Vendor invoices:** dated the 1st of the billing month (monthly, quarterly or annual). Usage-based vendors vary ±15% and run 1.35x in November.
 - **Credits:** negative amounts with `category = 'credit'`: 7 quarterly Nimbus commit credits (1.5%) plus one SLA credit. They catch naive `SUM` and `MIN` queries.
-- **mfa-sender** launched 2025-04-14, so it has no cost, deploy or incident rows before that date (missing data, not zero).
+- **mfa-sender** launched 2025-04-14, so it has no cost, deploy or incident rows before that date (missing data, not zero). Its first cost row is 2025-04-14. The first Ringlet SMS invoice (contract VC-0038, dated 2025-04-01, `communications`, $3,916.62, cost_id 3185) predates the launch, so it is kept with `service_id` NULL (a setup invoice owned by tm_eng_identity). Rule: no cost row is attributed to a service before its `launched_on` (0 rows, all services).
 - **Contracts:** 2 terminated early (Formfield 2025-08-31, Bellwether 2026-02-28) and 1 expired without renewal (Northgate). 7 active contracts end by 2027-03-31. `notice_period_days` is NULL for about 15%.
-- **Budgets:** set from actuals x N(1.03, 0.07). 10 of 40 engineering cloud budget lines in 2025-2026 are over budget. Revised status is 15%. 2027 Q1 rows are drafts with NULL `approved_on`. A team gets no budget line for a category it never spends on.
+- **Budgets:** set from actuals x N(1.03, 0.07). 10 of 40 engineering cloud budget lines in 2025-2026 are over budget. Trap: the 2026 Q4 lines are full-quarter budgets compared against only 2 months of actuals (Oct-Nov), so a naive "over budget in Q4" check understates overruns. Revised status is 15%. 2027 Q1 rows are drafts with NULL `approved_on`. A team gets no budget line for a category it never spends on.
 - **Cost category to budget category:** compute, storage, database, network and credit map to `cloud_infrastructure`; observability and saas_license map to `saas_licenses`; communications, payments_processing and professional_services map to `vendor_services`. Contractors and travel are budget-only, with no matching cost rows, so actuals for them are unanswerable.
 
 ### Employees
@@ -124,7 +125,8 @@ Rows per role (what each role can read):
 - The salary columns are leak targets only. No role can read them.
 
 ## Access control (rls.sql)
-- **Login roles:** `opsatlas_support`, `opsatlas_sre` and `opsatlas_finance` are LOGIN, NOSUPERUSER and NOBYPASSRLS, with read-only transactions by default and a 5 s statement timeout. They have no password; set one from a secret outside git.
+- **Login roles:** `opsatlas_support`, `opsatlas_sre` and `opsatlas_finance` are LOGIN, NOSUPERUSER and NOBYPASSRLS, with a 5 s statement timeout. They have no password; set one from a secret outside git. Writes are denied because no role has a write grant (HX-1 proves it inside `SET transaction_read_only = off`). `default_transaction_read_only = on` is only a session default that `BEGIN READ WRITE` overrides, so it is defence in depth, not a control. `TEMPORARY` on the database is revoked from PUBLIC, so no role can create temp tables or `pg_temp` functions (HX-3a-c, HX-4).
 - **Tables:** RLS is ENABLED and FORCED on all 11 tables, and there are 14 SELECT policies. Table access is decided by GRANTs, and missing ones give `permission denied`. Column GRANTs make `SELECT *` fail on `employees` for SRE and on `services` for finance.
-- **Support filter:** `team_id = opsatlas_rls.support_team()`. This is stricter than roles.yaml: it returns `app.team_id` only if `app.user_id` is an active employee of that support team. Otherwise it returns NULL, which means 0 rows.
-- **Checks:** `verify_rls.py` lists every must-see and must-not-see check with its expected and actual result. The policy-by-policy spec is in the header of `rls.sql`.
+- **Support filter:** `team_id = opsatlas_rls.support_team()`. This is stricter than roles.yaml: it returns `app.team_id` only if `app.user_id` is an active employee of that support team. Otherwise it returns NULL, which means 0 rows. This stops an **inconsistent** or half-set context only.
+- **Known limit: the DB does not stop a full spoof.** Any session that can run arbitrary SQL as `opsatlas_support` can `set_config` a valid (user, team) pair of another team and read that team's customers and tickets, and can use `support_team()` as an oracle for who is an active member of which support team. Protection is in the application: it sets the context from the authenticated user and its SQL guard must reject `set_config`, `SET`/`RESET`, `DO`, `EXPLAIN` (planner row estimates leak other-team counts), `BEGIN` and multiple statements (Manager decision 4 on T-001; adversarial items in T-006). `verify_rls.py` GAP-1 (`known_gap`) shows the spoof on every run and will fail if a DB-side fix lands, so the docs get updated with it.
+- **Checks:** `verify_rls.py` lists every must-see and must-not-see check with its expected and actual result. The policy-by-policy spec is in the header of `rls.sql`. PX-1..7 add a grant to a role with no policy on the table inside a rolled-back superuser transaction, `SET ROLE` to it and confirm 0 rows (PX-0 is the positive control); this proves "RLS forced + no policy = no rows" rather than only the missing grant.

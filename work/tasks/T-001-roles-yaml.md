@@ -62,3 +62,9 @@ Tester review of T-001 runs in parallel with T-002/T-003 to save time; a fail th
   - T-003: the corpus has no `db_ticket_id` or `postmortem_ref` yet (0 of 70 docs), so C-LINK-1/2 need a rework of the 50 tickets and 20 postmortems. The C-DOC-7 scan found no violations: the money amounts in public/internal docs are merchant fees, expense/approval limits, bounty ranges and ticket amounts, all outside its scope.
   - T-002: no change needed; schema and GRANTs already match.
   - T-008: can test COL-1..5 and C-LINK-1/2 directly from the yaml.
+
+## Handoff, amendment (2026-12-21, Manager decision on T-003 rework r1 Q1)
+- Files changed: data/common/roles.yaml (`link_rules` C-LINK-2), data/common/README.md (C-LINK-2 bullet).
+- Change: C-LINK-2 stays `unique: true` with one declared exception list `unique_exceptions`: a `postmortem_ref` may be shared only by the two docs of a reciprocal `near_duplicate_version` pair. Only entry: `PM-2026-016` -> PM-001 (public summary) and PM-011 (internal postmortem) of INC-0578. Any other shared ref is still a violation. No doc rule, grant or DB rule changed.
+- Verified with: `python3 -m pytest tests/data/test_roles.py -q -p no:cacheprovider` -> 51 passed.
+- Impact: T-003 verifier behaviour already matches (allows a shared ref only for a reciprocal near-dup pair). T-008 should read `unique_exceptions` when testing C-LINK-2 uniqueness.

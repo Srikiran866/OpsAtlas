@@ -115,7 +115,10 @@ Needed so cross-domain golden items (T-007) can join a document to rows.
 - **C-LINK-2:** every postmortem doc carries front-matter `postmortem_ref` = an
   `incidents.postmortem_ref` value (`PM-YYYY-NNN`), with the named service = `incidents.service_id`
   (and `owner_team` = that service's owner team) and the stated incident date =
-  `incidents.started_at` (UTC date). One doc per `postmortem_ref`.
+  `incidents.started_at` (UTC date). One doc per `postmortem_ref`, with one declared exception
+  (`link_rules[C-LINK-2].unique_exceptions`): the two docs of a reciprocal `near_duplicate_version`
+  pair may share a ref. Today that is only PM-001 (public summary) and PM-011 (internal postmortem),
+  both on `PM-2026-016` (incident INC-0578). Any other shared ref is a violation.
 
 ### Database rules
 - **Table and column names are a contract** (11 tables): `teams, services, customers, tickets,
