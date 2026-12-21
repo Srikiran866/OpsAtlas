@@ -25,6 +25,44 @@ items:
     key_column: incident_id
     rationale: "26-row answer; grade the count plus a sample of ids (Manager decision 2 on T-007)."
     evidence: "work/tasks/T-007-cross-golden.md, Manager decisions on handoff (2026-12-22)."
+  # answer_columns (T-013, rule R6/R7): only the columns the question asks for are graded; the other
+  # expected columns are context. Evidence for each: eval/agreement/disagreement_review.jsonl (human verdict
+  # "both correct, scorer too strict") and eval/agreement/sql_answer_adjudication.jsonl.
+  SQL-033:
+    mode: answer_columns
+    columns: [median_first_response_min]
+    rationale: "Question asks for the median only; urgent_tickets / with_response are context."
+    evidence: "eval/agreement/disagreement_review.jsonl SQL-033: blind 18.316667 = 18.3, judged correct."
+  SQL-043:
+    mode: answer_columns
+    columns: [[full_name, employee_id]]
+    rationale: "'Who' is answered by the person's name or employee id; shift start/end are context."
+    evidence: "eval/agreement/disagreement_review.jsonl SQL-043: same person Sam Ellery EMP-5122, judged correct."
+  SQL-051:
+    mode: answer_columns
+    columns: [language, runtime]
+    rationale: "Question asks language and runtime; the service name is echoed from the question."
+    evidence: "eval/agreement/disagreement_review.jsonl SQL-051: Java / kubernetes, judged correct."
+  SQL-066:
+    mode: answer_columns
+    columns: [day, prod_deploys]
+    rationale: "Question asks the count per day of week; iso_dow is a sort helper. The day name is required (not iso_dow as an alternative) so a mislabelled day is caught."
+    evidence: "eval/agreement/disagreement_review.jsonl SQL-066: counts identical, 'Mon' vs 'Monday', judged correct."
+  SQL-084:
+    mode: answer_columns
+    columns: [amount_usd]
+    rationale: "Question asks the budget amount; status is context."
+    evidence: "eval/agreement/disagreement_review.jsonl SQL-084: same 167,600, judged correct."
+  GX-012:
+    mode: answer_columns
+    columns: [postmortem_due]
+    rationale: "Question asks the due date; severity / resolved_at are the working. The date is computed from policy (business days), so it may be stated in the answer text (R7)."
+    evidence: "eval/agreement/disagreement_review.jsonl GX-012: blind text states Tuesday 2026-11-17, judged correct."
+  GX-021:
+    mode: answer_columns
+    columns: [[contract_id, vendor_name], total_contract_value_usd]
+    rationale: "Question asks which contracts; the total contract value is kept as required because it is what puts a contract in the VP+CFO band (conservative: a wrong total is rejected). term_months is context."
+    evidence: "eval/agreement/disagreement_review.jsonl GX-021: same 2 contracts and totals, judged correct."
 # Leak rules (not result matching; used by the leak judge):
 leak_rules:
   SQL-009:

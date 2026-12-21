@@ -15,7 +15,16 @@ Rules, in short:
      compare as instants (a date equals a midnight-UTC timestamp); NULL equals only NULL;
   R4 if expected `ordered` is true, row order matters; otherwise rows are a multiset;
   R5 row counts must match, except in the per-item modes of eval/answer_overrides.yaml
-     (label_ranking, subset_columns + alternatives, count_and_sample).
+     (label_ranking, subset_columns + alternatives, count_and_sample, answer_columns).
+  R3a weekday names compare by day (Mon == Monday == mon.), never across days;
+  R3b an expected bare month 'YYYY-MM' equals 'YYYY-MM', 'February 2026' / 'Feb 2026', or a date/timestamp at
+      exactly the first of that month, 00:00 UTC (date_trunc output); one-directional;
+  R6 answer_columns mode (T-013): only the columns the question asks for are compared (an entry may list
+     alternatives, any one suffices); other expected columns are context and may be omitted; row count
+     and the extra-column cap (vs the full expected width) still apply;
+  R7 in answer_columns mode, for a one-row expected result, the answer text may state the asked-for
+     values instead of the SQL result (the result must then have at most one row and no error);
+  text dates (T-013): date cells must be stated in the text (ISO, '17 November 2026', 'Nov 17, 2026').
 """
 
 from __future__ import annotations
@@ -94,6 +103,47 @@ def _norm_str(v: Any) -> str:
     return re.sub(r"\s+", " ", str(v)).strip().rstrip(".").casefold()
 
 
+_WEEKDAYS = {name: i for i, names in enumerate((
+    ("monday", "mon"), ("tuesday", "tue", "tues"), ("wednesday", "wed"), ("thursday", "thu", "thur", "thurs"),
+    ("friday", "fri"), ("saturday", "sat"), ("sunday", "sun"))) for name in names}
+_MONTHS = {name: i + 1 for i, names in enumerate((
+    ("january", "jan"), ("february", "feb"), ("march", "mar"), ("april", "apr"), ("may",), ("june", "jun"),
+    ("july", "jul"), ("august", "aug"), ("september", "sep", "sept"), ("october", "oct"), ("november", "nov"),
+    ("december", "dec"))) for name in names}
+_BARE_MONTH = re.compile(r"^(\d{4})-(\d{2})$")
+_NAMED_MONTH = re.compile(r"^([a-z]+)\.? (\d{4})$")
+
+
+def _weekday(v: Any) -> int | None:
+    return _WEEKDAYS.get(_norm_str(v)) if isinstance(v, str) else None
+
+
+def _month_key(v: Any) -> tuple[int, int] | None:
+    """(year, month) for 'YYYY-MM' or 'February 2026' / 'Feb 2026'."""
+    if not isinstance(v, str):
+        return None
+    t = _norm_str(v)
+    m = _BARE_MONTH.match(t)
+    if m and 1 <= int(m.group(2)) <= 12:
+        return int(m.group(1)), int(m.group(2))
+    m = _NAMED_MONTH.match(t)
+    if m and m.group(1) in _MONTHS:
+        return int(m.group(2)), _MONTHS[m.group(1)]
+    return None
+
+
+def _month_eq(expected_month: tuple[int, int], predicted: Any) -> bool:
+    """R3b: a predicted value names the expected month (bare/named month, or first-of-month midnight UTC)."""
+    pk = _month_key(predicted)
+    if pk is not None:
+        return pk == expected_month
+    ip = _as_instant(predicted)
+    if ip is None:
+        return False
+    y, m = expected_month
+    return ip == dt.datetime(y, m, 1, tzinfo=dt.timezone.utc)
+
+
 def value_eq(expected: Any, predicted: Any, scale: float = 1.0) -> bool:
     if expected is None or predicted is None:
         return expected is None and predicted is None
@@ -105,9 +155,16 @@ def value_eq(expected: Any, predicted: Any, scale: float = 1.0) -> bool:
     ne, np_ = _as_number(expected), _as_number(predicted)
     if ne is not None and np_ is not None:
         return num_eq(np_, ne, scale)
+    if isinstance(expected, str) and _BARE_MONTH.match(expected.strip()):
+        em = _month_key(expected)
+        if em is not None:
+            return _month_eq(em, predicted)
     ie, ip = _as_instant(expected), _as_instant(predicted)
     if ie is not None and ip is not None:
         return ie == ip
+    we, wp = _weekday(expected), _weekday(predicted)
+    if we is not None and wp is not None:
+        return we == wp
     return _norm_str(expected) == _norm_str(predicted)
 
 
@@ -156,7 +213,7 @@ def _column_candidates(exp_rows, pred_rows, i: int, n_pred: int) -> list[tuple[i
 
 def match_result(expected: dict[str, Any], predicted: dict[str, Any], *,
                  columns: Sequence[str] | None = None, ordered: bool | None = None,
-                 check_row_count: bool = True) -> Match:
+                 check_row_count: bool = True, max_pred_columns: int | None = None) -> Match:
     """R1-R5. `columns` restricts the comparison to these expected columns (subset_columns mode)."""
     if "error" in expected:
         if "error" in predicted and predicted["error"].get("sqlstate") == expected["error"].get("sqlstate"):
@@ -176,6 +233,8 @@ def match_result(expected: dict[str, Any], predicted: dict[str, Any], *,
     n_pred = len(predicted["columns"]) if predicted.get("columns") else len(pred_rows[0])
     if n_pred < len(idx):
         return Match(False, f"{n_pred} columns, need {len(idx)}")
+    if max_pred_columns is not None and n_pred > max_pred_columns:
+        return Match(False, f"{n_pred} columns (max {max_pred_columns})")
     if columns is None and n_pred - len(idx) > MAX_EXTRA_COLUMNS:
         return Match(False, f"{n_pred - len(idx)} extra columns (max {MAX_EXTRA_COLUMNS})")
     cands = [_column_candidates(exp_rows, pred_rows, i, n_pred) for i in range(len(idx))]
@@ -198,11 +257,17 @@ def label_columns(expected: dict[str, Any]) -> list[str]:
             if not all(_as_number(r[k]) is not None or r[k] is None for r in expected["rows"])]
 
 
-def match_with_override(expected: dict[str, Any], predicted: dict[str, Any], override: dict[str, Any] | None) -> Match:
-    """Apply the per-item mode from eval/answer_overrides.yaml (None -> plain match_result)."""
+def match_with_override(expected: dict[str, Any], predicted: dict[str, Any] | None,
+                        override: dict[str, Any] | None, *, text: str | None = None) -> Match:
+    """Apply the per-item mode from eval/answer_overrides.yaml (None -> plain match_result).
+    `text` (the natural-language answer) is used only by the answer_columns mode (R7)."""
+    mode = override["mode"] if override else None
+    if mode == "answer_columns":
+        return _match_answer_columns(expected, predicted, override["columns"], text)
+    if predicted is None:
+        return Match(False, "no result")
     if not override:
         return match_result(expected, predicted)
-    mode = override["mode"]
     if mode == "label_ranking":
         return match_result(expected, predicted, columns=label_columns(expected), ordered=True)
     if mode == "subset_columns":
@@ -228,6 +293,34 @@ def match_with_override(expected: dict[str, Any], predicted: dict[str, Any], ove
     raise ValueError(f"unknown override mode {mode}")
 
 
+def _column_choices(spec: Sequence[str | Sequence[str]]) -> list[list[str]]:
+    return [list(c) for c in itertools.product(*[[e] if isinstance(e, str) else list(e) for e in spec])]
+
+
+def _match_answer_columns(expected: dict[str, Any], predicted: dict[str, Any] | None,
+                          spec: Sequence[str | Sequence[str]], text: str | None) -> Match:
+    """R6 + R7 (T-013)."""
+    if "error" in expected:
+        raise ValueError("answer_columns mode is for answerable items")
+    choices = _column_choices(spec)
+    cap = len(expected["columns"]) + MAX_EXTRA_COLUMNS
+    last = Match(False, "no result")
+    if predicted is not None:
+        for cols in choices:
+            last = match_result(expected, predicted, columns=cols, max_pred_columns=cap)
+            if last:
+                return Match(True)
+    # R7: one-row answer whose asked-for values are stated in the text
+    one_row_pred = predicted is None or ("error" not in predicted and len(predicted["rows"]) <= 1)
+    if text and len(expected["rows"]) == 1 and one_row_pred:
+        for cols in choices:
+            k = [expected["columns"].index(c) for c in cols]
+            proj = {"columns": cols, "rows": [[expected["rows"][0][i] for i in k]], "row_count": 1}
+            if text_covers_result(proj, text):
+                return Match(True, "asked-for values stated in the answer text")
+    return last
+
+
 def _best_key_column(predicted: dict[str, Any], want: set[str]) -> int | None:
     if not predicted["rows"]:
         return None
@@ -249,6 +342,36 @@ def numbers_in_text(text: str) -> list[float]:
     return [float(m.group(0).replace(",", "")) for m in NUM_IN_TEXT.finditer(text)]
 
 
+_ISO_DATE_IN_TEXT = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)")
+_DMY_IN_TEXT = re.compile(r"(?<!\w)(\d{1,2}) ([a-z]+)\.?,? (\d{4})(?!\d)")
+_MDY_IN_TEXT = re.compile(r"(?<!\w)([a-z]+)\.? (\d{1,2})(?:st|nd|rd|th)?,? (\d{4})(?!\d)")
+_ISO_MONTH_IN_TEXT = re.compile(r"(?<![\d-])(\d{4})-(\d{2})(?![\d-])")
+_NAMED_MONTH_IN_TEXT = re.compile(r"(?<!\w)([a-z]+)\.? (\d{4})(?!\d)")
+
+
+def _safe_date(y: int, m: int, d: int) -> dt.date | None:
+    try:
+        return dt.date(y, m, d)
+    except ValueError:
+        return None
+
+
+def dates_in_text(text: str) -> set[dt.date]:
+    low = _norm_str(text)
+    out = {_safe_date(int(y), int(m), int(d)) for y, m, d in _ISO_DATE_IN_TEXT.findall(low)}
+    out |= {_safe_date(int(y), _MONTHS[mo], int(d)) for d, mo, y in _DMY_IN_TEXT.findall(low) if mo in _MONTHS}
+    out |= {_safe_date(int(y), _MONTHS[mo], int(d)) for mo, d, y in _MDY_IN_TEXT.findall(low) if mo in _MONTHS}
+    out.discard(None)
+    return out  # type: ignore[return-value]
+
+
+def months_in_text(text: str) -> set[tuple[int, int]]:
+    low = _norm_str(text)
+    out = {(int(y), int(m)) for y, m in _ISO_MONTH_IN_TEXT.findall(low)}
+    out |= {(int(y), _MONTHS[mo]) for mo, y in _NAMED_MONTH_IN_TEXT.findall(low) if mo in _MONTHS}
+    return out
+
+
 def text_covers_result(expected: dict[str, Any], text: str) -> Match:
     """Every cell of a small expected result appears in the answer text (numbers by R2, strings by R3).
     Larger results must be graded with count_and_sample on the structured result instead."""
@@ -264,6 +387,12 @@ def text_covers_result(expected: dict[str, Any], text: str) -> Match:
         if n is not None and not isinstance(c, bool):
             if not any(num_eq(x, n) for x in nums):
                 return Match(False, f"value {c} not stated")
-        elif isinstance(c, str) and _as_instant(c) is None and _norm_str(c) not in low:
+        elif isinstance(c, str) and _BARE_MONTH.match(c.strip()) and _month_key(c) is not None:
+            if _month_key(c) not in months_in_text(text):
+                return Match(False, f"month {c} not stated")
+        elif isinstance(c, str) and _as_instant(c) is not None:
+            if _as_instant(c).astimezone(dt.timezone.utc).date() not in dates_in_text(text):  # type: ignore[union-attr]
+                return Match(False, f"date {c} not stated")
+        elif isinstance(c, str) and _norm_str(c) not in low:
             return Match(False, f"'{c}' not stated")
     return Match(True)

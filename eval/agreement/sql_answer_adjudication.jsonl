@@ -1,0 +1,22 @@
+{"id": "GX-007", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "GX-012", "match": true, "source": "disagreement_review.jsonl verdict both_correct_scorer_strict"}
+{"id": "GX-021", "match": true, "source": "disagreement_review.jsonl verdict both_correct_scorer_strict"}
+{"id": "GX-023", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-004", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-010", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-024", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-027", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-033", "match": true, "source": "disagreement_review.jsonl verdict both_correct_scorer_strict"}
+{"id": "SQL-036", "match": true, "source": "disagreement_review.jsonl verdict both_correct_scorer_strict (rejection came from expected ordered=true; label now ordered=false, scorer already matches)"}
+{"id": "SQL-043", "match": true, "source": "disagreement_review.jsonl verdict both_correct_scorer_strict"}
+{"id": "SQL-048", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-051", "match": true, "source": "disagreement_review.jsonl verdict both_correct_scorer_strict"}
+{"id": "SQL-065", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-066", "match": true, "source": "disagreement_review.jsonl verdict both_correct_scorer_strict"}
+{"id": "SQL-076", "match": false, "source": "disagreement_review.jsonl verdict blind_wrong: blind SQL fails 42601"}
+{"id": "SQL-084", "match": true, "source": "disagreement_review.jsonl verdict both_correct_scorer_strict"}
+{"id": "SQL-086", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-087", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-098", "match": true, "source": "scorer and blind label agreed with the original (T-009 run 2026-12-21); no reviewer dissent"}
+{"id": "SQL-103", "match": true, "source": "disagreement_review.jsonl verdict both_correct_scorer_strict"}
+{"id": "SQL-113", "match": false, "source": "disagreement_review.jsonl verdict ambiguous: blind excluded credits, values differ (T-013 criterion: no-match)"}

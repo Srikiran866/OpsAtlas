@@ -259,12 +259,14 @@ def compute(sample: list[dict[str, Any]], labels: dict[str, dict[str, Any]], adj
     exp = [orig[s["set"]][s["id"]]["expected_result"] for s in sql_items]
     got = [blind_result(s, labels[s["id"]], use_db) for s in sql_items]
 
+    texts = [labels[s["id"]].get("answer_text") for s in sql_items]
+
     def ok(i: int, j: int) -> bool:
+        """Blind answer i graded against original j with item j's grading mode (T-013: same rules on and off
+        the diagonal, so p_e uses the scorer that p_o uses; answer text feeds rule R7)."""
         if got[i] is None or "error" in got[i]:
             return False
-        if i == j:
-            return bool(AM.match_with_override(exp[j], got[i], ov.get(sql_items[j]["id"])))
-        return bool(AM.match_result(exp[j], got[i]))
+        return bool(AM.match_with_override(exp[j], got[i], ov.get(sql_items[j]["id"]), text=texts[i]))
 
     m = [[ok(i, j) for j in range(len(sql_items))] for i in range(len(sql_items))]
     res.append(match_field("answer_value (SQL result)", [s["id"] for s in sql_items], [s["set"] for s in sql_items], m))
@@ -349,7 +351,24 @@ def render(res: list[dict[str, Any]], info: dict[str, Any], errors: list[str], n
             lines.append(f"- {r['field']} {d[0]}: original `{d[1]}`, blind `{d[2]}`")
     if review:
         lines += render_review(res, review)
+    lines += render_scorer_history()
     return "\n".join(lines) + "\n"
+
+
+def render_scorer_history(path: Path = AGR / "scorer_history.jsonl") -> list[str]:
+    """SQL answer_value kappa across scorer versions (T-013). Rows are recorded runs, not recomputed here."""
+    rows = load_optional(path)
+    if not rows:
+        return []
+    out = ["", "## SQL answer_value kappa by scorer version (T-013)", "",
+           "Recorded runs (`eval/agreement/scorer_history.jsonl`); the table above is the current scorer. "
+           "Human adjudication of the 22 items: `eval/agreement/sql_answer_adjudication.jsonl` (20 match, 2 no match). "
+           "Rule changes: tests/data/README.md, answer-matching section.", "",
+           "| Run | Scorer | Labels | matches / n | p_o | p_e | kappa | 95% CI |", "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        out.append(f"| {r['run']} | {r['scorer']} | {r['labels']} | {r['matches']}/{r['n']} | {f3(r['p_o'])} | "
+                   f"{f3(r['p_e'])} | {f3(r['kappa'])} | [{f3(r['ci'][0])}, {f3(r['ci'][1])}] |")
+    return out
 
 
 def main(argv: list[str] | None = None) -> int:

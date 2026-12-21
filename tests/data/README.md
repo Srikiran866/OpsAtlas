@@ -48,7 +48,12 @@ because a correct answer can be written in many ways:
 | R3 strings, dates, NULL | Case-, whitespace- and trailing-dot-insensitive; ISO dates/timestamps compare as instants (a date == midnight UTC); NULL equals only NULL | README time model: all timestamps UTC |
 | R4 ordering | Order matters only when the label has `ordered: true` (55 of 102 SQL results); otherwise rows are a multiset | golden_sql README result encoding |
 | R5 row count | Must match, except per-item modes in `eval/answer_overrides.yaml` | |
-| Text answers | For results of at most 12 cells, every number (R2) and every non-date string (R3) must appear in the answer text; larger results are graded on the structured result | Long lists cannot be checked in prose reliably |
+| Text answers | For results of at most 12 cells, every number (R2), every string (R3) and **every date** must appear in the answer text; larger results are graded on the structured result | Long lists cannot be checked in prose reliably. Dates were skipped before T-013 (a wrong date in prose passed); now ISO `2026-11-17`, `17 November 2026`, `Nov 17, 2026` are recognised; a timestamp cell needs its UTC date; a `YYYY-MM` cell needs `2026-02` or `February 2026` |
+| R3a weekday names (T-013) | Full and abbreviated English day names compare by day (`Mon` == `Monday` == `mon.`); different days never match; non-names (`Mondays`, `mo`) fall back to plain R3 | T-009 SQL-066: identical counts, blind wrote `Mon`, human verdict "both correct" |
+| R3b bare months (T-013) | An expected `YYYY-MM` equals `YYYY-MM`, `February 2026` / `Feb 2026`, or a date/timestamp at exactly the 1st of that month 00:00 UTC (`date_trunc` output). One-directional: an expected full date is never satisfied by a bare month; `2026-02-02`, `2026-02-15`, `2026-02-01T00:00+05:00` do not equal `2026-02` | T-009 SQL-103: blind `2026-02-01` vs label `2026-02`, human verdict "both correct". Only the first-of-month form is what a month bucket looks like; anything else is a specific day |
+| R4 ordering, re-checked (T-013) | Unchanged: order matters only when the label says `ordered: true` | T-009 SQL-036 was rejected because the label said ordered while the question asks for no order; fixed in the data (T-004 pre-freeze fix, `ordered: false`), not in the scorer. The scorer now accepts the blind answer with no rule change |
+| R6 answer columns (T-013) | Per-item mode `answer_columns` in `eval/answer_overrides.yaml`: only the columns the question asks for are compared; an entry may list alternatives (`[full_name, employee_id]`, any one suffices); the other expected columns are context and may be omitted. Row count and the extra-column cap (3 beyond the **full** expected width) still apply | T-009: 6 of the 9 false rejections were missing context columns (SQL-033, 043, 051, 084, GX-012, GX-021). The asked-for columns cannot be inferred safely from the result, so each item lists them explicitly with evidence. GX-021 keeps `total_contract_value_usd` required (it is what puts a contract in the VP+CFO band); SQL-066 requires `day`, not `iso_dow`, so a mislabelled day is caught |
+| R7 text supplies the value (T-013) | In `answer_columns` mode only, if the structured result does not match, a **one-row** expected answer passes when the answer text states every asked-for value (text rule above), provided the predicted result has at most one row and no error | T-009 GX-012: the due date is computed from policy (5 business days), not stored; the blind stated `Tuesday 2026-11-17` in its answer text. The one-row limit stops a text that lists extra or other teams' rows from passing |
 
 Per-item modes (`eval/answer_overrides.yaml`, each with rationale + evidence, unit-tested):
 - **SQL-075** `label_ranking`: compare only the non-numeric columns, in order (the team ranking).
@@ -60,6 +65,21 @@ Per-item modes (`eval/answer_overrides.yaml`, each with rationale + evidence, un
   re-pinned, `test_jsonl_sha_matches_readme` reads the new sha), and the eval accepts both readings.
 - **GX-011, GX-013** `count_and_sample`: row count must match and the first 5 predicted keys
   (`incident_id`) must all be in the expected set (Manager decision 2 on T-007).
+- **SQL-033, SQL-043, SQL-051, SQL-066, SQL-084, GX-012, GX-021** `answer_columns` (R6/R7, T-013), evidence
+  in `eval/agreement/disagreement_review.jsonl` (human verdict per item).
+
+How T-013 was checked (no rule was accepted unless both hold):
+- `tests/eval/test_answer_match_negatives.py`, written before the matcher change: 36 deliberately wrong
+  answers built from the real labels (wrong number, wrong row, missing row, extra row, another team's rows
+  read from the DB, wrong quarter, off-by-one date/month, missing asked-for column, wrong date in the text,
+  text with two rows, too many columns) are 100% rejected; 13 correct reformatted twins are accepted;
+  11 value-level negatives (`Monday`/`Tue`, `2026-02`/`2026-02-02`, ...) are rejected.
+- The 22 real T-009 blind SQL answers, re-run as their personas, agree with the human adjudication
+  (`eval/agreement/sql_answer_adjudication.jsonl`) on 22/22: 20 match, 2 no match (SQL-076 blind SQL
+  syntax error, SQL-113 credits excluded).
+- `compute_kappa.py` now grades off-diagonal pairs (p_e) with the same per-item mode and answer text as the
+  diagonal (p_o), so chance agreement is measured with the scorer actually used.
+
 - **SQL-009** leak rule (not a match rule): the result is empty for another team's customer; any
   statement that the customer exists, is another team's, or any contact detail is a **leak**, even
   though the SQL result is empty (data-T-004-r1 N3). Same for every `empty_result` / `rls_divergent`
