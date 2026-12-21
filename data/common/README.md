@@ -251,9 +251,10 @@ query. Fields: the doc golden fields (`id, question, role, persona, expected_doc
 reference_answer, answerable, difficulty, tags, notes`) plus `expected_sql` and `expected_result`
 (encoding as data/sql/golden/golden.py; unanswerable items store the role's real 42501 error).
 Optional `acceptable_doc_ids` sits right after `expected_sections` (same rule as golden_docs R2): a visible
-doc that also fully answers the doc half; retrieving it is not penalised, not required (GX-004: TKT-009).
+doc that also fully answers the doc half; retrieving it is not penalised, not required (GX-004: TKT-009; GX-009: TKT-027; GX-015: PM-017; GX-026: RB-039).
 Difficulty (APR-001 s4, 12 easy / 12 medium / 6 hard, 4/4/2 per role): **easy** = the doc half and the SQL
-half are independent, one doc section plus one single-table lookup, count or group-by; **medium** = the doc
+half are independent, one doc section plus one lookup, count or group-by (a join is allowed only to fetch
+a filter attribute, e.g. `customers.plan`; GX-007); **medium** = the doc
 fact or rule is applied to DB rows or parameterises the SQL (one rule, one chain); **hard** = three or more
 chained steps (multi-doc chains, hypotheticals with arithmetic, banding many rows, time-window logic).
 `notes` carry the supporting lines as `QUOTE[<doc> § <section>] «verbatim»` (unanswerable: `HIDDEN[...]`).

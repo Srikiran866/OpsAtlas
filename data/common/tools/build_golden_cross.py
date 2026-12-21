@@ -178,7 +178,8 @@ ITEMS: list[dict[str, Any]] = [
         answer="The handling agent can approve goodwill up to USD 250 (noting the reason in the ticket); above that the team lead (to 2,000) or Finance and FinOps approve. "
                "{low_csat_tickets} of the {november_tickets} tickets Payments Support opened in November 2026 got a CSAT score of 1 or 2.",
         quotes=[("RB-018", "Approval limits", "| Up to 250 | The handling agent | Note the reason in the ticket |")],
-        extra="Easy: independent halves, one doc section + one single-table count. RLS scopes tickets to tm_sup_payments. Tickets with no CSAT are not low-CSAT.",
+        extra="Easy: independent halves, one doc section + one single-table count. RLS scopes tickets to tm_sup_payments. Tickets with no CSAT are not low-CSAT. TKT-027 Agent notes (own team, visible) also states the USD 250 agent limit, so it is an acceptable_doc_ids entry.",
+        acceptable=["TKT-027"],
     ),
     dict(
         id="GX-010", role="support_agent", persona="sa_ful_01", difficulty="medium", answerable=False,
@@ -255,7 +256,8 @@ ITEMS: list[dict[str, Any]] = [
         answer="Fail-open may stay active for at most 30 minutes in total per incident, then the scorer must be switched to safe mode. "
                "The most recent fraud-scorer incident is {incident_id} ({severity}), started {started_at}.",
         quotes=[("RB-028", "Limits on fail-open", "Fail-open may stay active for at most **30 minutes** in total per incident.")],
-        extra="Easy: independent halves, one runbook section + one ordered single-table lookup (snapshot 2026-11-30).",
+        extra="Easy: independent halves, one runbook section + one ordered single-table lookup (snapshot 2026-11-30). PM-017 Action items (sre_engineer, visible) also states the 30-minute fail-open limit then safe mode, so it is an acceptable_doc_ids entry.",
+        acceptable=["PM-017"],
     ),
     dict(
         id="GX-016", role="sre_engineer", persona="sre_02", difficulty="easy",
@@ -381,7 +383,8 @@ ITEMS: list[dict[str, Any]] = [
         answer="Owner teams may query the draft recharge statement for 5 business days (business days 5 to 9); final recharges post on business day 10. "
                "Platform Engineering's Q4 2026 cloud infrastructure budget is USD {amount_usd}, status {status}.",
         quotes=[("POL-021", "Monthly cycle", "Owner teams get a draft recharge statement on business day 5 and may query it for 5 business days")],
-        extra="Easy: independent halves, one policy section + one single-row lookup. Quarter = budgets.fiscal_quarter (calendar). POL-019 figures not used.",
+        extra="Easy: independent halves, one policy section + one single-row lookup. Quarter = budgets.fiscal_quarter (calendar). POL-019 figures not used. RB-039 (finance_analyst, visible) also states the 5-business-day query window, so it is an acceptable_doc_ids entry.",
+        acceptable=["RB-039"],
     ),
     dict(
         id="GX-027", role="finance_analyst", persona="fin_01", difficulty="hard",

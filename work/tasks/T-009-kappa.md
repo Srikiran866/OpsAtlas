@@ -3,7 +3,7 @@ id: T-009
 title: Agreement sample of 80 and Cohen's kappa
 owner: tester
 step: 1
-status: todo
+status: done
 depends_on: ['T-008']
 needs_approval: null
 review_round: 0

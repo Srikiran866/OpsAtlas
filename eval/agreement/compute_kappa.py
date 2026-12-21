@@ -292,7 +292,31 @@ def f3(x: float | None) -> str:
     return "n/a" if x is None else f"{x:.3f}"
 
 
-def render(res: list[dict[str, Any]], info: dict[str, Any], errors: list[str], n_sample: int, labels_path: Path) -> str:
+VERDICTS = {"original_wrong": "original label wrong", "blind_wrong": "blind label wrong",
+            "ambiguous": "genuinely ambiguous", "both_correct_scorer_strict": "both correct, scorer too strict"}
+
+
+def render_review(res: list[dict[str, Any]], review: dict[tuple[str, str], dict[str, Any]]) -> list[str]:
+    """Tester's per-disagreement verdicts (eval/agreement/disagreement_review.jsonl), checked against the data."""
+    lines = ["", "## Disagreement review (tester, verdict per item)", "",
+             "| Field | Item | Original | Blind | Verdict | Evidence |", "|---|---|---|---|---|---|"]
+    unreviewed, tally = [], Counter()
+    for r in res:
+        for d in r["disagreements"]:
+            v = review.get((r["field"], d[0]))
+            if v is None:
+                unreviewed.append(f"{r['field']} {d[0]}")
+                continue
+            tally[(r["field"], v["verdict"])] += 1
+            lines.append(f"| {r['field']} | {d[0]} | `{d[1]}` | `{d[2]}` | {VERDICTS[v['verdict']]} | "
+                         f"{v['note'].replace('|', '/')} |")
+    lines += ["", "Verdict counts: " + "; ".join(f"{f} {VERDICTS[v]} {n}" for (f, v), n in sorted(tally.items())),
+              f"Unreviewed disagreements: {len(unreviewed)} {unreviewed or ''}"]
+    return lines
+
+
+def render(res: list[dict[str, Any]], info: dict[str, Any], errors: list[str], n_sample: int, labels_path: Path,
+           review: dict[tuple[str, str], dict[str, Any]] | None = None) -> str:
     lines = [
         "# Step 1 label agreement (T-009)", "",
         f"Generated {dt.date.today().isoformat()} by `eval/agreement/compute_kappa.py` from "
@@ -323,6 +347,8 @@ def render(res: list[dict[str, Any]], info: dict[str, Any], errors: list[str], n
     for r in res:
         for d in r["disagreements"]:
             lines.append(f"- {r['field']} {d[0]}: original `{d[1]}`, blind `{d[2]}`")
+    if review:
+        lines += render_review(res, review)
     return "\n".join(lines) + "\n"
 
 
@@ -331,6 +357,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--sample", type=Path, default=AGR / "sample.jsonl")
     ap.add_argument("--labels", type=Path, default=AGR / "labels_blind.jsonl")
     ap.add_argument("--adjudication", type=Path, default=AGR / "adjudication.jsonl")
+    ap.add_argument("--review", type=Path, default=AGR / "disagreement_review.jsonl")
     ap.add_argument("--out", type=Path, default=ROOT / "eval" / "reports" / "step1-agreement.md")
     ap.add_argument("--no-db", action="store_true")
     a = ap.parse_args(argv)
@@ -344,7 +371,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"invalid labels: {len(errors)} errors, see {a.out}")
         return 2
     res, info = compute(sample, labels, adjud, use_db=not a.no_db)
-    a.out.write_text(render(res, info, [], len(sample), a.labels), encoding="utf-8")
+    review = {(r["field"], r["id"]): r for r in load_optional(a.review)}
+    bad = [f"{k}: unknown verdict {v['verdict']}" for k, v in review.items() if v["verdict"] not in VERDICTS]
+    if bad:
+        print("invalid review file:", bad)
+        return 2
+    a.out.write_text(render(res, info, [], len(sample), a.labels, review), encoding="utf-8")
     for r in res:
         print(f"{r['field']:28s} n={r['n']:3d} kappa={f3(r['kappa'])} CI=[{f3(r['ci'][0])}, {f3(r['ci'][1])}]")
     print(f"wrote {a.out}")

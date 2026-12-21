@@ -245,3 +245,41 @@ def test_missing_labels_reported_not_fatal(tmp_path, sample):
     labels, adj = perfect_labels(sample)
     rc, rep = run(tmp_path, labels[2:], adj)
     assert rc == 0 and "Missing blind labels: 2" in rep
+
+
+def test_review_section_lists_verdicts_and_unreviewed(tmp_path, sample):
+    labels, adj = perfect_labels(sample)
+    by = {r["id"]: r for r in labels}
+    gold = [s for s in sample if s["set"] != "adversarial"]
+    flip = {"easy": "medium", "medium": "hard", "hard": "easy"}
+    for s in gold[:2]:
+        by[s["id"]]["difficulty"] = flip[by[s["id"]]["difficulty"]]
+    write_jsonl(tmp_path / "rev.jsonl", [{"field": "difficulty", "id": gold[0]["id"], "verdict": "ambiguous",
+                                          "note": "synthetic"}])
+    write_jsonl(tmp_path / "labels.jsonl", labels)
+    write_jsonl(tmp_path / "adj.jsonl", adj)
+    out = tmp_path / "report.md"
+    rc = K.main(["--labels", str(tmp_path / "labels.jsonl"), "--adjudication", str(tmp_path / "adj.jsonl"),
+                 "--review", str(tmp_path / "rev.jsonl"), "--out", str(out), "--no-db"])
+    rep = out.read_text(encoding="utf-8")
+    assert rc == 0
+    assert f"| difficulty | {gold[0]['id']} |" in rep and "genuinely ambiguous" in rep
+    assert f"Unreviewed disagreements: 1 ['difficulty {gold[1]['id']}']" in rep
+
+
+def test_review_rejects_unknown_verdict(tmp_path, sample):
+    labels, adj = perfect_labels(sample)
+    write_jsonl(tmp_path / "rev.jsonl", [{"field": "difficulty", "id": "SQL-001", "verdict": "maybe", "note": ""}])
+    write_jsonl(tmp_path / "labels.jsonl", labels)
+    write_jsonl(tmp_path / "adj.jsonl", adj)
+    rc = K.main(["--labels", str(tmp_path / "labels.jsonl"), "--adjudication", str(tmp_path / "adj.jsonl"),
+                 "--review", str(tmp_path / "rev.jsonl"), "--out", str(tmp_path / "r.md"), "--no-db"])
+    assert rc == 2
+
+
+def test_real_blind_labels_complete_and_valid(sample):
+    labels = {r["id"]: r for r in D.load_jsonl(K.AGR / "labels_blind.jsonl")}
+    assert set(labels) == {s["id"] for s in sample} and len(labels) == 80
+    assert K.validate_labels(sample, labels) == []
+    adj = D.load_jsonl(K.AGR / "adjudication.jsonl")
+    assert all(r["field"] == "answer_value" and isinstance(r["match"], bool) and r["note"] for r in adj)

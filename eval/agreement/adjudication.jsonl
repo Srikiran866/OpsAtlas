@@ -1,0 +1,15 @@
+{"id": "GD-005", "field": "answer_value", "match": true, "note": "goodwill-only route, ledger adjustment, valid reasons, 250.01-2,000 band -> team lead; omits checkbox detail (not needed)"}
+{"id": "GD-006", "field": "answer_value", "match": true, "note": "verbatim facts: one warning, end call, tag conduct, tell team lead same day"}
+{"id": "GD-009", "field": "answer_value", "match": true, "note": "prohibited; warning + 7-day remediation; suspension without notice (POL-003 l.34-35, \"followed by a review\" is correct extra)"}
+{"id": "GD-020", "field": "answer_value", "match": true, "note": "INC-0593, 612 deliveries resent 14 March, no credit"}
+{"id": "GD-033", "field": "answer_value", "match": true, "note": ">48h without change, SHP-6611 tracking_stale"}
+{"id": "GD-059", "field": "answer_value", "match": true, "note": "USD 250; omits \"note the reason in the ticket\" (not asked)"}
+{"id": "GD-060", "field": "answer_value", "match": true, "note": ">20/h one range = token replay; page Identity + Security, gwctl block, authctl export, password resets"}
+{"id": "GD-066", "field": "answer_value", "match": true, "note": "19 vs 15 min RTO, 11-min promotion from 41 MB WAL at ~4 MB/min due to reporting queries; omits pool hang (PM-015 l.52 \"meanwhile\", not the cause of the 19 min per l.51-52); extra failover-health-check fact is correct (PM-015 l.19, l.55)"}
+{"id": "GD-072", "field": "answer_value", "match": true, "note": "USD 95 full day, USD 65 departure/return day"}
+{"id": "GD-073", "field": "answer_value", "match": true, "note": "yes, USD 500-5,000, high/critical, triage panel"}
+{"id": "GD-082", "field": "answer_value", "match": true, "note": "45 days; USD 220 standard / 320 high-cost"}
+{"id": "GD-085", "field": "answer_value", "match": true, "note": "USD 1,860,000 (155,000/month); FY2026 comparison not asked"}
+{"id": "GD-097", "field": "answer_value", "match": true, "note": "storage GB-months + CPU-seconds, 60/40, database telemetry"}
+{"id": "GD-099", "field": "answer_value", "match": true, "note": "no, below USD 500 not recharged, stays in CC-4150"}
+{"id": "GD-103", "field": "answer_value", "match": true, "note": "USD 10,000/month, receipts within 10 days in finance portal"}

@@ -3,7 +3,7 @@ id: T-010
 title: Write Step 1 dataset card
 owner: tester
 step: 1
-status: todo
+status: done
 depends_on: ['T-009']
 needs_approval: null
 review_round: 0

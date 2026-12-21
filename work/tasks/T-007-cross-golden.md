@@ -114,3 +114,4 @@ hard = 3+ chained steps (multi-doc chain, hypothetical + arithmetic, banding man
   2. test_schema_and_field_order: FIELDS check is exact, so GX-004's new optional `acceptable_doc_ids` fails it;
      allow it right after expected_sections (as test_golden_docs.py does) and add an R2-style visibility test.
 - Open questions: none. Tester may want to re-sample the 9 new items and the 2 relabels.
+- 2026-12-21 common-data-gen, r2 follow-up (test-T-007-r2 F1/F2): F2 added acceptable_doc_ids GX-009 TKT-027, GX-015 PM-017, GX-026 RB-039 (each visible to the persona, states the full doc-half fact); F1 kept GX-007 easy and amended the README easy rule (join allowed only to fetch a filter attribute). Rebuilt; validate_golden_cross OK (acceptable_visible_ok 4, sql_rerun_match 30); pytest test_golden_cross + test_counts_vs_spec: 27 passed.
