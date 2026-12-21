@@ -11,6 +11,8 @@ Determinism
   no hash-dependent ordering. Running the script twice yields a byte-identical file
   (checked by sha256 in the T-002 handoff, on CPython 3.13).
 * All timestamps are UTC. Data window: 2025-01-01 00:00 .. 2026-11-30 23:59:59 (SNAPSHOT).
+* After generation, ``pinned_links.yaml`` (T-011, written by ``extract_pinned_links.py`` from the
+  doc corpus) overwrites doc-cited facts of 50 tickets and 19 incidents. It consumes no RNG.
 
 Every distribution choice is documented next to the code that makes it and summarised in
 ``data/sql/README.md``. Dependencies: stdlib + PyYAML (only to read roles.yaml).
@@ -45,6 +47,7 @@ ESTIMATE_FROM = date(2026, 11, 28)  # cloud bills for the last 3 days are estima
 REPO = Path(__file__).resolve().parents[2]
 ROLES_YAML = REPO / "data" / "common" / "roles.yaml"
 DEFAULT_OUT = Path(__file__).resolve().parent / "seed.sql"
+PINNED_YAML = Path(__file__).resolve().parent / "pinned_links.yaml"  # T-011 overlay, see apply_pinned_links
 
 T = TypeVar("T")
 rng = random.Random(SEED)
@@ -974,11 +977,14 @@ def _pages(incs: list[Incident], rot: str, s: datetime, e: datetime) -> int:
 # --------------------------------------------------------------------------------------
 # Vendor contracts, costs and budgets
 # --------------------------------------------------------------------------------------
+# Vendor names match the names the doc corpus uses (T-011, review finding N7): Nimbusfield Cloud,
+# Glintmetrics, Brightquill Messaging (MFA SMS) and Corvane Acquiring. Vendors with no doc mention keep
+# their T-002 names. Renaming consumes no RNG; contract IDs and amounts are unchanged.
 # (vendor, category, owner_team, annual USD, billing, cost_category, service_id, usage_based, first_start, term_months)
 VENDORS: list[tuple[str, str, str, float, str, str, str | None, bool, date, int]] = [
-    ("Nimbus Cloud Platform", "cloud", "tm_sre", 1_750_000, "monthly", "", None, True, date(2023, 7, 1), 24),
+    ("Nimbusfield Cloud", "cloud", "tm_sre", 1_750_000, "monthly", "", None, True, date(2023, 7, 1), 24),
     ("Driftwood CDN", "cloud", "tm_eng_platform", 96_000, "monthly", "network", "svc_api_gateway", True, date(2024, 3, 1), 12),
-    ("Brightwire Observability", "observability", "tm_sre", 210_000, "monthly", "observability", None, False, date(2023, 10, 1), 24),
+    ("Glintmetrics", "observability", "tm_sre", 210_000, "monthly", "observability", None, False, date(2023, 10, 1), 24),
     ("Pagerpost Alerting", "observability", "tm_sre", 38_000, "annual", "observability", None, False, date(2024, 2, 1), 12),
     ("Helpdeskly", "saas", "tm_sup_payments", 84_000, "annual", "saas_license", None, False, date(2023, 5, 1), 12),
     ("Quillcode Repos", "saas", "tm_eng_platform", 61_000, "annual", "saas_license", None, False, date(2024, 1, 1), 12),
@@ -990,8 +996,8 @@ VENDORS: list[tuple[str, str, str, float, str, str, str | None, bool, date, int]
     ("Chatterbox Team Chat", "saas", "tm_people", 52_000, "annual", "saas_license", None, False, date(2024, 8, 1), 12),
     ("Formfield Surveys", "saas", "tm_sup_enterprise", 14_000, "monthly", "saas_license", None, False, date(2024, 5, 1), 24),
     ("Quillmail Delivery", "communications", "tm_eng_platform", 66_000, "monthly", "communications", "svc_notification", True, date(2024, 1, 1), 12),
-    ("Ringlet SMS", "communications", "tm_eng_identity", 41_000, "monthly", "communications", "svc_mfa_sender", True, date(2025, 4, 1), 12),
-    ("Corvid Card Network", "payments_processing", "tm_eng_payments", 640_000, "monthly", "payments_processing", "svc_payments_api", True, date(2022, 1, 1), 36),
+    ("Brightquill Messaging", "communications", "tm_eng_identity", 41_000, "monthly", "communications", "svc_mfa_sender", True, date(2025, 4, 1), 12),
+    ("Corvane Acquiring", "payments_processing", "tm_eng_payments", 640_000, "monthly", "payments_processing", "svc_payments_api", True, date(2022, 1, 1), 36),
     ("Harbor Bank Payout Rails", "payments_processing", "tm_eng_payments", 180_000, "monthly", "payments_processing", "svc_payout_scheduler", True, date(2023, 4, 1), 24),
     ("Ashgrove Audit Partners", "professional_services", "tm_security", 120_000, "quarterly", "professional_services", None, False, date(2024, 10, 1), 12),
     ("Meridian Tax Advisory", "professional_services", "tm_finance", 54_000, "quarterly", "professional_services", None, False, date(2024, 1, 1), 24),
@@ -1086,7 +1092,7 @@ def gen_costs(w: World) -> None:
     rows: list[tuple[Any, ...]] = []
     for i in range(N_DAYS):
         d = day(i)
-        nimbus = contract_on(w, "Nimbus Cloud Platform", d)
+        nimbus = contract_on(w, "Nimbusfield Cloud", d)
         assert nimbus is not None
         for s in SERVICES:
             sid = s["service_id"]
@@ -1101,7 +1107,7 @@ def gen_costs(w: World) -> None:
         rows.append((d, "tm_sre", None, nimbus.contract_id, "network", round(amt, 2), d >= ESTIMATE_FROM))
     # Vendor invoices dated the 1st of the billing month (annual: contract start month).
     for c in w.contracts:
-        if c.vendor_name == "Nimbus Cloud Platform":
+        if c.vendor_name == "Nimbusfield Cloud":
             continue
         step = {"monthly": 1, "quarterly": 3, "annual": 12}[c.billing_frequency]
         k = 0
@@ -1117,8 +1123,8 @@ def gen_costs(w: World) -> None:
                 amt *= rng.uniform(0.85, 1.15) * (1.35 if d.month == 11 else 1.0)
             else:
                 amt *= rng.choice([1.0, 1.0, 1.0, rng.uniform(1.0, 1.08)])  # occasional seat true-up
-            # An invoice dated before the attributed service launched (Ringlet SMS, 2025-04-01, vs
-            # mfa-sender launch 2025-04-14) is a setup invoice: kept, but not attributed to the
+            # An invoice dated before the attributed service launched (Brightquill Messaging, 2025-04-01,
+            # vs mfa-sender launch 2025-04-14) is a setup invoice: kept, but not attributed to the
             # service, so no service has a cost row before launched_on (T-002 review r1, B2).
             svc = c.service_id if c.service_id is None or d >= SERVICE_BY_ID[c.service_id]["launched_on"] else None
             rows.append((d, c.owner_team, svc, c.contract_id, c.cost_category, round(amt, 2), False))
@@ -1129,9 +1135,9 @@ def gen_costs(w: World) -> None:
         spend = sum(r[5] for r in rows if r[3] is not None and r[2] != "svc_api_gateway" and q_start <= r[0] <= q_end
                     and r[4] in ("compute", "storage", "database", "network"))
         cd = q_end + timedelta(days=1)
-        rows.append((cd, "tm_sre", None, contract_on(w, "Nimbus Cloud Platform", cd).contract_id, "credit",  # type: ignore[union-attr]
+        rows.append((cd, "tm_sre", None, contract_on(w, "Nimbusfield Cloud", cd).contract_id, "credit",  # type: ignore[union-attr]
                      -round(spend * 0.015, 2), False))
-    bw = contract_on(w, "Brightwire Observability", date(2025, 7, 15))
+    bw = contract_on(w, "Glintmetrics", date(2025, 7, 15))
     assert bw is not None
     rows.append((date(2025, 7, 15), "tm_sre", None, bw.contract_id, "credit", -4200.0, False))
     rows.sort(key=lambda r: (r[0], r[1], r[2] or "", r[4], r[3] or ""))
@@ -1186,6 +1192,129 @@ def gen_budgets(w: World) -> None:
 
 
 # --------------------------------------------------------------------------------------
+# Corpus-linked rows (T-011)
+# --------------------------------------------------------------------------------------
+# 50 tickets and 19 incidents are cited by docs in data/docs/corpus. The docs are the richer
+# narrative, so after generation the DB copies their facts from data/sql/pinned_links.yaml
+# (written by extract_pinned_links.py). This consumes no RNG and changes no id, team, customer,
+# created_at/started_at, severity, service or status, so every other row is byte-identical.
+# On-call pages_received was computed from the generated times; the overlay asserts that each
+# pinned incident stays in the same weekly shift and the same "acked within 15 minutes" bucket,
+# so pages_received stays consistent.
+ONCALL_EPOCH = datetime(2024, 12, 30, 9, 0, tzinfo=UTC)  # Monday handoff, same as gen_oncall
+
+
+def _pin_minute(stamp: str, current: datetime | None, lower: datetime, what: str) -> datetime:
+    """Turn a doc time (minute precision, UTC) into a timestamp.
+
+    * If the generated value already falls in that minute, keep it (keeps the seconds; no diff).
+    * Else use HH:MM:00. If that is earlier than the CHECK lower bound only because the bound
+      has seconds in the same minute, use the bound. A doc minute earlier than that is a real
+      contradiction and fails the build.
+    """
+    t = datetime.strptime(str(stamp), "%Y-%m-%d %H:%M").replace(tzinfo=UTC)
+    if current is not None and current.replace(second=0, microsecond=0) == t:
+        return current
+    if t < lower:
+        if lower - t >= timedelta(minutes=1):
+            raise SystemExit(f"pinned_links: {what} {stamp} is before its lower bound {lower}")
+        return lower
+    return t
+
+
+def apply_pinned_links(w: World, path: Path = PINNED_YAML) -> dict[str, int]:
+    if not path.exists():
+        raise SystemExit(f"{path} missing; run: python3 {Path(__file__).resolve().parent / 'extract_pinned_links.py'}")
+    pins = yaml.safe_load(path.read_text(encoding="utf-8"))
+    changed: dict[str, int] = {}
+
+    def note(field_: str, old: Any, new: Any) -> None:
+        if old != new:
+            changed[field_] = changed.get(field_, 0) + 1
+
+    by_tid = {r[0]: r for r in w.tickets}
+    for tid, p in pins["tickets"].items():
+        r = by_tid.get(tid)
+        if r is None:
+            raise SystemExit(f"pinned_links: ticket {tid} not generated")
+        created: datetime = r[12]
+        people = [e for e in w.employees if e.full_name == p["assignee_name"]]
+        if len(people) != 1:
+            raise SystemExit(f"pinned_links: {tid} assignee {p['assignee_name']!r} matches {len(people)} employees")
+        e = people[0]
+        if p.get("assignee_employee_id") not in (None, e.employee_id):
+            raise SystemExit(f"pinned_links: {tid} assignee id {p['assignee_employee_id']} != {e.employee_id}")
+        if e.team_id != r[1] or not e.active_on(created.date()):
+            raise SystemExit(f"pinned_links: {tid} assignee {e.employee_id} not an active member of {r[1]}")
+        note("tickets.subject", r[4], p["subject"])
+        r[4] = p["subject"]
+        note("tickets.assignee_id", r[11], e.employee_id)
+        r[11] = e.employee_id
+        first = _pin_minute(p["first_response_at"], r[13], created, f"{tid} first_response_at")
+        last = max(first, datetime.strptime(str(p["last_note_at"]), "%Y-%m-%d %H:%M").replace(tzinfo=UTC))
+        if last > SNAPSHOT:
+            raise SystemExit(f"pinned_links: {tid} has a note after the snapshot")
+        note("tickets.first_response_at", r[13], first)
+        r[13] = first
+        if r[14] is not None and last > r[14]:  # no agent note after the ticket was resolved
+            note("tickets.resolved_at", r[14], last)
+            r[14] = last
+        if r[7] == "closed" and r[14] > SNAPSHOT - timedelta(days=4):
+            raise SystemExit(f"pinned_links: {tid} would no longer be 'closed' under the status rule")
+
+    by_iid = {i.incident_id: i for i in w.incidents}
+    dep_by_id = {d.deployment_id: d for d in w.deployments}
+
+    def oncall_key(i: Incident) -> tuple[int, bool]:
+        late = i.acknowledged_at is None or i.acknowledged_at - i.detected_at > timedelta(minutes=15)
+        return (int((i.detected_at - ONCALL_EPOCH) // timedelta(days=7)), late)
+
+    for iid, p in pins["incidents"].items():
+        inc = by_iid.get(iid)
+        if inc is None or inc.postmortem_ref != p["postmortem_ref"]:
+            raise SystemExit(f"pinned_links: {iid} missing or postmortem_ref != {p['postmortem_ref']}")
+        before = oncall_key(inc)
+        note("incidents.title", inc.title, p["title"])
+        inc.title = p["title"]
+        note("incidents.root_cause_category", inc.root_cause, p["root_cause_category"])
+        inc.root_cause = p["root_cause_category"]
+        dep = None
+        if p["caused_by_deployment_id"]:
+            dep = dep_by_id.get(p["caused_by_deployment_id"])
+            if dep is None or dep.service_id != inc.service_id or dep.environment != "production" \
+                    or dep.started_at >= inc.started_at:
+                raise SystemExit(f"pinned_links: {iid} caused_by {p['caused_by_deployment_id']} is not an earlier "
+                                 f"production deploy of {inc.service_id}")
+        note("incidents.caused_by_deployment_id", inc.caused_by.deployment_id if inc.caused_by else None,
+             dep.deployment_id if dep else None)
+        inc.caused_by = dep
+        old_det = inc.detected_at
+        if p["detected_at"]["value"]:
+            inc.detected_at = _pin_minute(p["detected_at"]["value"], inc.detected_at, inc.started_at, f"{iid} detected_at")
+        note("incidents.detected_at", old_det, inc.detected_at)
+        old_ack = inc.acknowledged_at
+        if p["acknowledged_at"]["value"]:
+            inc.acknowledged_at = _pin_minute(p["acknowledged_at"]["value"], inc.acknowledged_at, inc.detected_at,
+                                              f"{iid} acknowledged_at")
+        elif inc.acknowledged_at is not None:  # not stated: keep the generated ack latency
+            inc.acknowledged_at = inc.acknowledged_at + (inc.detected_at - old_det)
+        note("incidents.acknowledged_at", old_ack, inc.acknowledged_at)
+        old_res = inc.resolved_at
+        if p["resolved_at"]["value"]:
+            inc.resolved_at = _pin_minute(p["resolved_at"]["value"], inc.resolved_at,
+                                          inc.acknowledged_at or inc.detected_at, f"{iid} resolved_at")
+        note("incidents.resolved_at", old_res, inc.resolved_at)
+        ok = (inc.status == "resolved" and inc.resolved_at is not None and inc.started_at <= inc.detected_at
+              and (inc.acknowledged_at is None or inc.detected_at <= inc.acknowledged_at <= inc.resolved_at)
+              and inc.detected_at <= inc.resolved_at <= SNAPSHOT)
+        if not ok:
+            raise SystemExit(f"pinned_links: {iid} times out of order after pinning")
+        if oncall_key(inc) != before:
+            raise SystemExit(f"pinned_links: {iid} moved to another on-call week or ack bucket; pages_received would drift")
+    return changed
+
+
+# --------------------------------------------------------------------------------------
 # Output
 # --------------------------------------------------------------------------------------
 def copy_block(table: str, cols: list[str], rows: Iterable[Sequence[Any]]) -> str:
@@ -1195,7 +1324,7 @@ def copy_block(table: str, cols: list[str], rows: Iterable[Sequence[Any]]) -> st
     return "\n".join(out)
 
 
-def build() -> tuple[str, dict[str, int]]:
+def build() -> tuple[str, dict[str, int], dict[str, int]]:
     w = World()
     gen_employees(w)
     gen_customers(w)
@@ -1206,6 +1335,7 @@ def build() -> tuple[str, dict[str, int]]:
     gen_contracts(w)
     gen_costs(w)
     gen_budgets(w)
+    pinned = apply_pinned_links(w)  # T-011: after every generator, consumes no RNG
 
     emp_rows = [[e.employee_id, e.full_name, e.work_email, e.team_id, e.title, e.level, e.manager_id,
                  e.employment_type, e.location, e.hire_date, e.termination_date, e.salary, e.bonus_target,
@@ -1242,18 +1372,19 @@ def build() -> tuple[str, dict[str, int]]:
     )
     body = "\n".join(copy_block(t, c, r) for t, c, r in tables)
     counts = {t: len(r) for t, _, r in tables}
-    return header + body + "\nCOMMIT;\n", counts
+    return header + body + "\nCOMMIT;\n", counts, pinned
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     args = ap.parse_args()
-    sql, counts = build()
+    sql, counts, pinned = build()
     args.out.write_text(sql, encoding="utf-8", newline="\n")
     for t, n in counts.items():
         print(f"{t:18s} {n:6d}")
     print(f"{'TOTAL':18s} {sum(counts.values()):6d}")
+    print("pinned (T-011): " + ", ".join(f"{k} {v}" for k, v in sorted(pinned.items())))
 
 
 if __name__ == "__main__":

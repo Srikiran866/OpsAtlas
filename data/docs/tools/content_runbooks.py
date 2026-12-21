@@ -347,10 +347,10 @@ Do not cancel and recreate the order to unstick it. That captures the payment a 
             "exact_code_or_id": {"codes": ["RET-9101", "RLA-"]},
         },
         body="""
-**Owner:** Orders and Fulfilment Support · **Service:** returns-service
+**Owner:** Orders and Fulfilment Support
 
 ## What a reverse logistics authorisation is
-Before a buyer ships goods back to a merchant's warehouse, the merchant issues a reverse logistics
+Before goods travel from a buyer to a merchant's warehouse, the merchant issues a reverse logistics
 authorisation. It has an identifier starting with `RLA-` that must be printed on the inbound consignment.
 
 ## Eligibility window
@@ -360,15 +360,15 @@ authorisation. It has an identifier starting with `RLA-` that must be printed on
 
 ## Issuing an authorisation
 1. Open the order and choose **Authorise reverse shipment**.
-2. Select the lines and quantities coming back, and a reason.
+2. Select the lines and quantities in the reverse shipment, and a reason.
 3. Choose who pays carriage: merchant-paid label, or buyer arranges carriage.
-4. Send the label and the `RLA-` number to the buyer.
+4. Give the buyer the label and the `RLA-` identifier.
 
 ## When the consignment arrives
-1. Warehouse staff scan the `RLA-` number and grade each item: resaleable, damaged or missing.
+1. Warehouse staff scan the `RLA-` identifier and grade each item: resaleable, damaged or missing.
 2. The merchant decides the credit to the buyer per line. Credit to the buyer is issued from the
    original payment and follows the payment policy windows.
-3. Resaleable items go back into available stock at the next inventory sync.
+3. Resaleable items re-enter available stock at the next inventory sync.
 """,
     ),
     dict(
@@ -646,7 +646,7 @@ Support stays the owner of the conversation with the merchant. Update the mercha
 
 ## What a good escalation contains
 Engineering sends back escalations that miss any of these, which costs on average half a day:
-1. Merchant ID (`MER-` plus five digits) and plan.
+1. Merchant ID (`CUS-` plus five digits, as shown on tickets) and plan.
 2. The exact error code and the time it was first seen, in UTC.
 3. Three example object IDs (payment `py_...`, order, payout `po_...`, request `req_...`).
 4. What the merchant already tried, and what you checked in Atlas Console.
@@ -750,11 +750,11 @@ deciding which approval limit applies. Do not use the merchant's bank rate.
             },
         },
         body="""
-**Owner:** Accounts and Identity Support · **Audience:** all support agents
+**Owner:** Accounts support desk · **Audience:** all support agents
 
 ## Why
 Attackers contact support pretending to be a merchant in order to take over accounts or redirect
-payouts. Every sensitive change starts with confirming requester authenticity.
+payouts. Every sensitive change starts with establishing requester authenticity.
 
 ## Sensitive changes
 Unlocking the only administrator, resetting two-step sign-in, changing the account owner email,
@@ -764,7 +764,7 @@ changing the payout bank account, and exporting or deleting account data.
 The requester must give **two of the following three** correctly:
 1. The last four digits of the payout bank account on file.
 2. The amount of the most recent payout, within USD 1.
-3. The merchant ID (`MER-` followed by five digits) and the account owner's full name together.
+3. The merchant ID (`CUS-` followed by five digits) and the account owner's full name together.
 
 Never read a proof point out to the requester, and never accept a proof point sent from an email
 address that is not on file.
@@ -775,7 +775,7 @@ For a payout bank account change or an owner email change, after the proof point
 leave no details and try again after 4 hours.
 
 ## Failed checks
-After two failed attempts in 24 hours, tag the ticket `auth-check-failed` and send it to the Security desk.
+After two failed attempts in 24 hours, tag the ticket `auth-check-failed` and hand it to the account takeover desk.
 """,
     ),
     dict(

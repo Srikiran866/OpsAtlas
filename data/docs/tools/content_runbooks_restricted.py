@@ -174,7 +174,7 @@ payment, refund, fee and payout events. It raises `LDG-2207 balance_mismatch` wh
 
 ## Investigation
 1. Export the mismatch report from the recon job output.
-2. For each merchant, list postings in the window with `ledgerctl postings --merchant <MER-id> --since <date>`.
+2. For each merchant, list postings in the window with `ledgerctl postings --merchant <CUS-id> --since <date>`.
 3. Match postings to source events by `event_id`. Postings with no event, or events with two postings, are the cause.
 4. Record findings in the investigation ticket in the ESC-PAY queue.
 
@@ -184,7 +184,7 @@ Every correction needs a second engineer to review the command before it runs.
 
 ## Freezing payouts
 If the mismatch for one merchant is above **USD 1,000**, place that merchant's payouts on hold
-(`payoutctl hold --merchant <MER-id> --reason LDG-2207`) until the correction is posted.
+(`payoutctl hold --merchant <CUS-id> --reason LDG-2207`) until the correction is posted.
 """,
     ),
     dict(
@@ -215,7 +215,7 @@ page reports an incident.
 | route-profile-c | 85% | 0% | 15% | Corvane EU endpoint degraded |
 | route-profile-d | 0% | 0% | 100% | Both Corvane endpoints down (higher fees, see note) |
 
-Note: acq-backup-halden charges a higher per-transaction rate (the rate is in the Finance vendor register,
+Note: acq-backup-halden (Halden Acquiring) charges a higher per-transaction rate (the rate is in the Finance vendor register,
 not in this runbook) and does not support stored-credential renewals, so subscription renewals will fail while profile d is active.
 
 ## Steps
@@ -593,7 +593,7 @@ monthly bill. FinOps reviews the cap list monthly; the cost figures are in the F
             "exact_code_or_id": {"codes": ["ORD-5133", "INC-0906", "dup_candidates"]},
             "split_fact": {
                 "sections": ["Detecting duplicates", "Refunding the buyer"],
-                "fact": "Duplicates are orders with the same cart hash within 120 seconds ('Detecting duplicates'); only the later order is cancelled and refunded, and refunds go through payments-api, never the ledger directly ('Refunding the buyer').",
+                "fact": "Duplicates are orders with the same cart hash within 120 seconds ('Detecting duplicates'); refunds go through payments-api automatically and never directly in the ledger ('Refunding the buyer').",
             },
         },
         body="""
@@ -625,21 +625,23 @@ which is why the 120-second check remains.
         doc_type="runbook",
         owner_team="tm_finance",
         sensitivity="restricted",
-        version="2.0",
-        updated_at="2026-10-30",
+        version="2.1",
+        updated_at="2026-12-15",
         hazards=["whole_table", "split_fact"],
         hazard_notes={
-            "whole_table": {"section": "Close calendar", "min_rows": 6},
+            "whole_table": {"section": "Close calendar", "min_rows": 7},
             "split_fact": {
                 "sections": ["Close calendar", "Accruals for late invoices"],
-                "fact": "The report publishes on business day 6 ('Close calendar'); late invoices are accrued at the trailing 3-month average ('Accruals for late invoices').",
+                "fact": "The final report and recharges are posted on business day 10 ('Close calendar'); late invoices are accrued at the trailing 3-month average ('Accruals for late invoices').",
             },
         },
         body="""
 **Owner:** Finance and FinOps · **Audience:** FinOps analysts
 
 ## Purpose
-Produce the monthly cloud cost report and the recharges to cost centers within six business days.
+Produce the monthly cloud cost report and the recharges to cost centers. The draft report and draft
+recharge statements go out on business day 5; the final report and final recharges follow on business day 10,
+as set in the apportionment method (POL-021).
 
 ## Close calendar
 | Business day | Task | Output |
@@ -648,8 +650,9 @@ Produce the monthly cloud cost report and the recharges to cost centers within s
 | 2 | Tag-coverage check: untagged spend must be below 3% | Tag report |
 | 3 | Export apportionment drivers (see the apportionment method) | Driver file |
 | 4 | Compute recharges and draft the report | Draft report |
-| 5 | Owner teams query the draft | Query log |
-| 6 | Publish the report and post the recharges | Final report |
+| 5 | Send the draft report and draft recharge statements to owner teams | Draft statements |
+| 5-9 | Owner teams query the draft (5 business days) | Query log |
+| 10 | Publish the final report and post the final recharges | Final report |
 
 ## Accruals for late invoices
 If an invoice has not arrived by business day 4, accrue it at the **trailing 3-month average** for that

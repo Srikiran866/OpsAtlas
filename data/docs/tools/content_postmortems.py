@@ -168,6 +168,9 @@ From 15:14 to 16:58 UTC, webhook deliveries for many merchants were delayed by u
 No events were lost. Some deliveries that would normally have succeeded on a retry ended as `NTF-1402`
 because their retry schedule ran out while queued; these were resent by us on 14 March.
 
+## Severity
+Handled as SEV2. Slow webhook delivery would normally rate SEV3, but the incident commander raised it one level: deliveries were late for many merchants, not one, for well over 30 minutes.
+
 ## Cause
 All webhook deliveries shared one queue per region. One large merchant's endpoint started responding in
 9.8 seconds instead of under 1 second, close to our 10-second timeout. Its deliveries occupied most delivery
@@ -239,7 +242,7 @@ Automated checks confirmed the configuration was valid but did not check that po
             "exact_code_or_id": {"codes": ["INC-0481", "PYO-6020"]},
             "split_fact": {
                 "sections": ["Impact", "What merchants need to do"],
-                "fact": "1,612 merchants' payouts arrived on 18 December ('Impact'); no fee is charged and late-payment interest claims go through support by 28 January ('What merchants need to do').",
+                "fact": "1,612 merchants' payouts arrived on 18 December ('Impact'); no fee was charged and bank charges caused by the delay can be claimed through a support ticket until 28 January 2026 ('What merchants need to do').",
             },
         },
         body="""
@@ -248,6 +251,9 @@ Automated checks confirmed the configuration was valid but did not check that po
 ## Impact
 Payouts scheduled for Wednesday 17 December 2025 for **1,612 merchants** arrived on Thursday 18 December instead.
 Amounts were correct. Payouts to merchants on daily settlement were affected in the same way.
+
+## Severity
+Handled as SEV2. Our severity scale puts payout-scheduler problems at SEV3 by default; a late payout means merchants' money is late, and that always moves the incident up one level.
 
 ## What happened
 Our bank upgraded its file intake system earlier that week and began rejecting the date format in the
@@ -267,7 +273,7 @@ them through a support ticket until **28 January 2026**.
     ),
     dict(
         doc_id="PM-006",
-        title="Incident Report: Late Order Confirmation Emails on 31 March 2026",
+        title="Incident Report: Late Buyer Purchase Notices on 31 March 2026",
         doc_type="postmortem",
         owner_team="tm_eng_platform",
         sensitivity="public",
@@ -285,8 +291,11 @@ them through a support ticket until **28 January 2026**.
 **Incident:** INC-0621 · **Postmortem:** PM-2026-027 · **Severity:** SEV2 · **Service:** notification-service · **Date:** 2026-03-31
 
 ## Summary
-On Tuesday 31 March, buyer notices confirming purchases reached inboxes up to **2 hours** late between
+On Tuesday 31 March, buyer notices for completed purchases reached inboxes up to **2 hours** late between
 15:42 and 18:07 UTC. Every message was eventually delivered.
+
+## Severity
+Handled as SEV2. The incident commander moved it up from SEV3 since buyers of many shops, platform-wide, waited up to two hours for their notices.
 
 ## Cause
 Our sending partner applies an hourly volume ceiling to our account. An end-of-quarter promotion run by several
@@ -318,6 +327,9 @@ The sending partner raised the ceiling at 17:37 UTC. The held messages were rele
 ## Summary
 Storefront and dashboard search showed results up to **5 hours** old between 16:17 and 21:32 UTC. New
 products did not appear in search and price changes were not reflected. Checkout used current prices throughout.
+
+## Severity
+Handled as SEV2. Stale search results are a SEV3 problem when they affect a few shops. Here every storefront showed old results for hours, so the incident commander raised the level.
 
 ## Cause
 A product with an unusually large description (over 2 MB) caused the indexer to fail on the same batch
@@ -359,6 +371,9 @@ From **14:29 to 16:35 UTC** (126 minutes), about **27%** of one-time passcodes s
 second sign-in step did not arrive, or arrived after they had expired. Users with an authenticator app or
 recovery codes could still sign in.
 
+## Severity
+Handled as SEV2. A partial delivery problem with passcodes is normally SEV3. It was raised because users without an authenticator app or recovery codes had no way to sign in by themselves.
+
 ## Why
 Our text message delivery partner limited the volume it accepted from us in North America and the European
 Union, after a configuration error on its side. We could move traffic to another partner, but only by hand,
@@ -389,6 +404,9 @@ and the decision took too long.
 Tracking updates for shipments from two carriers stopped for up to **11 hours**, from 16:05 UTC on 1 September
 to 02:40 UTC on 2 September.
 Shipments showed `SHP-6611 tracking_stale`. Parcels were not delayed; only our view of them was.
+
+## Severity
+Handled as SEV2. Late tracking for a single merchant rates SEV3; this affected shipments of merchants everywhere on two carriers for 11 hours, which led the incident commander to raise it.
 
 ## Cause
 Our tracking aggregation partner rotated the secret it uses to sign carrier updates without notice. Every
@@ -432,13 +450,18 @@ that were already sold out.
 - **418 orders** across **63 merchants** were accepted without stock and later cancelled by the merchants.
 - Orders and Fulfilment Support handled 8 linked tickets; several merchants reported many cancelled orders in one ticket.
 
+## Severity
+Declared SEV2. inventory-sync is tier 2, and a tier-2 degradation is SEV3 under POL-010 section 2; the incident
+commander raised it one level under POL-010 section 5 because stock commitments were wrong: buyers could buy
+items that were already sold out.
+
 ## Timeline (UTC)
 | Time | Event |
 |---|---|
 | 04:11 | inventory-sync consumer on partition 17 starts failing on a malformed message. |
 | 04:21 | `EVB-0001` fires for the reservations consumer group (lag 50,000). |
 | 04:21-04:55 | Alert acknowledged but treated as a slow consumer; replicas scaled from 24 to 48 with no effect. |
-| 04:58 | Lag passes 1.9 million; SEV2 declared after the first merchant reports. |
+| 04:58 | Lag passes 1.9 million; SEV2 declared after the first merchant reports (raised from SEV3, see Severity). |
 | 05:06 | Malformed message moved to the dead-letter topic; offset skipped. |
 | 05:43 | Lag cleared. |
 
@@ -597,11 +620,11 @@ above the USD 5,000 threshold.
             "exact_code_or_id": {"codes": ["INC-0525", "pg-replica-a", "pg-primary-1"]},
             "split_fact": {
                 "sections": ["Summary", "Why promotion was slow"],
-                "fact": "19 minutes of write unavailability against a 15-minute RTO ('Summary'); replica lag was 41 MB, within the old 64 MB limit, and replay took 11 minutes ('Why promotion was slow').",
+                "fact": "The 15-minute RTO target the 19 minutes are measured against is only in 'Summary'; the replay rate (about 4 MB per minute, slowed by reporting queries) is only in 'Why promotion was slow'. The 41 MB lag also appears in the timeline; the replay rate does not.",
             },
         },
         body="""
-**Incident:** INC-0525 · **Postmortem:** PM-2026-006 · **Severity:** SEV2 · **Service:** postgres-primary · **Date:** 2026-01-22
+**Incident:** INC-0525 · **Postmortem:** PM-2026-006 · **Severity:** SEV2 (declared SEV1, downgraded at 00:40) · **Service:** postgres-primary · **Date:** 2026-01-22
 
 ## Summary
 The host of `pg-primary-1` failed at 00:09 UTC. Automatic failover did not trigger because the health check
@@ -611,16 +634,23 @@ writes, against the runbook's RTO target of 15 minutes.
 ## Customer impact
 All write paths failed: payments, orders, sign-ups and payouts. Reads from replicas continued.
 
+## Severity
+Declared SEV1 per POL-010 section 2, because a tier-1 service was unavailable for writes. The incident commander and
+the operations lead downgraded it to SEV2 at 00:40 UTC under POL-010 section 5: the outage was mitigated in
+19 minutes, under the 30-minute limit, and fewer than 400 payment attempts were affected, under the 1,000 limit.
+The postmortem therefore followed the SEV2 deadline of 10 business days.
+
 ## Timeline (UTC)
 | Time | Event |
 |---|---|
 | 00:09 | Host failure; writes start failing. |
-| 00:12 | SEV2 declared: night-time traffic, fewer than 400 payment attempts at risk. |
+| 00:12 | SEV1 declared: postgres-primary (tier 1) unavailable for writes. |
 | 00:14 | Manual failover started (runbook v3). |
 | 00:15 | `pg-replica-a` lag measured at 41 MB, inside the 64 MB precondition. |
 | 00:16 | Promotion started. |
 | 00:27 | Promotion completed after WAL replay. |
 | 00:28 | Writes succeed; clients reconnected. |
+| 00:40 | IC and operations lead downgrade to SEV2 (see Severity). |
 
 ## Why promotion was slow
 The replica had **41 MB** of WAL to replay, inside the 64 MB precondition of runbook v3, but replay ran at
@@ -722,7 +752,7 @@ decided that no notification was required.
             "exact_code_or_id": {"codes": ["INC-0796", "FRD-7001"]},
             "split_fact": {
                 "sections": ["Impact", "Why fail-open lasted so long"],
-                "fact": "About 3,400 card-testing payments through 9 merchants ('Impact'); fail-open lasted 74 minutes because there was no time limit ('Why fail-open lasted so long').",
+                "fact": "About 3,400 card-testing payments through 9 merchants are only in 'Impact'; the reason fail-open lasted so long (no time limit, and nobody owned the question) is only in 'Why fail-open lasted so long'. The 74-minute duration is in 'Summary'.",
             },
         },
         body="""
@@ -760,7 +790,7 @@ rollback of the model over a quick one. Nobody owned the question of how long it
         hazards=["exact_code_or_id"],
         hazard_notes={"exact_code_or_id": {"codes": ["INC-0825", "MFA-3307"]}},
         body="""
-**Incident:** INC-0825 · **Postmortem:** PM-2026-066 · **Severity:** SEV3 · **Service:** auth-service · **Date:** 2026-08-20
+**Incident:** INC-0825 · **Postmortem:** PM-2026-066 · **Severity:** SEV3 (opened as SEV2, downgraded by the IC and operations lead) · **Service:** auth-service · **Date:** 2026-08-20
 
 ## Summary
 After auth-service hosts were moved to new hypervisors, three of twelve hosts ran 41 seconds behind.
@@ -769,6 +799,11 @@ Authenticator app codes checked on those hosts were often rejected, and `MFA-330
 ## Impact
 About 6% of authenticator sign-ins failed on the first attempt for 2 hours 5 minutes. Most users succeeded
 on retry because the next request reached another host.
+
+## Severity
+Opened as SEV2 per POL-010 section 2: auth-service is tier 1 and about 6% of authenticator sign-ins failed on the
+first attempt, above the 1% error-rate line. The incident commander and the operations lead downgraded it to SEV3
+under POL-010 section 5 because only 3 of 12 hosts (under a quarter) were affected and most users succeeded on retry.
 
 ## Root cause
 The new hypervisor template did not include the time synchronisation agent. This is the same class of failure
@@ -827,7 +862,7 @@ mostly on `evb-broker-4` because of unlucky partition placement.
         owner_team="tm_eng_fulfillment",
         sensitivity="restricted",
         version="1.0",
-        updated_at="2026-10-22",
+        updated_at="2026-10-21",
         postmortem_ref="PM-2026-076",
         hazards=["exact_code_or_id", "split_fact"],
         hazard_notes={
@@ -843,6 +878,11 @@ mostly on `evb-broker-4` because of unlucky partition placement.
 ## Summary
 During 26 minutes of slow responses from order-service, the merchant mobile checkout retried order
 creation without an idempotency key. Many buyers ended up with two identical orders.
+
+## Severity
+SEV1 under POL-010 section 2: order-service is tier 1, and with responses of up to 14 seconds against the
+10-second mobile checkout timeout, more than 5% of checkout attempts failed for longer than 5 minutes.
+The postmortem followed the SEV1 deadline of 5 business days.
 
 ## Impact
 - **1,083** duplicate orders at **211 merchants**, each with its own captured payment.

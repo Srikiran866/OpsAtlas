@@ -12,8 +12,14 @@ Owner: `doc-data-gen`. The spec is APR-001 section 2 (approved 2026-12-21). Acce
 | `golden_docs.jsonl` | T-005 | todo |
 
 The company is the fictional **Larkspur Commerce** from roles.yaml. Every merchant, person, vendor
-(Nimbusfield Cloud, Corvane Acquiring, Brightquill Messaging, Tallyhop SMS, ParcelTrail, Glintmetrics,
-Ostwind Fraud Labs) and email address is invented. Emails use the reserved `.example` domain. Since
+(Nimbusfield Cloud, Corvane Acquiring, Halden Acquiring, Brightquill Messaging, Tallyhop SMS, ParcelTrail,
+Glintmetrics, Ostwind Fraud Labs) and email address is invented. Names were checked by eye against
+well-known brands in payments, cloud, SMS and observability only, not against a trademark database
+(review data-T-003-r1 found no well-known brand; ParcelTrail and Ostwind are low-risk generic words).
+**Vendor names differ from the DB's `vendor_contracts`** (e.g. docs "Nimbusfield Cloud" / "Corvane
+Acquiring" vs DB "Nimbus Cloud Platform" / "Corvid Card Network"; doc contract ids `VC-YYYY-NNN` vs DB
+`VC-NNNN`). They are left as they are on Manager instruction; T-007 must not join docs and DB on vendor
+name or contract id. Emails use the reserved `.example` domain. Since
 review round 1, the merchants and requesters in ticket docs are the (equally fictional) customers of the
 SQL seed (`data/sql/`, T-002), because every ticket doc is now linked to a real `tickets` row.
 
@@ -24,7 +30,7 @@ python3 data/docs/tools/verify_corpus.py --json data/docs/corpus_stats.json   # 
 ```
 - The build is deterministic and does not need the database: the DB-derived values (ticket ids,
   customers, timestamps, incident ids) are frozen in the content modules. Two consecutive builds gave
-  the same SHA-256 over all docs plus the manifest (`1ef3c81c…88599`, round 1).
+  the same SHA-256 over all docs plus the manifest (round 2: `f1777925…52ca66`).
 - The verifier reads the rendered files and, for the link rules, the loaded database through `psql`
   (`PGHOST=/tmp/pg`, `PGUSER=postgres`, `PGDATABASE=opsatlas` by default; load it with
   `bash data/sql/load.sh`). If the database is not reachable the verifier fails, it does not skip. It
@@ -51,7 +57,7 @@ python3 data/docs/tools/verify_corpus.py --json data/docs/corpus_stats.json   # 
    - `split_fact`: at least 2 distinct named sections exist.
    - `near_duplicate_version`: the pair is reciprocal, the versions differ, and the bodies differ.
 7. Near-duplicate vs. filler separation: the verifier computes 5-gram Jaccard similarity on prose, with
-   tables excluded. The 7 deliberate near-duplicate pairs score **0.256 to 0.797**. Every one of the other
+   tables excluded. The 7 deliberate near-duplicate pairs score **0.260 to 0.799**. Every one of the other
    11,168 doc pairs scores **≤ 0.050** (the highest is POL-017/POL-018, two monthly cost reports). The
    verifier fails the build if this separation at 0.20 breaks. No doc is templated filler.
 8. **C-DOC-7 (cost and pay figures).** Every sentence or table row that holds a figure (money amount,
@@ -159,7 +165,7 @@ Support agents see only their own team's tickets. Visible docs per support perso
 ## Retrieval hazards
 | hazard | docs | what makes it hard | verified by |
 |---|---|---|---|
-| near_duplicate_version | 14 (7 pairs) | Same doc, different version and facts. Retrieval must prefer the current one, or answer by date. | reciprocal pair, version differs, Jaccard 0.256–0.797 |
+| near_duplicate_version | 14 (7 pairs) | Same doc, different version and facts. Retrieval must prefer the current one, or answer by date. | reciprocal pair, version differs, Jaccard 0.260–0.799 |
 | exact_code_or_id | 105 | Answer keyed by a literal code (`PAY-4107`, `INC-0525`, `VC-2025-019`, `TKT-010822`, `CUS-00683`). Dense embeddings blur these. | every listed code appears in the text |
 | paraphrase_only | 12 | The doc never uses the words a user would type ("refund" vs "credit to the buyer", "travel" vs "business journey"). BM25 misses it. | query terms absent, doc terms present |
 | whole_table | 28 | The answer needs a whole row, or a comparison across rows. A chunker that cuts the table loses it. | table with at least `min_rows` rows in the named section |
@@ -178,6 +184,18 @@ Notes on the counts:
 - **paraphrase_only is the thinnest at 12.** Writing true paraphrase-only docs is costly, because every
   synonym of the query terms has to be kept out. The verifier enforces this. Of the 12, 10 are visible to
   support, 10 to SRE and 9 to finance, so T-005 can put at least 4 paraphrase items on every role.
+- **Round 2 (review B5, N5): stemmed and title giveaways.** The verifier's whole-phrase test missed
+  stemmed matches, so all 12 docs were re-checked with a crude stemmer (suffix strip, 5-char prefix)
+  over title and body. PM-006 was retitled "Late Buyer Purchase Notices" (was "Late Order Confirmation
+  Emails") and "confirming" removed; RB-009 lost its `returns-service` header and the words "back",
+  "send" and "number"; RB-019 lost "Identity" (owner line), "confirming" and "Security". Remaining
+  shared stems are generic words inside a multi-word query (FAQ-006 "data", RB-014 "payment", RB-018
+  "outside"), not the concept word.
+- **Round 2: split_fact notes re-read for all 52 docs** (review B5). TKT-015 and TKT-028 had both
+  facts in one section and were fixed in the text (TKT-015 note 3 no longer gives the per-order amount;
+  TKT-028 note 2 no longer gives USD 640). Notes that described the wrong section were corrected:
+  TKT-004, PM-005, PM-015, PM-017, RB-038. TKT-005 and RB-039 notes changed with their B1/B2 text
+  fixes. The other 43 were true as written.
 
 ### Near-duplicate pairs
 | pair | sensitivity | key differences (current version first) |
@@ -198,32 +216,34 @@ version-by-date reasoning.
 ## Token length distribution (tokens ≈ words × 1.3, body only)
 | doc_type | n | min | p25 | median | p75 | p90 | max | mean | total |
 |---|---|---|---|---|---|---|---|---|---|
-| policy | 25 | 187 | 252 | 303 | 395 | 627 | 907 | 361 | 9,030 |
-| runbook | 40 | 153 | 215 | 244 | 288 | 352 | 881 | 288 | 11,530 |
-| ticket | 50 | 162 | 192 | 210 | 234 | 254 | 278 | 215 | 10,746 |
-| postmortem | 20 | 190 | 235 | 268 | 325 | 407 | 802 | 308 | 6,159 |
-| faq | 15 | 173 | 202 | 218 | 256 | 272 | 630 | 249 | 3,728 |
-| **all** | **150** | **153** | **202** | **238** | **276** | **385** | **907** | **275** | **41,193** |
+| policy | 25 | 187 | 255 | 326 | 415 | 627 | 1095 | 380 | 9,491 |
+| runbook | 40 | 153 | 215 | 244 | 296 | 352 | 887 | 290 | 11,598 |
+| ticket | 50 | 162 | 192 | 210 | 238 | 256 | 276 | 216 | 10,788 |
+| postmortem | 20 | 224 | 261 | 292 | 331 | 449 | 910 | 336 | 6,730 |
+| faq | 15 | 173 | 202 | 218 | 257 | 272 | 630 | 249 | 3,733 |
+| **all** | **150** | **153** | **204** | **243** | **288** | **399** | **1,095** | **282** | **42,340** |
 
 | tokens | 0–199 | 200–399 | 400–599 | 600–799 | 800–999 | 1000+ |
 |---|---|---|---|---|---|---|
-| docs | 35 | 102 | 5 | 5 | 3 | 0 |
+| docs | 32 | 103 | 7 | 5 | 2 | 1 |
 
 (Round 1 added a `Category` row and DB-derived header values to every ticket, so tickets grew by
-about 10 tokens; postmortems grew with the `Postmortem:` header field and the PM-012 rewrite.)
+about 10 tokens; postmortems grew with the `Postmortem:` header field and the PM-012 rewrite. Round 2
+added `## Severity` sections to 10 postmortems, the severity criteria to POL-010 (now the longest doc,
+1,095 tokens) and a usage-rate table to POL-020.)
 
 **Why this shape.**
-- Tickets are short and uniform (162–278), like helpdesk exports.
+- Tickets are short and uniform (162–276), like helpdesk exports.
 - Policies and runbooks have a long tail. POL-010 (severity policy), POL-014 (access control), POL-019
-  (budget), RB-017 (escalation matrix), RB-023/RB-024 (failover) and PM-015 (failover postmortem) run
-  600–907 tokens. That makes section-aware chunking matter.
-- The corpus has **681 `#`/`##` sections** in total, with a median of 4 per doc (min 3, max 10).
-- The whole corpus is about 41k tokens. Embedding about 700 chunks with a 384-dim CPU model takes about
+  (budget), RB-017 (escalation matrix), RB-023/RB-024 (failover), FAQ-014 and PM-015 (failover
+  postmortem) run 600–1,095 tokens. That makes section-aware chunking matter.
+- The corpus has **692 `##` sections** in total, with a median of 4 per doc (min 3, max 11).
+- The whole corpus is about 42k tokens. Embedding about 700 chunks with a 384-dim CPU model takes about
   1 MB of vectors, well within the "~5 GB free" laptop budget.
 
 **Difference from APR-001's chunk estimate.** APR-001 assumed "about 1,200 chunks", which would make a
 random top-5 hit a single relevant chunk 0.42% of the time. Section-level chunking of this corpus gives
-about 681 chunks, so a random top-5 hit is about 0.73% (5/681). Retrieval is still a real test (a
+about 692 chunks, so a random top-5 hit is about 0.72% (5/692). Retrieval is still a real test (a
 random hit stays under 1%), but the number in APR-001 does not match this corpus. Reaching 1,200 chunks
 would need chunks of about 34 tokens, or roughly 1.8x more text. This is raised as an open question in
 the T-003 handoff, not decided here.
@@ -235,8 +255,30 @@ Facts that are repeated across docs agree with each other:
 - **Rate limits:** 60/250/1200 rps plus a search limit of 20 rps (RB-007, FAQ-004, TKT-004).
 - **Webhook retries:** 8 attempts over 24 hours, `NTF-1402` (RB-001, FAQ-004, PM-003).
 - **Goodwill limits:** USD 250 / 2,000 / FIN-APPROVE (RB-018, FAQ-012, TKT-015, TKT-027, TKT-028).
-- **SLA credits** (POL-005, TKT-006: 99.89% for an Enterprise account in March 2026 gives a 10% credit).
+- **SLA credits:** INC-0578 (47 minutes) gives 1 − 47/44,640 = 99.89% March uptime. POL-005 gives a 10%
+  credit for 99.0% to below the plan commitment. TKT-006 (Enterprise) and TKT-005 (Growth, commitment
+  99.9%) are both eligible for 10%, claimed by billing request within 30 days after month end (round 2 fixed
+  TKT-005, which said the Growth credit did not apply).
+- **Monthly cost close:** draft report and draft recharge statements on business day 5, owner queries on
+  business days 5 to 9, final report and final recharges on business day 10 (POL-021 "Monthly cycle",
+  RB-039 "Close calendar"; aligned in round 2).
+- **Vendor register:** every vendor a runbook names is in POL-020 with a contract id. Tallyhop SMS
+  (VC-2026-004) is the secondary SMS provider, primary for the UK (RB-032); Halden Acquiring
+  (VC-2025-024) is the backup acquirer `acq-backup-halden` (RB-027). The per-use rates both runbooks
+  point to are in POL-020 "Usage rates referenced by runbooks" (finance only).
+- **Severity:** every postmortem's severity follows POL-010: section 2 (base level by tier and impact)
+  plus section 5 (one-level upgrade or downgrade with written criteria). Every postmortem whose severity
+  differs from its section 2 level says why in a `## Severity` section or header note (see the table
+  in "Links to the ops database").
+- **Postmortem publication:** SEV1 within 5 business days, SEV2 within 10 (POL-010 section 4), checked
+  for all 20 postmortems (`updated_at` minus incident date). PM-020 moved to 2026-10-21 in round 2.
+- **Merchant id:** support runbooks and FAQs use the ticket and DB format `CUS-` plus five digits
+  (FAQ-012, RB-017, RB-019, RB-026); the old `MER-` format is gone.
+- **People:** every person named in a doc is a DB `employees` row or customer contact (TKT-028's team
+  lead is Arjun Tanaka, EMP-5069, Support Manager on tm_sup_fulfillment and the ticket agent's manager).
+- **Level codes:** POL-024 uses the HR system codes of `employees.level` (L1-L5, M1-M2).
 - **SEV1 postmortem deadline:** 5 business days (POL-010, FAQ-009).
+- **Incident ids:** one `INC-####` sequence everywhere, including POL-010 section 8 (round 2).
 - **Failover RTO:** v4 is the current version (RB-024, PM-015).
 - **Q3 cost totals** (POL-015/016) and **October and November totals** (POL-017/018) are internally
   consistent. The RI-2026-044 saving of USD 6,900 per month matches USD 82,800 per year in POL-019.
@@ -292,20 +334,20 @@ all 53 docs that cite an incident), date, severity, owning team, and, where the 
 | PM-003 | INC-0593 | PM-2026-018 | notification-service | 2026-03-13 15:14 | sev2 | |
 | PM-004 | INC-0638 | PM-2026-031 | api-gateway | 2026-04-16 14:05 | sev1 | |
 | PM-005 | INC-0481 | PM-2025-095 | payout-scheduler | 2025-12-17 20:48 | sev2 | |
-| PM-006 | INC-0621 | PM-2026-027 | notification-service | 2026-03-31 15:42 | sev2 | was SEV3 |
-| PM-007 | INC-0672 | PM-2026-036 | search-indexer | 2026-05-08 16:17 | sev2 | was SEV3 |
+| PM-006 | INC-0621 | PM-2026-027 | notification-service | 2026-03-31 15:42 | sev2 | was SEV3; tier-2 degraded raised by IC (POL-010 §5) |
+| PM-007 | INC-0672 | PM-2026-036 | search-indexer | 2026-05-08 16:17 | sev2 | was SEV3; tier-2 degraded raised by IC |
 | PM-008 | INC-0814 | PM-2026-064 | mfa-sender | 2026-08-11 14:29 | sev2 | |
-| PM-009 | INC-0843 | PM-2026-068 | shipping-tracker | 2026-09-01 16:05 | sev2 | was SEV3 |
+| PM-009 | INC-0843 | PM-2026-068 | shipping-tracker | 2026-09-01 16:05 | sev2 | was SEV3; tier-2 degraded raised by IC |
 | PM-010 | INC-0736 | PM-2026-050 | inventory-sync | 2026-06-26 04:11 | sev2 | (owner tm_sre -> tm_eng_fulfillment) |
 | PM-012 | INC-0780 | PM-2026-060 | reporting-etl | 2026-07-20 22:15 | sev3 | (narrative rewritten to the DB times) |
 | PM-013 | INC-0519 | PM-2026-004 | auth-service | 2026-01-17 04:37 | sev2 | |
 | PM-014 | INC-0610 | PM-2026-024 | ledger-service | 2026-03-25 20:26 | sev2 | was SEV1 |
-| PM-015 | INC-0525 | PM-2026-006 | postgres-primary | 2026-01-22 00:09 | sev2 | was SEV1 |
+| PM-015 | INC-0525 | PM-2026-006 | postgres-primary | 2026-01-22 00:09 | sev2 | was SEV1; now declared SEV1, downgraded to SEV2 at 00:40 by IC and ops lead (POL-010 §5) |
 | PM-016 | INC-0824 | PM-2026-065 | reporting-etl | 2026-08-19 17:37 | sev2 | was SEV1; now "opened as SEV1, downgraded" |
 | PM-017 | INC-0796 | PM-2026-063 | fraud-scorer | 2026-07-30 02:26 | sev2 | |
 | PM-018 | INC-0825 | PM-2026-066 | auth-service | 2026-08-20 19:58 | sev3 | |
 | PM-019 | INC-0763 | PM-2026-055 | event-bus | 2026-07-08 12:25 | sev2 | |
-| PM-020 | INC-0906 | PM-2026-076 | order-service | 2026-10-14 00:45 | sev1 | was SEV2 |
+| PM-020 | INC-0906 | PM-2026-076 | order-service | 2026-10-14 00:45 | sev1 | was SEV2; SEV1 by POL-010 §2 (>5% checkout failing), stated in text |
 
 Choice of incident: same service (multi-service docs keep the others as "Also affected"), then the
 smallest date move, preferring moves to an earlier date so that runbooks and policies written "after"
@@ -323,8 +365,26 @@ not from postmortem prose.**
 
 **One deliberate exception to `unique: true` in C-LINK-2.** PM-001 (public incident report) and PM-011
 (internal postmortem) are the declared near-duplicate pair about one incident, so both carry
-`PM-2026-016`. The verifier allows a shared ref only for a reciprocal near_duplicate_version pair and
-fails any other duplicate. This needs a Manager decision (see the T-003 handoff).
+`PM-2026-016`. The Manager accepted this (2026-12-21), and roles.yaml C-LINK-2 now lists it in
+`unique_exceptions`. The verifier allows a shared ref only for a reciprocal near_duplicate_version pair
+and fails any other duplicate.
+
+**Severity justifications (round 2, review B4).** Besides the rows above, PM-003, PM-005, PM-008 and
+PM-010 (tier-2 degradations rated SEV2) and PM-018 (tier-1 degradation rated SEV3) now say why, using
+the POL-010 section 5 criteria. PM-013 and PM-016 already did (suspected exposure ruled out).
+
+**Linked fields: which side is the source (review B6).** The Manager decided (2026-12-21) that the DB
+is pinned to the docs for the 50 linked ticket rows and 19 linked incident rows (task T-011,
+sql-data-gen). Round 2 did not change any of these fields in the docs.
+
+| field | doc location | status for T-007 |
+|---|---|---|
+| ticket id, company, customer id, plan, requester, priority, status, category, opened | ticket header | consistent, verified by `verify_corpus.py` (C-LINK-1) |
+| ticket subject, assignee (note author), first response (first note time), resolved (last note time) | ticket title, agent notes | doc is the source; DB consistent only after T-011 |
+| incident id, service, severity, start date, owner team, timeline start | postmortem header, timeline | consistent, verified (C-LINK-2) |
+| root cause category, causing deployment | postmortem cause / root cause section | doc is the source; DB consistent only after T-011 |
+| detected, acknowledged, resolved times | postmortem timeline / detection section | doc is the source; DB consistent only after T-011 |
+| vendor names, contract ids, cost figures | finance docs | **not** consistent; never compare (Manager decisions 2 and N7) |
 
 ## Files in `tools/`
 | file | purpose |

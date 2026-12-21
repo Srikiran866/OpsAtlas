@@ -6,7 +6,7 @@ step: 1
 status: review
 depends_on: ['T-001']
 needs_approval: null
-review_round: 1
+review_round: 2
 ---
 ## Goal
 Build the 150-document corpus, per APR-001 (work/approvals/APR-001-step-1-spec.md).
@@ -115,3 +115,51 @@ roles.yaml C-DOC-7, C-DOC-8, C-LINK-1 and C-LINK-2 (already present in roles.yam
 
 - Manager (2026-12-21, after rework r1): accept the shared postmortem_ref for the declared near-duplicate pair PM-001/PM-011; common-data-gen amends roles.yaml C-LINK-2 to "unique except a declared near_duplicate_version pair".
 - Manager (after data-T-003-r1): B6 resolved by pinning the DB to the docs (T-011, sql-data-gen). doc-data-gen fixes B1-B5 and minors in round 2 without changing the linked fields T-011 pins.
+
+## Handoff, review round 2 (filled by owner, 2026-12-21)
+Scope: work/reviews/data-T-003-r1.md B1-B5 and N1-N6 (N7 vendor names left as they are, per Manager).
+B6 is handled by T-011 (DB pinned to docs); no T-011 field was changed (see "Linked fields" below).
+A previous run of this round was cut off; its partial edits (B1, TKT-015/028, N2, N3, N6) were reviewed,
+kept and completed.
+
+- Files changed: `data/docs/tools/content_{policies,runbooks,runbooks_restricted,postmortems,tickets,faqs}.py`,
+  24 rendered docs in `data/docs/corpus/`, `corpus_manifest.jsonl`, `corpus_stats.json`, `README.md`; this task file.
+  `tests/data/test_roles.py` also shows as modified in the working tree; that is not from this task (tester lane).
+- Fixes:
+  - B1 TKT-005: Growth merchant now eligible for the 10% credit (99.89% < 99.9%), told to file a billing
+    request within 30 days after month end (POL-005). Agrees with TKT-006 and POL-005.
+  - B2 RB-039 v2.1 and POL-021 aligned: draft on business day 5, queries days 5-9, final report and recharges day 10.
+  - B3 POL-020 v2026.5: added VC-2025-024 Halden Acquiring (`acq-backup-halden`) and VC-2026-004 Tallyhop SMS,
+    a "Usage rates referenced by runbooks" table (the rates RB-027/RB-032 point to), dropped the "evaluating a
+    second SMS provider" line. RB-027 names Halden Acquiring. Contract ids checked: no clash with DB `VC-NNNN`.
+  - B4 POL-010 v3.2: section 5 now has written upgrade (tier-2/3 degradation SEV3 -> SEV2) and downgrade criteria;
+    section 8 uses the `INC-####` sequence. DB severities kept; every postmortem whose severity differs from its
+    POL-010 section 2 level now says why: PM-003/005/006/007/008/009/010 (raised by IC), PM-015 (declared SEV1 at
+    00:12, downgraded to SEV2 at 00:40 by IC and ops lead), PM-018 (opened SEV2, downgraded to SEV3), PM-020
+    (SEV1 by section 2, >5% checkout failing). I swept all 20, not only the 4 flagged.
+  - B5 PM-006 retitled "Late Buyer Purchase Notices on 31 March 2026" and "confirming" removed. TKT-015 (note 3 no
+    longer gives the per-order amount) and TKT-028 (note 2 no longer gives USD 640) now really split. All 52
+    split_fact notes re-read against their sections: notes corrected for TKT-004, PM-005, PM-015, PM-017,
+    RB-038; the rest true.
+  - N1 README shared-ref sentence updated. N2 `MER-` -> `CUS-` (FAQ-012, RB-017, RB-019, RB-026; 0 `MER-` left).
+    N3 TKT-028 team lead = Arjun Tanaka (EMP-5069, tm_sup_fulfillment, Support Manager, manager of the
+    agent EMP-1004). N4 PM-020 updated_at 2026-10-21 (5 business days). N5 RB-009 (no `returns-service`,
+    "back", "send", "number") and RB-019 (no "Identity", "confirming", "Security"). N6 POL-024 uses L1-L5/M1-M2;
+    bands contain the DB salary min/max per level for engineering and SRE (e.g. L3 95,000-137,000 vs DB
+    96,500-136,400), bonus ranges match DB bonus_target ranges.
+- Verified with:
+  - `python3 data/docs/tools/build_corpus.py` twice -> same SHA-256 over docs + manifest
+    `f17779256df98ff36fae963afc4945a1e0cd321774d682feb23a21180d52ca66`.
+  - `python3 data/docs/tools/verify_corpus.py --json data/docs/corpus_stats.json` -> `OK: 150 docs, all checks passed`.
+  - Own checks (scripts in /tmp, not committed): postmortem publication vs POL-010 section 4 for all 20 -> 0 late
+    (max SEV1 5 business days, max SEV2 10); stemmed paraphrase check over 12 docs -> only generic words shared;
+    sentences of >= 10 words shared outside declared pairs -> 1 (a POL-017/018 table row, pre-existing).
+- Numbers: counts, sensitivity 45/68/37 and allowed_roles unchanged. Hazards 14/105/12/28/52. Near-dup pairs
+  0.260-0.799, max non-pair 0.050. Tokens 42,340 (was 41,193); 692 `##` sections (random top-5 hit 0.72%).
+- Linked fields (T-011): no ticket subject, assignee/note author, note timestamp, incident root cause, causing
+  deployment, or detection/ack/resolve time was changed. Changed in linked docs, for T-011 awareness: PM-006
+  title (not a pinned field); PM-015 timeline 00:12 row text (declared SEV1, time unchanged) and a new 00:40
+  downgrade row; PM-010 04:58 row text (time unchanged).
+- Open questions:
+  1. If T-011 also pins incident titles, PM-006's title changed in this round.
+  2. README "Linked fields" table tells T-007 which doc fields are consistent with the DB only after T-011 lands.

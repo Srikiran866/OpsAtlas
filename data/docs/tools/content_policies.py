@@ -498,8 +498,8 @@ on their order form for P1 issues.
         doc_type="policy",
         owner_team="tm_sre",
         sensitivity="internal",
-        version="3.1",
-        updated_at="2026-08-12",
+        version="3.2",
+        updated_at="2026-12-15",
         hazards=["whole_table", "split_fact"],
         hazard_notes={
             "whole_table": {"section": "2. Severity levels", "min_rows": 4},
@@ -536,7 +536,19 @@ Shared language for how bad an incident is, so paging, communication and follow-
 
 ## 5. Upgrading and downgrading
 The IC may change severity at any time. Upgrades are announced on the bridge; downgrades
-need the IC and the operations lead to agree.
+need the IC and the operations lead to agree. Version 3.2 writes down the criteria ICs have applied since 2025:
+
+Raise a tier-2 or tier-3 degradation from SEV3 to SEV2 when any of these holds (tier-1 levels follow section 2):
+1. Buyers or merchants across the platform, not a single merchant, are affected for more than 30 minutes.
+2. Money movement (payouts, refunds, settlement) or stock commitments are late or wrong.
+3. Users who rely on one sign-in factor have no self-service way to sign in.
+
+Lower the declared level by one, once the facts are known, when any of these holds:
+1. A suspected data exposure is ruled out by the access review.
+2. A tier-1 outage was mitigated within 30 minutes and affected fewer than 1,000 payment attempts.
+3. A tier-1 degradation affected fewer than a quarter of hosts and retries succeeded.
+
+The postmortem deadline in section 4 follows the final severity.
 
 ## 6. Communication cadence
 | Audience | SEV1 | SEV2 | SEV3 |
@@ -563,7 +575,7 @@ lead has committed to it.
 Anyone may declare an incident, including support agents. Declaring too early costs little; declaring
 late costs trust. To declare:
 1. Run `/incident declare` in the incident channel, with a one-line description and a provisional severity.
-2. The tool opens a bridge, creates `INC-<year>-<MMDD>` (with a suffix if two incidents start on the same day)
+2. The tool opens a bridge, creates the next incident id in the `INC-####` sequence (for example `INC-0906`)
    and pages the on-call engineer of the service you name.
 3. The first responder becomes acting IC until an IC is assigned.
 
@@ -984,15 +996,15 @@ unrealised saving for that quarter, unless the CFO agrees otherwise.
         doc_type="policy",
         owner_team="tm_finance",
         sensitivity="restricted",
-        version="2026.4",
-        updated_at="2026-12-01",
+        version="2026.5",
+        updated_at="2026-12-15",
         hazards=["exact_code_or_id", "whole_table"],
         hazard_notes={
-            "exact_code_or_id": {"codes": ["VC-2024-017", "VC-2025-003", "VC-2025-011", "VC-2025-019", "VC-2026-002", "VC-2026-008"]},
-            "whole_table": {"section": "Active contracts", "min_rows": 6},
+            "exact_code_or_id": {"codes": ["VC-2024-017", "VC-2025-003", "VC-2025-011", "VC-2025-019", "VC-2025-024", "VC-2026-002", "VC-2026-004", "VC-2026-008"]},
+            "whole_table": {"section": "Active contracts", "min_rows": 8},
         },
         body="""
-**Prepared by:** Finance and FinOps · **Register date:** 1 December 2026
+**Prepared by:** Finance and FinOps · **Register date:** 15 December 2026
 
 ## Active contracts
 | Contract ID | Vendor | Category | Annual value (USD) | Term end | Notice period | Auto-renew |
@@ -1001,13 +1013,25 @@ unrealised saving for that quarter, unless the CFO agrees otherwise.
 | VC-2025-003 | Brightquill Messaging | SMS and voice for MFA | 214,000 | 2027-02-28 | 60 days | Yes |
 | VC-2025-011 | Corvane Acquiring | Card acquiring | 1,380,000 | 2028-03-31 | 180 days | Yes |
 | VC-2025-019 | ParcelTrail | Carrier tracking aggregation | 96,000 | 2027-01-31 | 30 days | Yes |
+| VC-2025-024 | Halden Acquiring | Backup card acquiring (`acq-backup-halden`) | 60,000 | 2027-12-31 | 90 days | Yes |
 | VC-2026-002 | Glintmetrics | Observability SaaS | 388,000 | 2027-09-30 | 60 days | No |
+| VC-2026-004 | Tallyhop SMS | Secondary SMS for MFA; primary for the United Kingdom | 58,000 | 2027-09-30 | 30 days | Yes |
 | VC-2026-008 | Ostwind Fraud Labs | Fraud model features | 172,000 | 2027-11-30 | 90 days | Yes |
 
 ## Renewal calendar
 - VC-2025-019 (ParcelTrail): notice deadline **2027-01-01**. Fulfilment Engineering to confirm by 2026-12-18.
-- VC-2025-003 (Brightquill Messaging): notice deadline **2026-12-30**. Identity Engineering is
-  evaluating a second SMS provider after INC-0814.
+- VC-2025-003 (Brightquill Messaging): notice deadline **2026-12-30**. Identity Engineering confirmed
+  renewal; Tallyhop SMS (VC-2026-004) stays the secondary SMS provider it added after INC-0814.
+
+## Usage rates referenced by runbooks
+Runbooks name these vendors but point here for prices.
+
+| Contract ID | Vendor | Usage rate | Compared with |
+|---|---|---|---|
+| VC-2025-024 | Halden Acquiring | 0.15 percentage points more per transaction | Corvane Acquiring blended rate |
+| VC-2026-004 | Tallyhop SMS | USD 0.041 per message | Brightquill Messaging USD 0.029 per message |
+
+The annual values above for VC-2025-024 and VC-2026-004 are standby fees; usage is billed on top.
 
 ## Commitments
 VC-2024-017 includes a minimum spend commitment of USD 4,500,000 per contract year. Spend
@@ -1051,8 +1075,9 @@ consuming cost centers so that each team sees the full cost of running its servi
 ## Monthly cycle
 1. On business day 3, the FinOps analyst exports the driver measures for the closed month.
 2. Proportions are computed per consumer and applied to the shared invoice amounts.
-3. Owner teams get a draft recharge statement and may query it for 5 business days.
-4. Final recharges are posted on business day 10.
+3. Owner teams get a draft recharge statement on business day 5 and may query it for 5 business days
+   (business days 5 to 9).
+4. Final recharges are posted on business day 10, together with the final monthly cloud cost report.
 
 ## Minimum recharge and rounding
 - Recharges are rounded to the nearest USD 10.
@@ -1143,11 +1168,15 @@ support staff must not confirm a breach to any merchant before that decision.
 ## Engineering salary bands
 | Level | Title | Band minimum (USD) | Band midpoint (USD) | Band maximum (USD) |
 |---|---|---|---|---|
-| E2 | Engineer | 98,000 | 112,000 | 126,000 |
-| E3 | Senior Engineer | 128,000 | 146,000 | 164,000 |
-| E4 | Staff Engineer | 162,000 | 184,000 | 206,000 |
-| E5 | Principal Engineer | 198,000 | 226,000 | 254,000 |
-| M4 | Engineering Manager | 165,000 | 188,000 | 211,000 |
+| L1 | Software / Site Reliability Engineer I | 62,000 | 70,000 | 78,000 |
+| L2 | Software / Site Reliability Engineer II | 75,000 | 88,000 | 101,000 |
+| L3 | Senior Software / Site Reliability Engineer | 95,000 | 116,000 | 137,000 |
+| L4 | Staff Engineer | 124,000 | 149,000 | 174,000 |
+| L5 | Principal Engineer | 158,000 | 186,000 | 214,000 |
+| M1 | Engineering Manager / SRE Manager | 134,000 | 152,000 | 171,000 |
+| M2 | Head of Engineering | 186,000 | 212,000 | 238,000 |
+
+Levels are the HR system codes (L1-L5 individual contributors, M1-M2 managers).
 
 ## On-call allowance
 - Primary on-call: USD 450 per week, plus USD 120 per page answered outside business hours.
@@ -1155,7 +1184,8 @@ support staff must not confirm a breach to any merchant before that decision.
 - Public holidays on call earn a day off in lieu.
 
 ## Bonus targets
-Bonus targets are 10% of base salary for E2-E3, 15% for E4-E5 and M4, paid annually in April.
+Bonus targets are 5-10% of base salary for L1-L3, 10-15% for L4-L5 and 17-24% for M1-M2, set per person within
+the range and paid annually in April.
 """,
     ),
     dict(

@@ -3,7 +3,7 @@ id: T-001
 title: Write data/common/roles.yaml
 owner: common-data-gen
 step: 1
-status: review
+status: done
 depends_on: []
 needs_approval: null
 review_round: 2

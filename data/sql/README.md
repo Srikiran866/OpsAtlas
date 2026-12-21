@@ -8,22 +8,26 @@ Owned by `sql-data-gen`. Implements APR-001 section 3 using the access spec in
 | `schema.sql` | T-002 | 11 tables (names fixed by roles.yaml), each commented |
 | `seed.py` | T-002 | Deterministic generator (seed `20261221`), writes `seed.sql` |
 | `seed.sql` | T-002 | Generated COPY data, about 6.9 MB. Do not edit by hand |
+| `extract_pinned_links.py` | T-011 | Reads `data/docs/corpus` and writes `pinned_links.yaml`; `--check` exits 1 if the yaml is stale |
+| `pinned_links.yaml` | T-011 | Generated overlay: the doc facts for the 50 linked tickets and 19 linked incidents. Do not edit by hand |
 | `rls.sql` | T-002 | Login roles, column/table GRANTs, RLS policies, with the must/must-not-see spec in its header |
-| `load.sh` | T-002 | Drops and recreates the `opsatlas` DB, then loads schema, seed and RLS |
+| `load.sh` | T-002, T-011 | Drops and recreates the `opsatlas` DB, then loads schema, seed and RLS. Regenerates `seed.sql` if it is missing; warns if it is older than `seed.py`/`pinned_links.yaml` or if `pinned_links.yaml` is stale against the corpus |
 | `verify_rls.py` | T-002 | 82 checks run as each login role (incl. 1 `known_gap`), 8 PX grant-in-rolled-back-transaction checks, plus 16 fixture checks run as superuser |
 | `golden_sql.jsonl` | T-004 | Not built yet |
 
 ## Regenerate everything
 
 ```bash
-python3 data/sql/seed.py                 # writes data/sql/seed.sql and prints row counts
-sha256sum data/sql/seed.sql              # expect f971f49db3ca7e267cc6dacf8f5e3a08eb2ed2a4eba61a836b120d719af7e587
+python3 data/sql/extract_pinned_links.py # only after doc corpus edits: rewrites pinned_links.yaml from data/docs/corpus
+python3 data/sql/seed.py                 # writes data/sql/seed.sql and prints row counts and pinned-field counts
+sha256sum data/sql/seed.sql              # expect 4aa71604ab62bf7df4a1893191f6c3e3f26d0f378e11acc0c73c726e0e3ee38c
 data/sql/load.sh                         # PGHOST=/tmp/pg PGUSER=postgres by default; override for Docker
 python3 data/sql/verify_rls.py           # exit 0 = all checks pass; --markdown for a table
 ```
 Requirements: Python 3.13 (stdlib, plus PyYAML to read roles.yaml and psycopg 3 for
 `verify_rls.py`), and PostgreSQL 16. Faker is not used. Determinism has been checked on
-CPython 3.13: two runs give byte-identical output. `random`'s algorithms are stable across
+CPython 3.13: two runs give byte-identical output. The sha depends on `pinned_links.yaml`, so it
+changes whenever the corpus changes a pinned fact. `random`'s algorithms are stable across
 3.x, but the sha above is only guaranteed for 3.13.
 
 ## Time model
@@ -65,6 +69,41 @@ Rows per role (what each role can read):
 | sre | 20 services, 964 incidents, 6,759 deployments, 1,124 shifts, 332 employees (5 columns), 12 teams |
 | finance | 25,279 cost records, 306 budgets, 51 contracts, 20 services (3 columns), 12 teams |
 
+## Rows pinned to the doc corpus (T-011)
+
+The docs are the richer narrative, so for the rows they cite the DB copies the docs (Manager
+decision on T-011; review finding B6 of `work/reviews/data-T-003-r1.md`). `seed.py` applies
+`pinned_links.yaml` after every generator has run, so **no RNG is consumed** and every other row is
+byte-identical to the unpinned build (77 changed lines in `seed.sql`: 50 tickets, 19 incidents,
+8 vendor contracts). Ids, teams, customers, `created_at`/`started_at`, severity, service and status
+of linked rows are never changed.
+
+| Field | Rule | Rows changed |
+|---|---|---:|
+| `tickets.subject` | doc title without the `TKT-nnnnnn: ` prefix | 50 |
+| `tickets.assignee_id` | author of the agent notes (a persona; checked active in the ticket's team) | 41 |
+| `tickets.first_response_at` | first agent note (minute precision) | 50 |
+| `tickets.resolved_at` | `max(generated, last agent note)`, so no note is written after closure | 3 |
+| `incidents.title` | internal postmortem title if one exists, else the public report title | 19 |
+| `incidents.root_cause_category` | curated per postmortem, each with an evidence regex that must still match the doc | 12 |
+| `incidents.caused_by_deployment_id` | NULL unless the doc blames a Larkspur service deploy (DEP-05546, DEP-06336 kept) | 6 |
+| `incidents.detected_at` / `acknowledged_at` / `resolved_at` | time stated in the doc; if not stated, the generated value is kept (ack shifted with detection so the generated ack latency is kept) | 8 / 8 / 10 |
+
+Time rules: a doc minute keeps the generated value when it already falls in that minute; otherwise
+it becomes `HH:MM:00`, raised to the CHECK lower bound only when both fall in the same minute
+(INC-0824 detection = its start, 17:37:32). Two values are conventions because the doc gives only
+the day: INC-0610 detected 2026-03-26 06:00 ("the next morning") and resolved 2026-03-26 18:00
+("on 26 March", inside the doc's "up to 31 hours"). The overlay fails the build if a pinned incident
+would move to another on-call week or cross the 15-minute ack threshold, so `pages_received`
+stays consistent.
+
+**Vendor names (finding N7):** the four vendors the docs mention use the doc names: Nimbus Cloud
+Platform -> **Nimbusfield Cloud**, Brightwire Observability -> **Glintmetrics**, Ringlet SMS ->
+**Brightquill Messaging** (MFA SMS), Corvid Card Network -> **Corvane Acquiring**. Quillmail Delivery
+(email) has no doc counterpart and keeps its name. Tallyhop SMS, ParcelTrail and Ostwind Fraud Labs
+appear only in docs (no contract row), and POL-020's contract ids (`VC-2025-011` style) and values do
+not match `vendor_contracts`; numeric comparison was ruled out by the Manager.
+
 ## Distribution choices (evals depend on these)
 
 ### Customers
@@ -83,7 +122,7 @@ Rows per role (what each role can read):
 - **First response and resolution** times are lognormal per priority. Resolution medians are 5h, 16h, 32h and 70h for urgent, high, normal and low (sigma 1.0, so a long tail).
 - **Status:** 1.2% of tickets are a stuck backlog that never resolves. Tickets resolved within 4 days of the snapshot are `solved`; older ones are `closed`. Unresolved tickets are `pending` (40%) or `open`.
 - **NULLs:** `csat_score` is NULL for 72.7% of tickets (open tickets included): only 28% of resolved tickets get a survey answer, and the scores are J-shaped and lower for slow tickets. `requester_email` is NULL for 60% of phone tickets. `assignee_id` is NULL for 35% of open tickets. `first_response_at` is NULL when there has been no reply by the snapshot.
-- Support personas carry 3x assignment weight, so questions about "my tickets" have answers.
+- Support personas carry 3x assignment weight, so questions about "my tickets" have answers. Assigned tickets after the T-011 pins: EMP-1001 364, EMP-1002 409, EMP-1003 290, EMP-1004 392, EMP-1005 702 (the 41 re-assigned linked tickets moved from non-persona agents to the persona who wrote the notes).
 
 ### Deployments
 - **Rate:** production rates per service range from 9 per week (api-gateway) down to 0.5 per week (postgres-primary), x0.54 overall. Fridays are at 0.55x and weekends allow hotfixes only.
@@ -93,13 +132,13 @@ Rows per role (what each role can read):
 - **NULLs:** `commit_sha` is NULL for config pushes. `lead_time_hours` is NULL for config pushes and for staging. `finished_at` is NULL for the single `in_progress` deploy.
 
 ### Incidents
-- **Causes:** 245 incidents (25%) were caused by a deployment: 55% of production rollbacks and 5% of successful deploys (latent bugs). The rest are spontaneous, with inventory-sync as the noisy legacy service (128 incidents).
+- **Causes:** the generator links 245 incidents (25%) to a deployment: 55% of production rollbacks and 5% of successful deploys (latent bugs). The T-011 pins remove 6 of those links (the docs blame a partner or a host), so **239 incidents have `caused_by_deployment_id`**. The rest are spontaneous, with inventory-sync as the noisy legacy service (128 incidents).
 - **Severity:** sev1 2.7%, sev2 15.7%, sev3 36.2%, sev4 45.4%. Tier-3 services are capped at sev2.
-- **MTTR** medians are 1.5h, 3.2h, 6.5h and 20h for sev1 to sev4 (lognormal).
+- **MTTR** generator medians are 1.6h, 3.2h, 7h and 20h for sev1 to sev4 (lognormal). Measured median `resolved_at - detected_at` over resolved incidents after the T-011 pins: **1.20h, 2.86h, 6.54h, 20.11h** (sev1 was 1.48h and sev2 3.20h before pinning; the postmortem docs report faster mitigation than the generated times).
 - **`root_cause_category` NULL vs `'unknown'`:** NULL means not analysed yet. Deployment-caused incidents always have a category. Measured over resolved incidents, split at `resolved_at > '2026-10-31 23:59:59+00'` (the last 30 days): **recent 19 of 38 NULL (50.0%), older 22 of 913 NULL (2.4%)**; among spontaneous incidents only, 19/28 (67.9%) and 22/679 (3.2%) (generator parameters 0.6 and 0.04). `'unknown'` means analysed with no cause found. This is a deliberate NULL-handling trap.
 - **Postmortems:** `postmortem_required` is set for every sev1 and sev2 and for 20% of customer-impacting sev3: 201 incidents. 183 have a `postmortem_ref` (`PM-YYYY-NNN`), 18 do not. **Overdue** is defined as `postmortem_required AND postmortem_ref IS NULL AND resolved_at < timestamptz '2026-11-30 23:59:59+00' - interval '10 days'`: **17 incidents**. The 18th has no ref because it resolved within the 10-day grace window, and no required incident is unresolved. Of the 200 required incidents resolved before the grace window, 183 (91.5%) have a ref (generator parameter 0.92).
 - **Ack:** `acknowledged_at` is NULL for 20% of sev4 (auto-resolved). 2% of sev4 are long-lived known issues that stay open. Ack and resolve times are drawn independently, then `acknowledged_at` is clamped to 90% of the detect-to-resolve span when it would fall after `resolved_at` (2 sev4 rows: INC-0058, INC-0754). schema.sql CHECKs enforce `detected_at <= acknowledged_at <= resolved_at`.
-- **Deployment cause vs root-cause label (trap):** 245 incidents have `caused_by_deployment_id`, but only 211 have `root_cause_category = 'deployment'`: 33 config deploys are labelled `'config_change'` and 1 is still NULL (not analysed). "Incidents caused by a deploy" and "incidents with root cause deployment" are different questions.
+- **Deployment cause vs root-cause label (trap):** 239 incidents have `caused_by_deployment_id`, but only 205 of them have `root_cause_category = 'deployment'`: 33 config deploys are labelled `'config_change'` and 1 is still NULL (not analysed). In the other direction, 1 incident is labelled `'deployment'` with no deployment row (INC-0519, a merchant mobile app release) and 3 are `'config_change'` with none (INC-0497, INC-0638, INC-0824). 206 incidents have root cause `deployment` in total. "Incidents caused by a deploy" and "incidents with root cause deployment" are different questions.
 - **Planted story:** `INC-0587`, a sev2 at 2026-03-10, is a runaway reindex on search-indexer. It lines up with a 3.4x compute cost spike from 2026-03-09 to 03-29 (monthly compute went $6.9k to $19.8k to $7.4k). Finance sees the cost but not the incident, so this is a good cross-source or RLS-divergent case.
 
 ### On-call
@@ -108,12 +147,12 @@ Rows per role (what each role can read):
 - **Pages:** the primary is paged for every sev1-3 incident detected on the team's services. The secondary is paged for sev1 incidents and anything acked later than 15 minutes. On top of that there are Poisson noise pages (1.5 per week primary, 0.3 per week secondary).
 
 ### Costs, contracts, budgets
-- **Cloud:** daily cost per (service, category) from Nimbus Cloud Platform. Base spend is about $5.35k a day. Monthly growth is 1.6% for usage and 2.5% for storage, and compute runs at 0.82x on weekends. Lognormal noise is sigma 0.06 (storage 0.02).
+- **Cloud:** daily cost per (service, category) from Nimbusfield Cloud. Base spend is about $5.35k a day. Monthly growth is 1.6% for usage and 2.5% for storage, and compute runs at 0.82x on weekends. Lognormal noise is sigma 0.06 (storage 0.02).
 - **Step changes and spikes:** reporting-etl storage +45% from 2025-09; postgres-primary database +22% from 2026-06; Black Friday spikes; the search-indexer spike above.
 - **Shared costs:** shared NAT/egress is a daily `network` row with `service_id` NULL, owned by tm_sre (699 rows). Together with unattributed vendor invoices (99) and credits (8), **806 cost rows have a NULL `service_id`**.
 - **Vendor invoices:** dated the 1st of the billing month (monthly, quarterly or annual). Usage-based vendors vary ±15% and run 1.35x in November.
-- **Credits:** negative amounts with `category = 'credit'`: 7 quarterly Nimbus commit credits (1.5%) plus one SLA credit. They catch naive `SUM` and `MIN` queries.
-- **mfa-sender** launched 2025-04-14, so it has no cost, deploy or incident rows before that date (missing data, not zero). Its first cost row is 2025-04-14. The first Ringlet SMS invoice (contract VC-0038, dated 2025-04-01, `communications`, $3,916.62, cost_id 3185) predates the launch, so it is kept with `service_id` NULL (a setup invoice owned by tm_eng_identity). Rule: no cost row is attributed to a service before its `launched_on` (0 rows, all services).
+- **Credits:** negative amounts with `category = 'credit'`: 7 quarterly Nimbusfield commit credits (1.5%) plus one SLA credit. They catch naive `SUM` and `MIN` queries.
+- **mfa-sender** launched 2025-04-14, so it has no cost, deploy or incident rows before that date (missing data, not zero). Its first cost row is 2025-04-14. The first Brightquill Messaging invoice (contract VC-0038, dated 2025-04-01, `communications`, $3,916.62, cost_id 3185) predates the launch, so it is kept with `service_id` NULL (a setup invoice owned by tm_eng_identity). Rule: no cost row is attributed to a service before its `launched_on` (0 rows, all services).
 - **Contracts:** 2 terminated early (Formfield 2025-08-31, Bellwether 2026-02-28) and 1 expired without renewal (Northgate). 7 active contracts end by 2027-03-31. `notice_period_days` is NULL for about 15%.
 - **Budgets:** set from actuals x N(1.03, 0.07). 10 of 40 engineering cloud budget lines in 2025-2026 are over budget. Trap: the 2026 Q4 lines are full-quarter budgets compared against only 2 months of actuals (Oct-Nov), so a naive "over budget in Q4" check understates overruns. Revised status is 15%. 2027 Q1 rows are drafts with NULL `approved_on`. A team gets no budget line for a category it never spends on.
 - **Cost category to budget category:** compute, storage, database, network and credit map to `cloud_infrastructure`; observability and saas_license map to `saas_licenses`; communications, payments_processing and professional_services map to `vendor_services`. Contractors and travel are budget-only, with no matching cost rows, so actuals for them are unanswerable.

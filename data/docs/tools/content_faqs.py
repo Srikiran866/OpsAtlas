@@ -399,7 +399,7 @@ Webhook handling, idempotency keys, error handling for decline codes, and a test
 **Owner:** Enterprise Support · **Audience:** support agents
 
 ## What can I do in Atlas Console?
-Look up merchants by merchant ID (`MER-` plus five digits), view payments, orders and payouts, unlock users,
+Look up merchants by merchant ID (`CUS-` plus five digits, as shown on tickets), view payments, orders and payouts, unlock users,
 retry order allocation, cancel up to 50 orders and post goodwill credits within your approval limit.
 
 ## What can I not do in Atlas Console?
