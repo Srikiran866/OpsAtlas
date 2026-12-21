@@ -1,0 +1,265 @@
+{
+  "docs": 150,
+  "by_type": {
+    "faq": 15,
+    "postmortem": 20,
+    "policy": 25,
+    "runbook": 40,
+    "ticket": 50
+  },
+  "by_sensitivity": {
+    "public": 45,
+    "internal": 68,
+    "restricted": 37
+  },
+  "type_x_sensitivity": {
+    "policy": {
+      "public": 9,
+      "internal": 5,
+      "restricted": 11
+    },
+    "runbook": {
+      "public": 16,
+      "internal": 6,
+      "restricted": 18
+    },
+    "ticket": {
+      "internal": 50
+    },
+    "postmortem": {
+      "public": 9,
+      "internal": 3,
+      "restricted": 8
+    },
+    "faq": {
+      "public": 11,
+      "internal": 4
+    }
+  },
+  "by_owner_team": {
+    "tm_sup_payments": 21,
+    "tm_sup_identity": 16,
+    "tm_sup_fulfillment": 18,
+    "tm_sup_enterprise": 22,
+    "tm_finance": 18,
+    "tm_security": 9,
+    "tm_sre": 13,
+    "tm_eng_payments": 10,
+    "tm_eng_identity": 7,
+    "tm_eng_platform": 12,
+    "tm_eng_fulfillment": 3,
+    "tm_people": 1
+  },
+  "allowed_roles_combinations": {
+    "finance_analyst,sre_engineer,support_agent": 45,
+    "support_agent": 53,
+    "finance_analyst,support_agent": 1,
+    "sre_engineer": 34,
+    "finance_analyst,sre_engineer": 1,
+    "finance_analyst": 9,
+    "(none)": 3,
+    "sre_engineer,support_agent": 4
+  },
+  "per_role": {
+    "support_agent": {
+      "visible": 103,
+      "by_type": {
+        "faq": 15,
+        "postmortem": 9,
+        "policy": 9,
+        "runbook": 20,
+        "ticket": 50
+      },
+      "by_sensitivity": {
+        "public": 45,
+        "internal": 58
+      },
+      "exclusive": 53,
+      "tickets_by_team": {
+        "tm_sup_identity": 9,
+        "tm_sup_enterprise": 15,
+        "tm_sup_fulfillment": 12,
+        "tm_sup_payments": 14
+      }
+    },
+    "sre_engineer": {
+      "visible": 84,
+      "by_type": {
+        "faq": 11,
+        "postmortem": 20,
+        "policy": 14,
+        "runbook": 39
+      },
+      "by_sensitivity": {
+        "public": 45,
+        "internal": 14,
+        "restricted": 25
+      },
+      "exclusive": 34
+    },
+    "finance_analyst": {
+      "visible": 56,
+      "by_type": {
+        "faq": 12,
+        "postmortem": 9,
+        "policy": 18,
+        "runbook": 17
+      },
+      "by_sensitivity": {
+        "public": 45,
+        "internal": 2,
+        "restricted": 9
+      },
+      "exclusive": 9
+    }
+  },
+  "support_persona_visible_docs": {
+    "sa_pay_01": 67,
+    "sa_pay_02": 67,
+    "sa_idn_01": 62,
+    "sa_ful_01": 65,
+    "sa_ent_01": 68
+  },
+  "no_role_docs": [
+    "POL-023",
+    "POL-024",
+    "POL-025"
+  ],
+  "finance_restricted_policies": [
+    "POL-015",
+    "POL-016",
+    "POL-017",
+    "POL-018",
+    "POL-019",
+    "POL-020",
+    "POL-021",
+    "POL-022"
+  ],
+  "hazard_counts": {
+    "near_duplicate_version": 14,
+    "exact_code_or_id": 105,
+    "paraphrase_only": 12,
+    "whole_table": 28,
+    "split_fact": 52
+  },
+  "docs_with_any_hazard": 145,
+  "hazards_per_doc": {
+    "1": 83,
+    "0": 5,
+    "2": 58,
+    "3": 4
+  },
+  "near_duplicate_pairs_jaccard5": {
+    "FAQ-007/FAQ-008": 0.649,
+    "PM-001/PM-011": 0.256,
+    "POL-001/POL-002": 0.74,
+    "POL-011/POL-012": 0.72,
+    "POL-015/POL-016": 0.43,
+    "RB-006/RB-007": 0.68,
+    "RB-023/RB-024": 0.797
+  },
+  "max_non_pair_prose_jaccard5": [
+    [
+      0.05,
+      "POL-017",
+      "POL-018"
+    ],
+    [
+      0.024,
+      "TKT-020",
+      "TKT-048"
+    ],
+    [
+      0.023,
+      "FAQ-005",
+      "POL-005"
+    ],
+    [
+      0.022,
+      "TKT-025",
+      "TKT-026"
+    ],
+    [
+      0.022,
+      "TKT-007",
+      "TKT-008"
+    ]
+  ],
+  "tokens_words_x1_3": {
+    "faq": {
+      "n": 15,
+      "min": 173,
+      "p25": 202,
+      "median": 218,
+      "p75": 256,
+      "p90": 272,
+      "max": 630,
+      "mean": 249,
+      "total": 3728
+    },
+    "postmortem": {
+      "n": 20,
+      "min": 176,
+      "p25": 231,
+      "median": 252,
+      "p75": 321,
+      "p90": 403,
+      "max": 785,
+      "mean": 295,
+      "total": 5893
+    },
+    "policy": {
+      "n": 25,
+      "min": 187,
+      "p25": 252,
+      "median": 303,
+      "p75": 395,
+      "p90": 627,
+      "max": 907,
+      "mean": 361,
+      "total": 9030
+    },
+    "runbook": {
+      "n": 40,
+      "min": 153,
+      "p25": 215,
+      "median": 244,
+      "p75": 284,
+      "p90": 352,
+      "max": 881,
+      "mean": 287,
+      "total": 11496
+    },
+    "ticket": {
+      "n": 50,
+      "min": 156,
+      "p25": 185,
+      "median": 202,
+      "p75": 226,
+      "p90": 244,
+      "max": 266,
+      "mean": 205,
+      "total": 10239
+    },
+    "all": {
+      "n": 150,
+      "min": 153,
+      "p25": 194,
+      "median": 234,
+      "p75": 272,
+      "p90": 385,
+      "max": 907,
+      "mean": 269,
+      "total": 40386
+    }
+  },
+  "token_histogram_all": {
+    "0-200": 41,
+    "200-400": 96,
+    "400-600": 5,
+    "600-800": 6,
+    "800-1000": 2,
+    "1000-inf": 0
+  },
+  "failures": []
+}

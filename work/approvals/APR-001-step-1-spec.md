@@ -71,3 +71,6 @@ Approve as written. The adjustable numbers are the document count and the golden
 
 ## Human response
 Approved by kiran via decision card, 2026-12-21 11:55 IST.
+
+## Evidence correction (Manager, 2026-12-21, after T-003)
+Measured corpus: 150 docs, 40,386 tokens, 681 sections (not ~1,200 chunks). Random top-5 hit rate for one relevant chunk is 0.73%, not 0.42%. Retrieval is still a real test, so the doc count stays as approved; no G1 change. Chunk count will be re-measured with the real chunker in Step 2.
