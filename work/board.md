@@ -4,7 +4,7 @@ Current step: **1 — Test data foundation**
 
 | Task | Owner | Status | Depends on | Waiting on |
 |---|---|---|---|---|
-| — | manager | todo | — | Manager drafts Step 1 spec as APR-001 (G1) on first `/manage` run |
+| T-001…T-010 (listed in APR-001) | various | not created | — | APR-001 |
 
 ## Pending approvals
-None yet.
+- `work/approvals/APR-001-step-1-spec.md` (G1): Step 1 data spec. Blocks all Step 1 tasks.
