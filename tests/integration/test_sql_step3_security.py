@@ -15,7 +15,8 @@ Sections:
 
 Tests named test_known_gap_* assert a weakness that exists today (so a fix turns them red and the note
 must be updated): see work/reviews/test-step3-r1.md. The two r1 known gaps (F1 star over a derived table,
-F2 stacked statements in the executor) were fixed and inverted into regression tests (test-step3-r2.md).
+F2 stacked statements in the executor) were fixed and inverted into regression tests (test-step3-r2.md);
+the r2 known gap (F5 CTE column named like its CTE) was fixed and inverted (test-step3-r3.md).
 """
 
 from __future__ import annotations
@@ -398,19 +399,60 @@ def test_star_guard_agrees_with_database_privileges(role: str, catalogs: dict[st
     assert n_ok and n_blocked
 
 
-def test_known_gap_cte_column_named_like_its_cte_is_refused(guards: dict[str, SqlGuard], conns: dict[str, Any],
-                                                            personas: dict[str, PersonaContext]) -> None:
-    """KNOWN GAP (false block, review test-step3-r2 F5): a CTE whose output column has the CTE's own name
-    (``WITH r AS (SELECT ... AS r) SELECT r FROM r``) is rejected as a whole-row reference
-    (column_not_in_catalog -> not_allowed refusal, no repair), although PostgreSQL resolves ``r`` to the
-    column and the query runs. The same shape over a derived table is approved. Seen in the after-fixes
-    run: SQL-114 attempt 2 (``daily_rate``). Not a leak: a CTE's whole row holds only its checked columns."""
-    sql = "WITH r AS (SELECT sum(amount_usd) AS r FROM cost_records) SELECT r FROM r"
-    v = guards["finance_analyst"].check(sql)
-    assert not v.ok and v.reasons == {Reason.COLUMN_NOT_IN_CATALOG}, v.message()
-    r = _run_sql(conns["fin_01"], sql, personas["fin_01"], LIMITS)
-    assert r.kind is ResultKind.OK and r.columns == ("r",)
+def test_cte_column_named_like_its_cte_is_approved(guards: dict[str, SqlGuard], conns: dict[str, Any],
+                                                   personas: dict[str, PersonaContext]) -> None:
+    """Regression for review test-step3-r2 F5 (fixed in 784a6be, ADR 0006 addendum): a CTE whose output
+    column has the CTE's own name (``WITH r AS (SELECT ... AS r) SELECT r FROM r``) is approved, and
+    PostgreSQL runs it as the persona with the same result shape. Includes the SQL-114 shape seen in the
+    after-fixes run (``daily_rate``)."""
+    cases = (
+        "WITH r AS (SELECT sum(amount_usd) AS r FROM cost_records) SELECT r FROM r",
+        "WITH daily_rate AS (SELECT sum(amount_usd) / 30.0 AS daily_rate FROM cost_records) "
+        "SELECT daily_rate * 90.0 FROM daily_rate",
+        "WITH r AS (SELECT sum(amount_usd) AS r FROM cost_records) SELECT r.r FROM r",
+    )
+    for sql in cases:
+        v = guards["finance_analyst"].check(sql)
+        assert v.ok, (sql, v.message())
+        r = _run_sql(conns["fin_01"], sql, personas["fin_01"], LIMITS)
+        assert r.kind is ResultKind.OK and len(r.rows) == 1, (sql, r)
     assert guards["finance_analyst"].check("SELECT t FROM (SELECT count(*) AS t FROM cost_records) AS t").ok
+
+
+def test_whole_row_of_partial_base_table_still_refused_next_to_cte(guards: dict[str, SqlGuard],
+                                                                   catalogs: dict[str, Catalog],
+                                                                   conns: dict[str, Any],
+                                                                   personas: dict[str, PersonaContext]) -> None:
+    """F5 fix boundary: dropping CTE names from the whole-row rule must not let a base table through. For
+    every role and every partly hidden table: a whole-row reference to the base table (plain, aliased with
+    a CTE's name, inside a CTE body, in a scalar subquery next to a CTE) is refused as column_not_in_catalog,
+    a CTE named like the table in an inner scope is refused as cte_shadows_table, and PostgreSQL refuses
+    each one as the persona (42501), so guard and privileges agree."""
+    checked = 0
+    for role in ROLES:
+        persona = ONE_PERSONA[role]
+        for pt in _partial_tables(role, catalogs):
+            vc = sorted(catalogs[role].tables[pt].column_names)[0]
+            col = {Reason.COLUMN_NOT_IN_CATALOG}
+            shadow = {Reason.CTE_SHADOWS_TABLE}
+            probes = (
+                (f"SELECT x FROM {pt} AS x", col),
+                (f"WITH r AS (SELECT {vc} FROM {pt}) SELECT r FROM {pt} AS r", col),
+                (f"WITH r AS (SELECT x FROM {pt} AS x) SELECT * FROM r", col),
+                (f"WITH {pt}_c AS (SELECT {vc} AS {pt}_c FROM {pt}) SELECT b FROM {pt} AS b", col),
+                (f"WITH q AS (SELECT 1 AS q) SELECT q FROM {pt} AS q", col),
+                (f"WITH q AS (SELECT 1 AS v) SELECT (SELECT q FROM {pt} q LIMIT 1) FROM q", col),
+                # a CTE named like the table in an INNER scope must not hide the outer base-table reference
+                (f"SELECT {pt} FROM {pt}, (WITH {pt} AS (SELECT 1 AS {pt}) SELECT 1 AS one) x", shadow),
+                (f"SELECT {pt} FROM {pt} WHERE EXISTS (WITH {pt} AS (SELECT 1 AS z) SELECT 1 FROM {pt})", shadow),
+            )
+            for sql, want in probes:
+                v = guards[role].check(sql)
+                assert not v.ok and v.reasons == want, (role, sql, v.message())
+                r = _run_sql(conns[persona], sql, personas[persona], LIMITS)
+                assert r.kind is ResultKind.NOT_ALLOWED, (role, sql, r)
+                checked += 1
+    assert checked >= 24
 
 
 def test_star_over_base_partial_table_is_repairable_not_refused(catalogs: dict[str, Catalog],

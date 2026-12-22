@@ -3,7 +3,7 @@ id: T-032
 title: "SQL guard (sqlglot AST validator)"
 owner: developer
 step: 3
-status: review
+status: done
 depends_on: []
 needs_approval: []
 review_round: 0

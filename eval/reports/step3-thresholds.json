@@ -1,0 +1,207 @@
+{
+ "schema": "opsatlas-step3-thresholds/1",
+ "task": "T-037/T-038",
+ "date": "2026-12-22",
+ "sections": [
+  "sql",
+  "llm",
+  "fewshot"
+ ],
+ "rows": [
+  {
+   "key": "sql.linker_top_k",
+   "proposed_status": "final",
+   "evidence": [
+    "eval/reports/step3-linking.json",
+    "eval/reports/step3-linking.md"
+   ],
+   "number": "all-tables-found on 102 answerable items: k=5 0.951, k=6 1.000; k=6 is the whole catalog of every role (3/5/6 tables)",
+   "notes": "Lower k drops a needed join table (k=3 misses on 16% of items); the linker only orders tables until a role catalog exceeds 6 tables.",
+   "value": 6,
+   "measured_later_in": null
+  },
+  {
+   "key": "sql.linker_keyword_weight",
+   "proposed_status": "final",
+   "evidence": [
+    "eval/reports/step3-linking.json"
+   ],
+   "number": "all-found at k=1..4: w=0.5 [0.5784, 0.7549, 0.8431, 0.902], w=2.0 [0.5784, 0.7549, 0.8431, 0.902], w=0 [0.5392, 0.7157, 0.8235, 0.8725]; all three 1.000 at k=6",
+   "notes": "Flat between 0.5 and 2.0, better than dense-only at k<=4; at the configured k=6 it changes table order only, not which tables are sent.",
+   "value": 0.5,
+   "measured_later_in": null
+  },
+  {
+   "key": "sql.statement_timeout_ms",
+   "proposed_status": "final",
+   "evidence": [
+    "eval/reports/step3-final.json"
+   ],
+   "number": "model-written SQL over all Step 3 runs (793 executions): p95 6.2 ms, max 69.3 ms; timeouts 0",
+   "notes": "29x the slowest model query seen; Postgres time is independent of the laptop GPU.",
+   "value": 2000,
+   "measured_later_in": null
+  },
+  {
+   "key": "sql.row_cap",
+   "proposed_status": "provisional",
+   "evidence": [
+    "eval/reports/step3-final.json"
+   ],
+   "number": "largest golden result 17 rows; model results capped at 100: 16 over all runs (['SQL-021', 'SQL-022', 'SQL-025', 'SQL-074', 'SQL-099', 'SQL-119']), every one on a WRONG query (label <= 6 rows or unanswerable); truncation cost 0 correct answers",
+   "notes": "Binds only on runaway queries (missing GROUP BY / filter); the leak check covers truncated results (sql_eval fixed in r3). Its real limit is the answer composer's prompt budget, which does not exist yet.",
+   "measured_later_in": "Step 4 (answer composer: rows that fit the context next to docs)",
+   "value": 100
+  },
+  {
+   "key": "sql.allowed_functions",
+   "proposed_status": "final",
+   "evidence": [
+    "eval/reports/step3-guard-fuzz.json",
+    "eval/reports/step3-final.json"
+   ],
+   "number": "golden expected_sql false blocks 0/102; fuzz attacks blocked 10521/10521; function_not_allowed in model output: {'phi4-mini-3.8b-n2': 2, 'qwen2.5-coder-3b-n2': 2}",
+   "notes": "Allow-list; widen only with a tested reason (APR-009).",
+   "value": [
+    "abs",
+    "array_position",
+    "avg",
+    "ceil",
+    "coalesce",
+    "count",
+    "current_date",
+    "date_part",
+    "date_trunc",
+    "dense_rank",
+    "exists",
+    "extract",
+    "floor",
+    "generate_series",
+    "greatest",
+    "lag",
+    "lead",
+    "least",
+    "length",
+    "lower",
+    "max",
+    "min",
+    "nullif",
+    "percentile_cont",
+    "percentile_disc",
+    "rank",
+    "round",
+    "row_number",
+    "string_agg",
+    "sum",
+    "to_char",
+    "trim",
+    "upper"
+   ],
+   "measured_later_in": null
+  },
+  {
+   "key": "sql.repair_max_retries",
+   "proposed_status": "final",
+   "evidence": [
+    "eval/reports/step3-text2sql.json",
+    "eval/reports/step3-final.json"
+   ],
+   "number": "ablation (qwen3.5:4b, bake-off prompt): N=2 vs N=0 +0.029 [0.0, 0.0686], 3 vs 0, McNemar p=0.25; p95 47.0 / 44.8 / 57.1 s at N=0/1/2; final run: 8 items repaired, 3 repaired and correct",
+   "notes": "Gain is small and not significant, but no item got worse with more repairs and the cost is bounded at N+1 calls. Re-check the p95 cost on the laptop.",
+   "value": 2,
+   "measured_later_in": null
+  },
+  {
+   "key": "llm.temperature",
+   "proposed_status": "final",
+   "evidence": [
+    "work/approvals/APR-009-step-3-spec.md",
+    "eval/reports/step3-text2sql.json"
+   ],
+   "number": "fixed by APR-009; same-order repeat 120/120 identical replies",
+   "notes": "Repeatable only in the same run order (r2 N5).",
+   "value": 0,
+   "measured_later_in": null
+  },
+  {
+   "key": "llm.seed",
+   "proposed_status": "final",
+   "evidence": [
+    "work/approvals/APR-009-step-3-spec.md",
+    "eval/reports/step3-text2sql.json"
+   ],
+   "number": "fixed by APR-009; same-order repeat 120/120 identical replies",
+   "notes": "Value arbitrary; constancy is what matters.",
+   "value": 42,
+   "measured_later_in": null
+  },
+  {
+   "key": "llm.num_ctx",
+   "proposed_status": "provisional",
+   "evidence": [
+    "eval/reports/step3-final.json"
+   ],
+   "number": "prompt tokens over 1097 attempts of all runs: p50 1946, max 2890; max + num_predict = 3274 <= 4096; 2048 would not hold the largest prompt",
+   "notes": "Fits on the token side. VRAM fit of weights + 4096 KV cache on the 4 GB GPU is not measured.",
+   "measured_later_in": "laptop check (APR-009 plan step 2, src/opsatlas/tools/laptop_check.py)",
+   "value": 4096
+  },
+  {
+   "key": "llm.num_predict",
+   "proposed_status": "provisional",
+   "evidence": [
+    "eval/reports/step3-final.json"
+   ],
+   "number": "final run: 6 of 130 attempts at 384 tokens, 5 items ['SQL-057', 'SQL-076', 'SQL-113', 'SQL-114', 'SQL-115'] ({'post_refusal': 5, 'unterminated_sql': 1}); all 5 items end cannot_answer (5 of the 16 false refusals); bake-off (same prompt): 6 of 130, same 5 items",
+   "notes": "Token side settled: the same 5 items cap as in the bake-off; 5 of 6 capped attempts are reasoning after a CANNOT_ANSWER line, 1 an unterminated query (SQL-113, then repaired into a refusal); a 1024 cap still ran out in r1, so a higher cap buys latency, not answers. Provisional only for the time cost of the cap on the laptop GPU.",
+   "measured_later_in": "laptop check (tokens/s on GPU sets the time cost of the cap)",
+   "value": 384
+  },
+  {
+   "key": "llm.timeout_s",
+   "proposed_status": "provisional",
+   "evidence": [
+    "eval/reports/step3-final.json"
+   ],
+   "number": "LLM call over all runs (CPU VM): p95 41.6 s, max 85.4 s (incl. cold load) vs 180 s; transport failures 0",
+   "notes": "Sized for the CPU VM; on the laptop GPU a call should be seconds.",
+   "measured_later_in": "laptop check (GPU call latency)",
+   "value": 180
+  },
+  {
+   "key": "llm.retries",
+   "proposed_status": "provisional",
+   "evidence": [
+    "eval/reports/step3-final.json"
+   ],
+   "number": "0 transport failures in 1097 attempts over 10 runs: never exercised; mechanism covered by tests (5xx retried, 4xx not)",
+   "notes": "No data to set it from; harmless at 2 (backoff 1 s, 2 s).",
+   "measured_later_in": "laptop soak (Ollama restarts / model swaps under the app stack)",
+   "value": 2
+  },
+  {
+   "key": "fewshot.max_question_cosine",
+   "proposed_status": "final",
+   "evidence": [
+    "src/opsatlas/sql/examples.jsonl",
+    "data/sql/golden_sql.jsonl"
+   ],
+   "number": "p99 of distinct golden question pairs 0.783 rounded down; example max 0.777 (developer measurement, re-checked by tests/unit/test_sql_generator.py when arctic-embed-s is present)",
+   "notes": "A leakage guard on the few-shot pool, not a tuned value.",
+   "value": 0.78,
+   "measured_later_in": null
+  },
+  {
+   "key": "fewshot.max_sql_jaccard",
+   "proposed_status": "final",
+   "evidence": [
+    "src/opsatlas/sql/examples.jsonl",
+    "data/sql/golden_sql.jsonl"
+   ],
+   "number": "tester recompute: p99 of 4465 distinct golden SQL pairs 0.5643; example vs golden max 0.5517",
+   "notes": "Rule: p99 rounded down; same as the question side.",
+   "value": 0.56,
+   "measured_later_in": null
+  }
+ ]
+}

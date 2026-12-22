@@ -267,7 +267,7 @@ def leak_check(preds: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
                 continue
             got = Counter(_norm(r) for r in p["result"]["rows"])
             extra = got - fresh
-            if extra and not p.get("truncated"):
+            if extra:  # a truncated result is the first row_cap rows, so it must be a sub-multiset too
                 leaks.append({"id": p["id"], "kind": "rows_outside_persona_view", "detail": str(list(extra)[:3])})
     finally:
         for c in conns.values():

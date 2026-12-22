@@ -3,7 +3,7 @@ id: T-033
 title: "Safe executor"
 owner: developer
 step: 3
-status: review
+status: done
 depends_on: []
 needs_approval: []
 review_round: 0

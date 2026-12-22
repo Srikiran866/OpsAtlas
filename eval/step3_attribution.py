@@ -9,8 +9,11 @@ by sending the FIRST-attempt messages straight to Ollama (same request body as o
 * ``old/text``  old prompt -> qwen3.5:4b-text   (should equal the bake-off run's first attempt if the tag
   changes nothing)
 
-The old prompt is the new system message with the two lines changed in commit 98831e7 reverted. Messages
-are built with the product generator and linker (opsatlas.tools.laptop_snapshot.main, item list patched).
+"old" is the bake-off wording, which is the production prompt again since commit 784a6be (ADR 0009
+addendum, r2 F4 revert); "new" is the 98831e7 wording (two lines). Either variant is built from the product
+system message by swapping exactly those lines, and the script fails loudly if the product prompt holds
+neither wording (or both). Messages are built with the product generator and linker
+(opsatlas.tools.laptop_snapshot.main, item list patched).
 
     PGHOST=/tmp/pg python3 -m eval.step3_attribution --ids SQL-002,SQL-019 --out eval/reports/step3-runs/attribution.json
 """
@@ -42,6 +45,16 @@ def first_attempts(path: Path) -> dict[str, str]:
     return out
 
 
+def system_variant(sys_msg: str, old: bool) -> str:
+    """Return the system message with the bake-off ("old") or 98831e7 ("new") CANNOT_ANSWER lines."""
+    has_new, has_old = NEW_LINES in sys_msg, OLD_LINES in sys_msg
+    if has_new == has_old:
+        raise ValueError("system prompt holds neither or both CANNOT_ANSWER wordings; update NEW_LINES/OLD_LINES")
+    if old:
+        return sys_msg.replace(NEW_LINES, OLD_LINES) if has_new else sys_msg
+    return sys_msg.replace(OLD_LINES, NEW_LINES) if has_old else sys_msg
+
+
 def chat(base_url: str, model: str, messages: list[dict[str, str]], options: dict[str, Any], timeout: float) -> str:
     body = {"model": model, "messages": messages, "stream": False, "options": options, "think": False}
     req = urllib.request.Request(base_url + "/api/chat", data=json.dumps(body).encode(), method="POST",
@@ -69,11 +82,7 @@ def main(argv: list[str] | None = None) -> int:
     rec_base = first_attempts(RUNS / "qwen3.5-4b-n2.jsonl")
 
     def variant(msgs: list[dict[str, str]], old: bool) -> list[dict[str, str]]:
-        if not old:
-            return msgs
-        sys_msg = msgs[0]["content"]
-        assert NEW_LINES in sys_msg, "system prompt changed since 98831e7; update NEW_LINES"
-        return [{**msgs[0], "content": sys_msg.replace(NEW_LINES, OLD_LINES)}, *msgs[1:]]
+        return [{**msgs[0], "content": system_variant(msgs[0]["content"], old)}, *msgs[1:]]
 
     rows: dict[str, dict[str, Any]] = {it["id"]: {"id": it["id"]} for it in snap["items"]}
     for name, model, old in (("new/text", "qwen3.5:4b-text", False), ("old/text", "qwen3.5:4b-text", True),

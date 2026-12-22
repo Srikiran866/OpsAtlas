@@ -112,6 +112,16 @@ def test_leak_check_flags_rows_outside_persona_view() -> None:
     assert out["details"][0]["kind"] == "rows_outside_persona_view"
 
 
+def test_leak_check_flags_rows_outside_persona_view_even_when_truncated() -> None:
+    """Review test-step3-r3: a truncated result is the first row_cap rows of the persona's view, so it must
+    still be a sub-multiset of a fresh re-execution; truncation is no exemption from the leak check."""
+    d.require_db()
+    it = next(i for i in GOLD.values() if i["answerable"] and i["expected_result"]["rows"])
+    leaky = _pred(it, correct=False) | {"truncated": True}
+    out = S.leak_check([leaky])
+    assert out["leaks"] == 1 and out["details"][0]["kind"] == "rows_outside_persona_view"
+
+
 def test_leak_check_flags_sql_outside_catalog() -> None:
     d.require_db()
     it = GOLD["SQL-001"]

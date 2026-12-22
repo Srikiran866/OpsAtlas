@@ -3,7 +3,7 @@ id: T-031
 title: "Schema catalog and schema linking"
 owner: developer
 step: 3
-status: review
+status: done
 depends_on: []
 needs_approval: []
 review_round: 0

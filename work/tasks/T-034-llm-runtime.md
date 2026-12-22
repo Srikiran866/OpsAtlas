@@ -3,7 +3,7 @@ id: T-034
 title: "Local LLM runtime and model bake-off"
 owner: developer
 step: 3
-status: review
+status: done
 depends_on: []
 needs_approval: []
 review_round: 0

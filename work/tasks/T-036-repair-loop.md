@@ -3,7 +3,7 @@ id: T-036
 title: "SQL tool with repair loop"
 owner: developer
 step: 3
-status: review
+status: done
 depends_on: [T-031, T-032, T-033, T-034, T-035]
 needs_approval: null
 review_round: 0

@@ -3,7 +3,7 @@ id: T-037
 title: "Step 3 evaluation and model bake-off"
 owner: tester
 step: 3
-status: review
+status: done
 depends_on: [T-031, T-032, T-033, T-034, T-035, T-036]
 needs_approval: []
 review_round: 0
