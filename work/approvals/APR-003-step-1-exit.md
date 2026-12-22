@@ -1,7 +1,7 @@
 ---
 id: APR-003
 gate: G3
-status: pending
+status: approved
 requested_by: manager
 blocks: [step-2]
 ---
@@ -27,4 +27,4 @@ Approve. Treat kappa >= 0.80 as the pass mark for the fields that gate evals (an
 The first Step 2 task is fixing the answer scorer (eval/answer_match.py), which rejected 9 of 22 correct SQL answers.
 
 ## Human response
-(To approve: change `status` above to `approved`, then run `/manage` again.)
+Approved by kiran in thread, 2026-12-22 12:01 IST ("freeze the data and go for the next steps"). answer_columns (T-025) skipped by kiran ("leave them"). Datasets frozen: data/FROZEN.json.

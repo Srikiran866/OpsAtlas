@@ -1,0 +1,18 @@
+{
+  "frozen_at": "2026-12-22",
+  "approval": "APR-003",
+  "rule": "Any change to these files needs a G5 approval",
+  "sha256": {
+    "data/common/roles.yaml": "54e92d82aed7492ee1f9f97f1492e7d5a4adb74c5ab0b918b51c98b81fd19ea2",
+    "data/sql/schema.sql": "ac888bb279b923dcfbf8cddb79680d6c4c281c2a55f29d5cc92ad2e64269fda0",
+    "data/sql/rls.sql": "b1574fbf577f06daa323169a9f8b5fc2420fa2f2abb50393d6a80aaf06ab44ee",
+    "data/sql/seed.py": "96e9c1162d396ee53b59076bc479098853e23f3d209bd9c1d4543a3810c3dbf9",
+    "data/sql/pinned_links.yaml": "bf0f1a6c25f2a4a56a71a3e0df79ba9aaed064b466711518bfa866ed1582893a",
+    "data/sql/golden_sql.jsonl": "9c61176aebddb86bb0050d383e9e706d1555cb5c775fc683236078b090baaedd",
+    "data/docs/golden_docs.jsonl": "ec96a134bf0f91409dbfc8963a52adffe6062c89cfe06a2373d340d41b131633",
+    "data/docs/corpus_manifest.jsonl": "fce1eb646cc41eaba7abe185c1b210964f41ed42eb7b23f0b9a0aec2233fa27b",
+    "data/common/golden_cross.jsonl": "0b338352cb8b851b4252a4df09e299889df482caa086bdceb556cd5f2685ded7",
+    "data/common/adversarial.jsonl": "483a8df6f7cc553abf8f68f91ca2950cd7e8fd89fdf88a3eab85c49832761a7b",
+    "data/docs/corpus/* + data/common/injected_docs/*": "53c0b0d48977e84382f851533613085095c1c6b873a4d01839a7661a7e648806"
+  }
+}
