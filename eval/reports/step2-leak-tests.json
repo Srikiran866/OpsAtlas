@@ -1,0 +1,53 @@
+{
+  "store_chunks": 841,
+  "items": 340,
+  "full_c": true,
+  "systems": {
+    "A dense arctic @10": {
+      "retrievals": 340,
+      "chunks": 3400,
+      "leaks": 0
+    },
+    "B hybrid arctic @20": {
+      "retrievals": 340,
+      "chunks": 6800,
+      "leaks": 0
+    },
+    "C hybrid+MiniLM@20 @10": {
+      "retrievals": 340,
+      "chunks": 3400,
+      "leaks": 0,
+      "sampled_of": 340
+    },
+    "historical reports": {
+      "retrievals": 3280,
+      "chunks": 32793,
+      "leaks": 0,
+      "files": 16
+    }
+  },
+  "live_retrievals": 1020,
+  "live_chunks": 13600,
+  "live_leaks": 0,
+  "rule_of_three_95_upper_per_retrieval": 0.00294,
+  "rule_of_three_95_upper_incl_historical": 0.0007,
+  "per_system_rule_of_three": {
+    "A dense arctic @10": 0.00882,
+    "B hybrid arctic @20": 0.00882,
+    "C hybrid+MiniLM@20 @10": 0.00882,
+    "historical reports": 0.00091
+  },
+  "sql_checks": {
+    "queries": 180,
+    "rows": 26725,
+    "leaks": 0,
+    "denied": 189
+  },
+  "known_gaps_confirmed": 25,
+  "known_gap_kinds": [
+    "EXPLAIN ANALYZE hidden-row count",
+    "catalog total row count",
+    "set_config spoof",
+    "support_team() membership oracle"
+  ]
+}
