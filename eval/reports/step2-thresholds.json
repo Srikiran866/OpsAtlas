@@ -1,0 +1,249 @@
+{
+ "schema": "opsatlas-step2-thresholds/1",
+ "task": "T-024",
+ "date": "2026-12-22",
+ "rows": [
+  {
+   "key": "chunking.max_tokens",
+   "value": 256,
+   "proposed_status": "final",
+   "status_note": "final if APR-006 picks arctic-embed-s; stays provisional if MiniLM",
+   "evidence": [
+    "work/reviews/test-T-015-r1.md",
+    "eval/reports/step2-embed-load-arctic-embed-s.json",
+    "eval/reports/step2-embed-bakeoff.md"
+   ],
+   "number": "843 sections: p99 173 approx tokens, 1 > 256 (FAQ-014 table, never split); real tokenizer: arctic truncates 1/841 chunk (FAQ-014, 591 tokens > 512, loses 4 of 23 rows); MiniLM truncates 8/841",
+   "notes": "Picked from the section-length distribution, not tuned on the eval set. Estimate round(words*1.3) undercounts tables (POL-015/016 368 real vs <256 estimated). With MiniLM (256 window) 8 table chunks are truncated and section recall@5 drops 0.085 [0.023, 0.147] vs arctic: then it must become a real-tokenizer limit (needs a G2 + table-splitting decision).",
+   "measured_later_in": null
+  },
+  {
+   "key": "chunking.overlap_tokens",
+   "value": 32,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional",
+   "evidence": [
+    "work/tasks/T-015-ingestion.md"
+   ],
+   "number": "0 of 843 sections split on the frozen corpus, so overlap is never applied",
+   "notes": "Inert on this corpus: no measurement possible. Revisit only if the corpus changes (no step plans that); unit tests cover the mechanism.",
+   "measured_later_in": "none planned (corpus change)"
+  },
+  {
+   "key": "store.embedding_dim",
+   "value": 384,
+   "proposed_status": "final",
+   "status_note": "final",
+   "evidence": [
+    "eval/reports/step2-embed-bakeoff.md"
+   ],
+   "number": "all three candidates (arctic-embed-s, MiniLM, bge-small) output 384 dims; checked at model load",
+   "notes": "Holds under either APR-006 option.",
+   "measured_later_in": null
+  },
+  {
+   "key": "store.statement_timeout_ms",
+   "value": 5000,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional",
+   "evidence": [
+    "eval/reports/step2-rerank-depth.md",
+    "eval/reports/step2-hnsw-real-arctic-embed-s.json"
+   ],
+   "number": "retrieval SQL p95 3.4-4.6 ms (HNSW real runs); whole hybrid query p95 40.5 ms: >100x headroom for retrieval",
+   "notes": "Its real job is bounding model-written SQL, which does not exist yet.",
+   "measured_later_in": "Step 3 (golden SQL latency distribution under RLS)"
+  },
+  {
+   "key": "store.hnsw_m",
+   "value": 16,
+   "proposed_status": "final",
+   "status_note": "final (at 841-912 rows)",
+   "evidence": [
+    "eval/reports/step2-hnsw-real-arctic-embed-s.json",
+    "eval/reports/step2-hnsw-bench.md"
+   ],
+   "number": "real embeddings, 205 real queries, production SQL: recall vs exact 1.000 at ef40/100/200 (all 3 models, 4 graph states); random bench: m8 worst persona 0.924-0.950 at ef100, m32 2.5-4x build for <=0.006 recall",
+   "notes": "m alternatives only compared on random vectors. Product path B fetches 50 dense rows, where the planner picks an exact seq scan, so m does not affect B at this size. Re-bench if rows grow ~10x.",
+   "measured_later_in": null
+  },
+  {
+   "key": "store.hnsw_ef_construction",
+   "value": 64,
+   "proposed_status": "final",
+   "status_note": "final (adequate, never isolated)",
+   "evidence": [
+    "eval/reports/step2-hnsw-real-arctic-embed-s.json",
+    "eval/reports/step2-hnsw-bench.md"
+   ],
+   "number": "isolation trigger was real-embedding recall@10 < 0.99 at ef100; measured 1.000 (205 queries, all models)",
+   "notes": "Varied only together with m; shows m16/efc64 adequate, not that 64 is optimal.",
+   "measured_later_in": null
+  },
+  {
+   "key": "store.hnsw_ef_search",
+   "value": 100,
+   "proposed_status": "final",
+   "status_note": "final together with the exact-scan fallback (G2 option: 200)",
+   "evidence": [
+    "eval/reports/step2-hnsw-real-arctic-embed-s.json",
+    "eval/reports/step2-embed-bakeoff.md",
+    "eval/reports/2026-12-22-dense-arctic-embed-s-17ebf26.json"
+   ],
+   "number": "ef100 short: 0/205 real queries in 4 bench runs, but 10/205 fallbacks in each dense-A eval run (fe03fae, 17ebf26), 4/120 in the developer run, 10-23/450 synthetic; ef200: 0 short in every run, real and synthetic; exact scan p95 3.67-4.15 ms vs HNSW ef100 p95 3.39-4.61 ms at 841 rows",
+   "notes": "Short results depend on HNSW graph state, so no ef value is proven never-short: the fallback must stay (correct by construction). 200 removes every observed short at no measured latency cost; at 841 rows dropping the index costs the same as using it. B's dense leg (LIMIT 50) already runs as an exact scan (0 fallbacks).",
+   "measured_later_in": null
+  },
+  {
+   "key": "embed.batch_size",
+   "value": 64,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional",
+   "evidence": [
+    "config/thresholds.yaml"
+   ],
+   "number": "VM sweep 8..256: 11.5-15.1 s, 410-446 MB peak RSS, flat within ~1.5 s noise (developer, one run each; no report file)",
+   "notes": "Numbers only in the rationale text (no eval report); chosen for laptop RAM, which was not measured.",
+   "measured_later_in": "Step 4 (laptop / Docker measurement)"
+  },
+  {
+   "key": "docker.postgres_mem_limit_mb",
+   "value": 1024,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional",
+   "evidence": [
+    "config/thresholds.yaml"
+   ],
+   "number": "not measured: no Docker run on the laptop; data side only: chunks ~1.4 MB, HNSW index ~1.7 MB, eval process peak RSS 306 MB (B)",
+   "notes": "Sizing estimate (container limit) without a measurement on the target laptop.",
+   "measured_later_in": "Step 4 (Docker Compose on the laptop: container RSS, query latency)"
+  },
+  {
+   "key": "docker.postgres_shared_buffers_mb",
+   "value": 128,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional",
+   "evidence": [
+    "config/thresholds.yaml"
+   ],
+   "number": "not measured: no Docker run on the laptop; data side only: chunks ~1.4 MB, HNSW index ~1.7 MB, eval process peak RSS 306 MB (B)",
+   "notes": "Sizing estimate (shared_buffers) without a measurement on the target laptop.",
+   "measured_later_in": "Step 4 (Docker Compose on the laptop: container RSS, query latency)"
+  },
+  {
+   "key": "docker.postgres_work_mem_mb",
+   "value": 8,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional",
+   "evidence": [
+    "config/thresholds.yaml"
+   ],
+   "number": "not measured: no Docker run on the laptop; data side only: chunks ~1.4 MB, HNSW index ~1.7 MB, eval process peak RSS 306 MB (B)",
+   "notes": "Sizing estimate (work_mem) without a measurement on the target laptop.",
+   "measured_later_in": "Step 4 (Docker Compose on the laptop: container RSS, query latency)"
+  },
+  {
+   "key": "docker.postgres_maintenance_work_mem_mb",
+   "value": 128,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional",
+   "evidence": [
+    "config/thresholds.yaml"
+   ],
+   "number": "not measured: no Docker run on the laptop; data side only: chunks ~1.4 MB, HNSW index ~1.7 MB, eval process peak RSS 306 MB (B)",
+   "notes": "Sizing estimate (maintenance_work_mem) without a measurement on the target laptop.",
+   "measured_later_in": "Step 4 (Docker Compose on the laptop: container RSS, query latency)"
+  },
+  {
+   "key": "docker.postgres_max_connections",
+   "value": 30,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional",
+   "evidence": [
+    "config/thresholds.yaml"
+   ],
+   "number": "not measured: no Docker run on the laptop; data side only: chunks ~1.4 MB, HNSW index ~1.7 MB, eval process peak RSS 306 MB (B)",
+   "notes": "Sizing estimate (max_connections) without a measurement on the target laptop.",
+   "measured_later_in": "Step 4 (Docker Compose on the laptop: container RSS, query latency)"
+  },
+  {
+   "key": "docker.postgres_effective_cache_size_mb",
+   "value": 512,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional",
+   "evidence": [
+    "config/thresholds.yaml"
+   ],
+   "number": "not measured: no Docker run on the laptop; data side only: chunks ~1.4 MB, HNSW index ~1.7 MB, eval process peak RSS 306 MB (B)",
+   "notes": "Sizing estimate (effective_cache_size) without a measurement on the target laptop.",
+   "measured_later_in": "Step 4 (Docker Compose on the laptop: container RSS, query latency)"
+  },
+  {
+   "key": "retrieval.rrf_k",
+   "value": 60,
+   "proposed_status": "final",
+   "status_note": "final",
+   "evidence": [
+    "eval/reports/step2-hybrid.md",
+    "eval/reports/step2-hybrid-sensitivity.json"
+   ],
+   "number": "literature default; grid rrf_k {10,30,60,100} x depth {20,50,100}: recall@5 0.961-0.969 (1 item), section recall@5 0.915-0.930, MRR 0.840-0.853, every cell > A 0.922, 0 leaks",
+   "notes": "Not tuned, but the grid is measured on the eval set (no held-out set). Only non-flat signal: paraphrase_only section recall rises as rrf_k falls (0.611 at 100 -> 0.778 at 10/100; n=18, 1 item = 0.056).",
+   "measured_later_in": null
+  },
+  {
+   "key": "retrieval.dense_candidates",
+   "value": 50,
+   "proposed_status": "final",
+   "status_note": "final (chosen on the eval set; plateau)",
+   "evidence": [
+    "eval/reports/step2-hybrid.md",
+    "eval/reports/step2-hybrid-sensitivity.json",
+    "docs/adr/0004-keyword-leg-and-rrf-hybrid.md"
+   ],
+   "number": "50 == 100 on every metric; 20 loses 1 recall@5 item; hybrid p95 31.8 ms at 50 vs 37.9 ms at 100; grid rrf_k {10,30,60,100} x depth {20,50,100}: recall@5 0.961-0.969 (1 item), section recall@5 0.915-0.930, MRR 0.840-0.853, every cell > A 0.922, 0 leaks",
+   "notes": "Picked by the developer on the same 205 items it is scored on; the risk is low because 20-100 is flat within 1 item.",
+   "measured_later_in": null
+  },
+  {
+   "key": "retrieval.keyword_candidates",
+   "value": 50,
+   "proposed_status": "final",
+   "status_note": "final (chosen on the eval set; plateau)",
+   "evidence": [
+    "eval/reports/step2-hybrid.md",
+    "eval/reports/step2-hybrid-sensitivity.json",
+    "docs/adr/0004-keyword-leg-and-rrf-hybrid.md"
+   ],
+   "number": "keyword 20 with dense 50 loses 2 recall@5 items and 2 paraphrase_only items vs 50/50; 50 == 100",
+   "notes": "Same tuning-on-eval-set caveat as dense_candidates.",
+   "measured_later_in": null
+  },
+  {
+   "key": "retrieval.max_query_chars",
+   "value": 2000,
+   "proposed_status": "final",
+   "status_note": "final (retriever layer)",
+   "evidence": [
+    "eval/reports/step2-summary.json",
+    "work/reviews/test-T-019-r1.md"
+   ],
+   "number": "eval queries (205): min 38, median 92, p95 159, max 240 chars, so 8.3x headroom; 3000 distinct terms cost 69 ms in the keyword leg",
+   "notes": "Safety cap, truncates rather than rejects; the Step 3 API layer must reject over-long input with a message.",
+   "measured_later_in": null
+  },
+  {
+   "key": "rerank.candidates",
+   "value": 30,
+   "proposed_status": "provisional",
+   "status_note": "stays provisional (C not shipped)",
+   "evidence": [
+    "eval/reports/step2-rerank-depth.md",
+    "eval/reports/step2-rerank-depth.json"
+   ],
+   "number": "no C config differs significantly from B on recall@5/section/MRR; N=20 equals N=30/50 within 1 item, MRR highest (0.903), p95 611 vs 769 ms",
+   "notes": "Reranker not in the product config. If C is revived, the data says N=20, not 30 (config value is the old placeholder).",
+   "measured_later_in": "Step 3/4, only if the agent sends single-intent sub-queries (re-measure C there)"
+  }
+ ]
+}

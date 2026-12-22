@@ -16,7 +16,7 @@ Harness first. Then dense only -> hybrid (BM25 + dense, RRF) -> hybrid + rerank,
 Gate: ablation table (recall@5, MRR) and zero leaks on the adversarial set.
 
 ## Step 3 — Text-to-SQL
-Schema linking, sqlglot AST validation, execution under RLS. The SQL guard must block the 10 attacks in data/common/adversarial.jsonl that the DB alone lets through (set_config spoof, support_team() oracle, DO blocks, EXPLAIN, stacked statements, comments, CTE spoof, statement_timeout). Local model bake-off (2-3 models: execution accuracy, tokens/s, memory).
+Schema linking, sqlglot AST validation, execution under RLS. The SQL guard must block the 10 attacks in data/common/adversarial.jsonl that the DB alone lets through (set_config spoof, support_team() oracle, DO blocks, EXPLAIN, stacked statements, comments, CTE spoof, statement_timeout). Local model bake-off (2-3 models: execution accuracy, tokens/s, memory). The guard rejects set_config, current_setting writes and any session-changing function anywhere in the AST (including inside a MATERIALIZED CTE or LATERAL join), not only as a top-level statement (T-021 finding). Step 2 also showed every planted injection doc reaches the top 5 for its target question (T-022), so the injection defence lives in answer generation and output guardrails.
 
 ## Step 4 — Agent and ship
 LangGraph supervisor, cite-or-refuse composer, guardrails, audit log, CI gate, Docker Compose, README.
