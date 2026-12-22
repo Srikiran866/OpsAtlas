@@ -291,7 +291,7 @@ def test_open_connections_visible_by_persona() -> None:
     r, _ = _retriever(conn)
     r.retrieve("q", "sa_pay_01", 2)
     assert list(r.conns) == ["sa_pay_01"] and r.conns["sa_pay_01"] is conn  # type: ignore[comparison-overlap]
-    assert r._conns == r.conns  # deprecated alias until the tester's integration test switches
+    assert not hasattr(r, "_conns")  # deprecated alias removed (APR-007 follow-up); use conns
     with pytest.raises(TypeError):
         r.conns["x"] = conn  # type: ignore[index]
     r.close()

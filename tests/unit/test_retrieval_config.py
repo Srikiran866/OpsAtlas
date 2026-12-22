@@ -21,11 +21,16 @@ def _write(tmp_path: Path, rrf: object = 60, dense: object = 50, kw: object = 50
     return p
 
 
-def test_repo_values_provisional_with_rationale() -> None:
+def test_repo_values_final_with_rationale() -> None:
+    """APR-007: rrf_k, dense_candidates, keyword_candidates final, evidence in the Step 2 report."""
     assert load_retrieval_config(THRESHOLDS) == RetrievalConfig(rrf_k=60, dense_candidates=50, keyword_candidates=50)
     raw = yaml.safe_load(THRESHOLDS.read_text())["retrieval"]
+    root = THRESHOLDS.parents[1]
     for key in ("rrf_k", "dense_candidates", "keyword_candidates"):
-        assert raw[key]["provisional"] is True
+        assert raw[key]["provisional"] is False and raw[key]["approved"] == "APR-007", key
+        assert raw[key]["evidence"] == "eval/reports/step2-report.md", key
+        assert all((root / f).is_file() for f in raw[key]["evidence_files"]), key
+        assert "eval/reports/step2-hybrid-sensitivity.json" in raw[key]["evidence_files"], key
         assert len(raw[key]["rationale"]) > 200 and "T-019" in raw[key]["rationale"]
 
 
@@ -71,17 +76,23 @@ def test_missing_section_and_entry(tmp_path: Path) -> None:
 # ----------------------------------------------------------------------------- T-020: query cap, rerank N
 
 
-def test_repo_query_cap_and_rerank_n_provisional_with_rationale() -> None:
+def test_repo_query_cap_final_and_rerank_n_provisional() -> None:
+    """APR-007: max_query_chars final (retriever layer); rerank.candidates provisional (C not shipped)."""
     from opsatlas.config import load_max_query_chars, load_rerank_config
 
     assert load_max_query_chars(THRESHOLDS) == 2000
     assert load_rerank_config(THRESHOLDS).candidates == 30
     raw = yaml.safe_load(THRESHOLDS.read_text())
-    for entry in (raw["retrieval"]["max_query_chars"], raw["rerank"]["candidates"]):
-        assert entry["provisional"] is True and entry["evidence"] is None
+    cap, rr = raw["retrieval"]["max_query_chars"], raw["rerank"]["candidates"]
+    assert cap["provisional"] is False and cap["approved"] == "APR-007"
+    assert cap["evidence"] == "eval/reports/step2-report.md"
+    assert all((THRESHOLDS.parents[1] / f).is_file() for f in cap["evidence_files"])
+    assert rr["provisional"] is True and rr["evidence"] is None and "approved" not in rr
+    for entry in (cap, rr):
         assert len(entry["rationale"]) > 300
-    assert "max 240" in raw["retrieval"]["max_query_chars"]["rationale"]  # the measured eval maximum
-    assert "OPSATLAS_RERANK_N" in raw["rerank"]["candidates"]["rationale"]
+    assert "max 240" in cap["rationale"]  # the measured eval maximum
+    assert "OPSATLAS_RERANK_N" in rr["rationale"]
+    assert "N=20" in rr["rationale"]  # what the rerank-depth data says if C is revived
 
 
 def test_query_cap_exceeds_every_eval_query() -> None:

@@ -5,8 +5,10 @@ chunking:
   max_tokens:
     value: 256
     unit: approximate tokens, round(words * 1.3), incl. the "# title / ## section" prefix
-    provisional: true
+    provisional: false
+    approved: APR-007
     rationale: >
+      FINAL for arctic-embed-s, the approved product embedder (APR-006): with arctic 1 of 841 chunks is truncated (FAQ-014 table, 591 real tokens > 512). If the embedder changes to a 256-window model (MiniLM truncates 8/841) this becomes provisional again and needs a real-tokenizer limit (new G2). History below.
       starting point; tuned from T-017/T-020 measurements. Picked from the measured
       section-length distribution (843 sections incl. 150 title sections, 41,460 tokens:
       p50 40, p75 65, p90 100, p95 107.9, p99 173.2, max 502; 28 sections > 128, 8 > 192,
@@ -23,12 +25,18 @@ chunking:
       256 real tokens (FAQ-014 table 591; POL-015/016 368, POL-020 364, RB-017 328, POL-019 297,
       POL-017/018 264), so all-MiniLM-L6-v2 truncates 8 chunks and the 512-token models 1
       (FAQ-014: its last 4 of 23 table rows). Revisit with the bake-off result (ADR 0003).
-    evidence: null
+    evidence: eval/reports/step2-report.md
+    evidence_section: "3. Threshold evidence (row chunking.max_tokens); machine-readable row in eval/reports/step2-thresholds.json"
+    evidence_files:
+      - work/reviews/test-T-015-r1.md
+      - eval/reports/step2-embed-load-arctic-embed-s.json
+      - eval/reports/step2-embed-bakeoff.md
   overlap_tokens:
     value: 32
     unit: approximate tokens, round(words * 1.3)
     provisional: true
     rationale: >
+      PROVISIONAL (APR-007): inert on the frozen corpus (0 of 843 sections split, so overlap is never applied); only measurable if the corpus changes, no step plans that.
       starting point; tuned from T-017/T-020 measurements. 12.5% of max_tokens (common
       10-20% range); about one to two sentences of trailing prose, carried only into later
       parts of a split section. Tables and lists are never repeated as overlap.
@@ -38,20 +46,26 @@ store:
   embedding_dim:
     value: 384
     unit: vector dimensions of docs.chunks.embedding
-    provisional: true
+    provisional: false
+    approved: APR-007
     rationale: >
+      FINAL (APR-007): arctic-embed-s, the approved embedder (APR-006), outputs 384 dims, checked at model load. History below.
       placeholder until T-017 picks the embedder; 384 is the output size of all three T-017
       candidates (bge-small-en-v1.5, all-MiniLM-L6-v2, snowflake-arctic-embed-s; registry in
       src/opsatlas/embed/registry.py, dims checked against the runtime at model load), so the
       bake-off needs no schema change. The embed loader and the dense retriever refuse a model
       whose dim differs from this value. Changing it re-creates docs.chunks (the loader refuses a mismatch).
       Size cost at 912 rows: 912 x (4 x 384 + 8) bytes, about 1.4 MB, negligible.
-    evidence: null
+    evidence: eval/reports/step2-report.md
+    evidence_section: "3. Threshold evidence (row store.embedding_dim); machine-readable row in eval/reports/step2-thresholds.json"
+    evidence_files:
+      - eval/reports/step2-embed-bakeoff.md
   statement_timeout_ms:
     value: 5000
     unit: milliseconds per statement, set by opsatlas.store.session for every persona session
     provisional: true
     rationale: >
+      PROVISIONAL (APR-007): measured in Step 3 from the golden-SQL latency distribution under RLS; its real job is bounding model-written SQL. Retrieval SQL p95 3.4-4.6 ms, hybrid p95 40.5 ms (step2-report.md section 3), so >100x headroom for retrieval.
       matches the 5 s role default already set on the three login roles in data/sql/rls.sql,
       so docs and SQL tools behave the same. Top-10 vector retrieval on 841-912 rows measured at
       p50 <= 3.0 ms per persona, exact or HNSW (ADR 0002), so 5 s only stops runaway model-written
@@ -60,38 +74,59 @@ store:
   hnsw_m:
     value: 16
     unit: HNSW graph degree (pgvector m)
-    provisional: true
+    provisional: false
+    approved: APR-007
     rationale: >
+      FINAL at 841-912 rows (APR-007): real embeddings, 205 real queries, production SQL: recall vs exact 1.000 at ef40/100/200 (all 3 models, 4 graph states). Re-bench if rows grow ~10x. History below.
       pgvector default. ADR 0002 bench (841 and 912 rows, dim 384, random unit vectors, 50
       queries x 9 personas under RLS): recall@10 >= 0.994 for every persona at ef_search 100;
       index 1.7-1.8 MB. step2-hnsw-bench.md (3 seeds): m8 at ef100 loses recall (worst persona
       0.924-0.950); m32 costs 2.5-4x build time for <= 0.006 recall. Random-vector evidence:
       stays provisional until the bench is re-run on real embeddings (T-017 tester).
-    evidence: eval/reports/step2-hnsw-bench.md
+    evidence: eval/reports/step2-report.md
+    evidence_section: "3. Threshold evidence (row store.hnsw_m); machine-readable row in eval/reports/step2-thresholds.json"
+    evidence_files:
+      - eval/reports/step2-hnsw-real-arctic-embed-s.json
+      - eval/reports/step2-hnsw-bench.md
   hnsw_ef_construction:
     value: 64
     unit: HNSW build candidate list (pgvector ef_construction)
-    provisional: true
+    provisional: false
+    approved: APR-007
     rationale: >
+      FINAL (APR-007), adequate but never isolated: the isolation trigger (real-embedding recall@10 < 0.99 at ef_search 100) was not met, measured 1.000 on 205 real queries, all models. History below.
       pgvector default; build 0.18-0.30 s for 841 rows (step2-hnsw-bench.md). WEAK evidence: the
       bench varies ef_construction together with m (32/64/128), so it only shows the pair
       m16/efc64 is adequate, not that 64 is the right value on its own. Isolate it if the
       real-embedding recall@10 at ef_search 100 is below 0.99.
-    evidence: eval/reports/step2-hnsw-bench.md
+    evidence: eval/reports/step2-report.md
+    evidence_section: "3. Threshold evidence (row store.hnsw_ef_construction); machine-readable row in eval/reports/step2-thresholds.json"
+    evidence_files:
+      - eval/reports/step2-hnsw-real-arctic-embed-s.json
+      - eval/reports/step2-hnsw-bench.md
   hnsw_ef_search:
-    value: 100
+    value: 200
     unit: HNSW query candidate list (pgvector hnsw.ef_search), set by the search tool per query
-    provisional: true
+    provisional: false
+    approved: APR-007
     rationale: >
-      pgvector 0.6 filters AFTER the index scan, so a persona that sees few chunks can get fewer
-      than k rows from an ef_search of 40 (default). ADR 0002: at 40, min recall@10 0.924 and 2 of
-      450 persona-queries (finance, 325-356 visible chunks) returned 9 rows instead of 10; at 100,
-      min recall@10 0.994 (841 rows) / 1.000 (912 rows), no short results, p50 <= 2.2 ms.
-      step2-hnsw-bench.md (3 seeds x 450 persona-queries): ef40 2-4 short results, worst persona
-      0.920; ef64 0 short, worst persona 0.978; ef100 smallest tested value with 0 short and
-      worst persona >= 0.994, +0.2-0.3 ms p50 over ef40. Random vectors: provisional until the
-      real-embedding re-run. Also bounds k: the dense retriever rejects k > ef_search.
-    evidence: eval/reports/step2-hnsw-bench.md
+      FINAL (APR-007): raised 100 -> 200, and the exact-scan short-result fallback in
+      opsatlas.retrieval.dense STAYS (short results depend on HNSW graph state, so no ef value is
+      proven never-short; the fallback is correct by construction). Data: at ef100 the fallback
+      fired on 10 of 205 queries in each dense-A eval run (fe03fae, 17ebf26), 4/120 in the developer
+      run, 10-23/450 synthetic; at ef200 0 short results in every run, real and synthetic. Cost under
+      1 ms: exact scan p95 3.67-4.15 ms vs HNSW ef100 p95 3.39-4.61 ms at 841 rows. The hybrid's dense
+      leg (LIMIT 50) already runs as an exact scan (0 fallbacks). Background: pgvector 0.6 filters
+      AFTER the index scan, so a persona that sees few chunks can get fewer than k rows (ADR 0002:
+      ef40 min recall@10 0.924, 2/450 short). Also bounds k: the dense retriever rejects k > ef_search,
+      and retrieval.dense_candidates must be <= this value.
+    evidence: eval/reports/step2-report.md
+    evidence_section: "3. Threshold evidence (row store.hnsw_ef_search); machine-readable row in eval/reports/step2-thresholds.json"
+    evidence_files:
+      - eval/reports/step2-hnsw-real-arctic-embed-s.json
+      - eval/reports/step2-embed-bakeoff.md
+      - eval/reports/2026-12-22-dense-arctic-embed-s-17ebf26.json
+      - eval/reports/step2-hnsw-bench.md
 
 embed:
   batch_size:
@@ -99,6 +134,7 @@ embed:
     unit: texts per ONNX Runtime batch (fastembed embed(batch_size=...)), passages and queries
     provisional: true
     rationale: >
+      PROVISIONAL (APR-007): measured in Step 4 on the laptop / Docker (RAM was not measured on the target).
       measured on the 841 chunks, snowflake-arctic-embed-s, fastembed 0.10.0 + onnxruntime 1.32.0,
       4-vCPU cloud VM (T-017, 2026-12-22, one run each): batch 8 / 16 / 32 / 64 / 128 / 256 ->
       15.1 / 13.4 / 12.3 / 13.5 / 13.4 / 11.5 s, peak RSS 446 / 410 / 419 / 427 / 424 / 427 MB.
@@ -113,6 +149,7 @@ docker:
     unit: MiB, docker-compose mem_limit of the postgres service
     provisional: true
     rationale: >
+      PROVISIONAL (APR-007): measured in Step 4 (Docker Compose on the laptop: container RSS, query latency).
       CLAUDE.md budget: at most ~5 GB RAM free for the whole app stack on the 8 GB laptop, shared
       with Ollama (3-4B model, ~2.5-3 GB host RAM), CPU embedder/reranker (~0.5-1 GB) and the app.
       The data is small (ops DB ~7 MB seed, chunks ~1-3 MB), so 1 GiB is ample headroom.
@@ -121,13 +158,16 @@ docker:
     value: 128
     unit: MiB, postgres shared_buffers
     provisional: true
-    rationale: Postgres default; holds the whole working set (ops DB + chunks + indexes < 100 MB).
+    rationale: >
+      PROVISIONAL (APR-007): measured in Step 4 (Docker Compose on the laptop: container RSS, query latency).
+      Postgres default; holds the whole working set (ops DB + chunks + indexes < 100 MB).
     evidence: null
   postgres_work_mem_mb:
     value: 8
     unit: MiB, postgres work_mem per sort/hash node
     provisional: true
     rationale: >
+      PROVISIONAL (APR-007): measured in Step 4 (Docker Compose on the laptop: container RSS, query latency).
       2x the default for golden-SQL sorts and aggregates; with max_connections 30 the worst case
       stays far below the container limit.
     evidence: null
@@ -135,27 +175,35 @@ docker:
     value: 128
     unit: MiB, postgres maintenance_work_mem (HNSW build, VACUUM, CREATE INDEX)
     provisional: true
-    rationale: an HNSW graph of ~900 x 384-d vectors is ~2 MB, so the build stays in memory.
+    rationale: >
+      PROVISIONAL (APR-007): measured in Step 4 (Docker Compose on the laptop: container RSS, query latency).
+      an HNSW graph of ~900 x 384-d vectors is ~2 MB, so the build stays in memory.
     evidence: null
   postgres_max_connections:
     value: 30
     unit: connections
     provisional: true
-    rationale: single-user laptop app; a few persona sessions plus eval workers. Default 100 wastes RAM.
+    rationale: >
+      PROVISIONAL (APR-007): measured in Step 4 (Docker Compose on the laptop: container RSS, query latency).
+      single-user laptop app; a few persona sessions plus eval workers. Default 100 wastes RAM.
     evidence: null
   postgres_effective_cache_size_mb:
     value: 512
     unit: MiB, postgres effective_cache_size (planner hint only, allocates nothing)
     provisional: true
-    rationale: half the container limit, the usual 50% rule; it only shifts index-vs-seqscan costing.
+    rationale: >
+      PROVISIONAL (APR-007): measured in Step 4 (Docker Compose on the laptop: container RSS, query latency).
+      half the container limit, the usual 50% rule; it only shifts index-vs-seqscan costing.
     evidence: null
 
 retrieval:
   rrf_k:
     value: 60
     unit: RRF constant k in score = sum 1 / (k + rank), rank 1-based (opsatlas.retrieval.hybrid)
-    provisional: true
+    provisional: false
+    approved: APR-007
     rationale: >
+      FINAL (APR-007): literature default, not tuned; tester grid rrf_k {10,30,60,100} x depth {20,50,100}: recall@5 0.961-0.969 (1 item), every cell > dense-only 0.922, 0 leaks. Grid measured on the eval set (no held-out set); Step 4 end-to-end eval re-checks it. History below.
       the published default (Cormack, Clarke, Buettcher 2009, chosen there on TREC data and widely
       reused); larger k flattens the rank curve so agreement between legs matters more than one leg's
       top rank. T-019 developer smoke sweep (arctic-embed-s, eval/run.run_eval in-process on the 205 docs+cross+adversarial
@@ -166,12 +214,18 @@ retrieval:
       Dense-only arctic for reference 0.922 0.907 0.833. One item = 0.0078 of recall@5, so every
       difference above is 0-2 items: noise-level, and measured on the eval set itself (tuning risk). rrf_k 10..60 is flat within 1 item, 120 loses 1; so 60 is kept as the
       literature value, not tuned. The tester's paired bootstrap (T-019 report) is the evidence for G2.
-    evidence: null
+    evidence: eval/reports/step2-report.md
+    evidence_section: "3. Threshold evidence (row retrieval.rrf_k); machine-readable row in eval/reports/step2-thresholds.json"
+    evidence_files:
+      - eval/reports/step2-hybrid.md
+      - eval/reports/step2-hybrid-sensitivity.json
   dense_candidates:
     value: 50
     unit: chunks fetched by the dense leg before fusion (must be <= store.hnsw_ef_search)
-    provisional: true
+    provisional: false
+    approved: APR-007
     rationale: >
+      FINAL (APR-007), chosen on the eval set but on a plateau: 50 == 100 on every metric, 20 loses 1 recall@5 item; Step 4 end-to-end eval re-checks it. History below.
       a chunk deep in both lists can outrank a chunk at rank 1 of one list (2/(60+30) > 1/(60+1)), so
       each leg must return more than the k=10 the harness asks for. T-019 developer smoke sweep (arctic-embed-s, eval/run.run_eval in-process on the 205 docs+cross+adversarial
       items, no report written, 2026-12-22; one run each, deterministic): rrf_k/dense/keyword ->
@@ -183,12 +237,19 @@ retrieval:
       on the plateau (50 == 100 on every metric; 20 loses 1 code item). It stays below
       store.hnsw_ef_search (100), which the retriever enforces. Cost: hybrid p95 31.8 ms at 50 vs
       37.9 ms at 100 (same run).
-    evidence: null
+    evidence: eval/reports/step2-report.md
+    evidence_section: "3. Threshold evidence (row retrieval.dense_candidates); machine-readable row in eval/reports/step2-thresholds.json"
+    evidence_files:
+      - eval/reports/step2-hybrid.md
+      - eval/reports/step2-hybrid-sensitivity.json
+      - docs/adr/0004-keyword-leg-and-rrf-hybrid.md
   keyword_candidates:
     value: 50
     unit: chunks fetched by the keyword (FTS) leg before fusion
-    provisional: true
+    provisional: false
+    approved: APR-007
     rationale: >
+      FINAL (APR-007), chosen on the eval set but on a plateau: 50 == 100; keyword 20 loses 2 recall@5 and 2 paraphrase_only items; Step 4 end-to-end eval re-checks it. History below.
       same reasoning and sweep as dense_candidates; the keyword leg is the more depth-sensitive one
       (keyword 20 with dense 50 loses 2 recall@5 items and 2 paraphrase_only items vs 50/50). T-019 developer smoke sweep (arctic-embed-s, eval/run.run_eval in-process on the 205 docs+cross+adversarial
       items, no report written, 2026-12-22; one run each, deterministic): rrf_k/dense/keyword ->
@@ -197,12 +258,19 @@ retrieval:
       10/50/50 0.969 0.922 0.840; 30/50/50 0.969 0.930 0.852; 120/50/50 0.961 0.915 0.852; 0 leaks in all.
       Dense-only arctic for reference 0.922 0.907 0.833. One item = 0.0078 of recall@5, so every
       difference above is 0-2 items: noise-level, and measured on the eval set itself (tuning risk).
-    evidence: null
+    evidence: eval/reports/step2-report.md
+    evidence_section: "3. Threshold evidence (row retrieval.keyword_candidates); machine-readable row in eval/reports/step2-thresholds.json"
+    evidence_files:
+      - eval/reports/step2-hybrid.md
+      - eval/reports/step2-hybrid-sensitivity.json
+      - docs/adr/0004-keyword-leg-and-rrf-hybrid.md
   max_query_chars:
     value: 2000
     unit: characters; longer query text is cut to this length before any leg or the reranker sees it
-    provisional: true
+    provisional: false
+    approved: APR-007
     rationale: >
+      FINAL at the retriever layer (APR-007); the Step 3 API layer must still reject over-long input with a message. History below.
       T-019 review F6 (no query length cap). Eval query lengths (205 docs+cross+adversarial items,
       measured 2026-12-22): min 38, median 92, p95 159, max 240 characters, so 2000 is 8x the longest
       real question and never touches an eval item. 2000 characters is about 400-500 WordPiece tokens,
@@ -211,7 +279,11 @@ retrieval:
       (the tester measured 69 ms for 3 000 distinct terms). Over-long queries are TRUNCATED, not
       rejected (ADR 0004 addendum): the retriever is not the user-facing API; the Step 3 API layer
       should reject them with a message. Retrievers count truncations in ``truncated_queries``.
-    evidence: null
+    evidence: eval/reports/step2-report.md
+    evidence_section: "3. Threshold evidence (row retrieval.max_query_chars); machine-readable row in eval/reports/step2-thresholds.json"
+    evidence_files:
+      - eval/reports/step2-summary.json
+      - work/reviews/test-T-019-r1.md
 
 rerank:
   candidates:
@@ -219,6 +291,7 @@ rerank:
     unit: top-N fused hybrid chunks re-scored by the cross-encoder (opsatlas.retrieval.rerank); the rest keep hybrid order
     provisional: true
     rationale: >
+      PROVISIONAL (APR-007): the reranker (system C) is not in the product config. If C is revived, step2-rerank-depth.md says N=20 (equals N=30/50 within 1 item, best MRR 0.903, p95 611 vs 769 ms), not this placeholder 30; re-measure in Step 3/4 only if the agent sends single-intent sub-queries.
       placeholder from the T-020 sweep grid {10, 20, 30, 50}, pending the tester's
       eval/reports/step2-rerank-depth.md. Cost is linear in N (one cross-encoder forward per
       candidate); quality can only change inside the top N, so N must cover where hybrid puts the

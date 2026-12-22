@@ -19,17 +19,20 @@ def _write(tmp_path: Path, text: str) -> Path:
     return p
 
 
-def test_repo_thresholds_load_and_are_provisional() -> None:
+def test_repo_chunking_status_after_apr007() -> None:
+    """APR-007: max_tokens final for arctic-embed-s (APR-006); overlap_tokens stays provisional (inert)."""
     cfg = load_chunking_config(THRESHOLDS)
     assert cfg == ChunkingConfig(max_tokens=256, overlap_tokens=32)
     import yaml
 
-    raw = yaml.safe_load(THRESHOLDS.read_text())
-    for key in ("max_tokens", "overlap_tokens"):
-        entry = raw["chunking"][key]
-        assert entry["provisional"] is True
-        assert entry["evidence"] is None
-        assert entry["rationale"].startswith("starting point; tuned from T-017/T-020 measurements")
+    raw = yaml.safe_load(THRESHOLDS.read_text())["chunking"]
+    mt = raw["max_tokens"]
+    assert mt["provisional"] is False and mt["approved"] == "APR-007"
+    assert mt["evidence"] == "eval/reports/step2-report.md"
+    assert "arctic-embed-s" in mt["rationale"] and "APR-006" in mt["rationale"]
+    ov = raw["overlap_tokens"]
+    assert ov["provisional"] is True and ov["evidence"] is None and "approved" not in ov
+    assert "0 of 843 sections split" in ov["rationale"]
 
 
 def test_valid_file(tmp_path: Path) -> None:

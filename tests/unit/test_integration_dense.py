@@ -68,7 +68,7 @@ def test_results_visible_full_and_sorted(
     allowed = _visible_ids(persona_id, store[1], rules)
     for q in QUERIES:
         out = retriever.retrieve(q, persona_id, 10)
-        assert len(out) == 10, q  # ef_search 100 leaves no short results
+        assert len(out) == 10, q  # ef_search from config (200, APR-007) leaves no short results
         assert {c.chunk_id for c in out} <= allowed
         scores = [c.score for c in out]
         assert scores == sorted(scores, reverse=True)

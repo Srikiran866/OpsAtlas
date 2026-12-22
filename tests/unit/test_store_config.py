@@ -23,27 +23,56 @@ def _write(tmp_path: Path, **kw: object) -> Path:
     return p
 
 
-def test_repo_store_config_is_provisional_with_rationale() -> None:
-    assert load_store_config(THRESHOLDS) == StoreConfig(384, 5000, 16, 64, 100)
+FINAL_STORE = ("embedding_dim", "hnsw_m", "hnsw_ef_construction", "hnsw_ef_search")
+
+
+def test_repo_store_config_values() -> None:
+    assert load_store_config(THRESHOLDS) == StoreConfig(384, 5000, 16, 64, 200)
+
+
+def test_repo_store_status_after_apr007() -> None:
+    """APR-007: embedding_dim and hnsw_* final; statement_timeout (Step 3), embed and docker (Step 4) provisional."""
     import yaml
 
     raw = yaml.safe_load(THRESHOLDS.read_text())
     for section in ("store", "docker", "embed"):
         for key, entry in raw[section].items():
-            assert entry["provisional"] is True, key
             assert len(entry["rationale"]) > 40, key
             if entry["evidence"] is not None:
                 assert (THRESHOLDS.parents[1] / entry["evidence"]).is_file(), key
+            for f in entry.get("evidence_files", []):
+                assert (THRESHOLDS.parents[1] / f).is_file(), (key, f)
+            if section == "store" and key in FINAL_STORE:
+                assert entry["provisional"] is False and entry["approved"] == "APR-007", key
+                assert entry["evidence"] == "eval/reports/step2-report.md", key
+                assert "3. Threshold evidence" in entry["evidence_section"], key
+            else:
+                assert entry["provisional"] is True and "approved" not in entry, key
+    assert "Step 3" in raw["store"]["statement_timeout_ms"]["rationale"]
+    assert "Step 4" in raw["embed"]["batch_size"]["rationale"]
+    for key, entry in raw["docker"].items():
+        assert "Step 4" in entry["rationale"], key
 
 
-def test_hnsw_evidence_points_at_bench_report() -> None:
-    """T-016 review F1: every store.hnsw_* value cites the 3-seed HNSW bench."""
+def test_hnsw_evidence_cites_bench_and_real_runs() -> None:
+    """T-016 review F1 + APR-007: every store.hnsw_* value cites the HNSW bench and the real-embedding run."""
     import yaml
 
     raw = yaml.safe_load(THRESHOLDS.read_text())
     for key in ("hnsw_m", "hnsw_ef_construction", "hnsw_ef_search"):
-        assert raw["store"][key]["evidence"] == "eval/reports/step2-hnsw-bench.md", key
-    assert "WEAK" in raw["store"]["hnsw_ef_construction"]["rationale"]
+        files = raw["store"][key]["evidence_files"]
+        assert "eval/reports/step2-hnsw-bench.md" in files, key
+        assert "eval/reports/step2-hnsw-real-arctic-embed-s.json" in files, key
+    assert "never isolated" in raw["store"]["hnsw_ef_construction"]["rationale"]
+
+
+def test_ef_search_200_keeps_exact_scan_fallback() -> None:
+    """APR-007: ef_search raised 100 -> 200 (fallback fired 10/205 at ef100, 0 short at ef200); fallback stays."""
+    import yaml
+
+    entry = yaml.safe_load(THRESHOLDS.read_text())["store"]["hnsw_ef_search"]
+    assert entry["value"] == 200
+    assert "10 of 205" in entry["rationale"] and "STAYS" in entry["rationale"]
 
 
 def test_valid(tmp_path: Path) -> None:

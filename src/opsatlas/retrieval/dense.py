@@ -30,7 +30,9 @@ Short-result fallback (ADR 0003): pgvector 0.6 applies the WHERE/RLS filter AFTE
 so on clustered real embeddings a query can get fewer than k rows although the persona can see
 more. How often depends on the HNSW graph left by the reload history, not only the model (one
 bge run had 4 short queries at ef_search 100; the tester's 4 later runs had 0 of 205 for every
-model, eval/reports/step2-hnsw-real-*.json). When it happens the same query is re-run in the same
+model, eval/reports/step2-hnsw-real-*.json; the dense-A eval runs had 10 of 205). APR-007 raised
+store.hnsw_ef_search to 200 (0 short results in every measured run) and kept this fallback, because
+no ef value is proven never-short. When it happens the same query is re-run in the same
 transaction as an exact scan (``SET LOCAL enable_indexscan = off``), which returns min(k, visible)
 rows with recall 1.0 at ~2 ms on this corpus. ``fallbacks`` counts how often it fired. If the exact
 scan is short as well, the model coverage is re-checked, so a store reloaded with another model
@@ -177,11 +179,6 @@ class DenseRetriever:
     def conns(self) -> Mapping[str, psycopg.Connection[Any]]:
         """Open persona sessions by persona id, read-only (tests inspect session state through it)."""
         return self._pool.conns
-
-    @property
-    def _conns(self) -> Mapping[str, psycopg.Connection[Any]]:
-        """Deprecated alias of ``conns``; remove once tests/integration/test_dense_retriever_security.py uses it."""
-        return self.conns
 
     def retrieve(self, query: str, persona: str, k: int) -> list[RetrievedChunk]:
         if not 1 <= k <= self.ef_search:

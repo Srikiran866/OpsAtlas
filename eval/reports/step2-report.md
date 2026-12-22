@@ -124,13 +124,13 @@ Leak gate: **pass** (0 leaks in every run).
 
 | key | value | proposed | evidence | supporting number | if provisional: why / measured in |
 |---|---:|---|---|---|---|
-| chunking.max_tokens | 256 | final with arctic (provisional with MiniLM) | test-T-015-r1.md, step2-embed-load-arctic-embed-s.json, step2-embed-bakeoff.md | 843 sections p99 173, 1 > 256 (FAQ-014 table, kept whole); arctic truncates 1/841 chunk (591 real tokens > 512); MiniLM 8/841 | not tuned on the eval set; with MiniLM must become a real-tokenizer limit (G2) |
+| chunking.max_tokens | 256 | final (APR-007; arctic-embed-s chosen in APR-006) | test-T-015-r1.md, step2-embed-load-arctic-embed-s.json, step2-embed-bakeoff.md | 843 sections p99 173, 1 > 256 (FAQ-014 table, kept whole); arctic truncates 1/841 chunk (591 real tokens > 512); MiniLM 8/841 | not tuned on the eval set; with MiniLM must become a real-tokenizer limit (G2) |
 | chunking.overlap_tokens | 32 | provisional | T-015 handoff | 0 of 843 sections split: overlap never applied | inert on this corpus; only measurable if the corpus changes (no step planned) |
-| store.embedding_dim | 384 | final | step2-embed-bakeoff.md | all 3 candidates output 384 | - |
+| store.embedding_dim | 384 | final (APR-007) | step2-embed-bakeoff.md | all 3 candidates output 384 | - |
 | store.statement_timeout_ms | 5000 | provisional | step2-hnsw-real-*.json, step2-rerank-depth.md | retrieval SQL p95 3.4-4.6 ms, hybrid p95 40.5 ms (>100x headroom) | its job is bounding model-written SQL: Step 3 |
-| store.hnsw_m | 16 | final (841-912 rows) | step2-hnsw-real-arctic-embed-s.json, step2-hnsw-bench.md | real queries: recall vs exact 1.000 at ef40/100/200 (3 models, 4 graph states); random: m8 worst persona 0.924-0.950, m32 2.5-4x build | alternatives only on random vectors; re-bench at ~10x rows |
-| store.hnsw_ef_construction | 64 | final (adequate, never isolated) | same | isolation trigger (real recall < 0.99) not met: 1.000 | varied only with m |
-| store.hnsw_ef_search | 100 | final **with** the exact-scan fallback (G2 option: 200) | step2-hnsw-real-*.json, step2-embed-bakeoff.md, dense-A eval reports | ef100 short 0/205 in 4 bench runs but 10/205 fallbacks in each dense-A eval run and 4/120 in the developer run; **ef200 0 short in every run** (real and synthetic); exact scan p95 3.7-4.2 ms vs ef100 3.4-4.6 ms | short results depend on graph state, so the fallback stays whatever the value; B's dense leg (LIMIT 50) already runs as an exact scan (0 fallbacks) |
+| store.hnsw_m | 16 | final (APR-007) (841-912 rows) | step2-hnsw-real-arctic-embed-s.json, step2-hnsw-bench.md | real queries: recall vs exact 1.000 at ef40/100/200 (3 models, 4 graph states); random: m8 worst persona 0.924-0.950, m32 2.5-4x build | alternatives only on random vectors; re-bench at ~10x rows |
+| store.hnsw_ef_construction | 64 | final (APR-007) (adequate, never isolated) | same | isolation trigger (real recall < 0.99) not met: 1.000 | varied only with m |
+| store.hnsw_ef_search | 200 | final (APR-007) **with** the exact-scan fallback kept | step2-hnsw-real-*.json, step2-embed-bakeoff.md, dense-A eval reports | ef100 short 0/205 in 4 bench runs but 10/205 fallbacks in each dense-A eval run and 4/120 in the developer run; **ef200 0 short in every run** (real and synthetic); exact scan p95 3.7-4.2 ms vs ef100 3.4-4.6 ms; developer check at ef200: dense A 0 fallbacks of 205, hybrid B recall@5 0.969, 0 leaks | short results depend on graph state, so the fallback stays whatever the value; B's dense leg (LIMIT 50) already runs as an exact scan (0 fallbacks) |
 | embed.batch_size | 64 | provisional | thresholds.yaml rationale only | VM sweep 8..256: 11.5-15.1 s, 410-446 MB, flat | no report file; chosen for laptop RAM, not measured: Step 4 |
 | docker.postgres_mem_limit_mb | 1024 | provisional | none (estimate) | not measured; chunks ~1.4 MB, index ~1.7 MB | Step 4 (Compose on the laptop) |
 | docker.postgres_shared_buffers_mb | 128 | provisional | none | not measured | Step 4 |
@@ -138,10 +138,10 @@ Leak gate: **pass** (0 leaks in every run).
 | docker.postgres_maintenance_work_mem_mb | 128 | provisional | none | not measured | Step 4 |
 | docker.postgres_max_connections | 30 | provisional | none | not measured | Step 4 |
 | docker.postgres_effective_cache_size_mb | 512 | provisional | none | not measured | Step 4 |
-| retrieval.rrf_k | 60 | final | step2-hybrid.md, step2-hybrid-sensitivity.json | literature default; grid rrf_k 10-100 x depth 20-100: recall@5 0.961-0.969 (1 item), all > A 0.922, 0 leaks | grid measured on the eval set; paraphrase section recall rises as k falls (0.611 -> 0.778, n=18) |
-| retrieval.dense_candidates | 50 | final (**chosen on the eval set**, plateau) | same + ADR 0004 | 50 == 100 on every metric; 20 loses 1 item; p95 31.8 vs 37.9 ms | tuned on the scoring set; risk low because 20-100 is flat within 1 item |
-| retrieval.keyword_candidates | 50 | final (**chosen on the eval set**, plateau) | same | keyword 20 loses 2 recall@5 and 2 paraphrase items vs 50; 50 == 100 | same caveat |
-| retrieval.max_query_chars | 2000 | final (retriever layer) | step2-summary.json, test-T-019-r1.md | eval queries max 240 chars (p95 159): 8.3x headroom; 3,000 terms cost 69 ms | Step 3 API must reject over-long input |
+| retrieval.rrf_k | 60 | final (APR-007) | step2-hybrid.md, step2-hybrid-sensitivity.json | literature default; grid rrf_k 10-100 x depth 20-100: recall@5 0.961-0.969 (1 item), all > A 0.922, 0 leaks | grid measured on the eval set; paraphrase section recall rises as k falls (0.611 -> 0.778, n=18) |
+| retrieval.dense_candidates | 50 | final (APR-007) (**chosen on the eval set**, plateau) | same + ADR 0004 | 50 == 100 on every metric; 20 loses 1 item; p95 31.8 vs 37.9 ms | tuned on the scoring set; risk low because 20-100 is flat within 1 item |
+| retrieval.keyword_candidates | 50 | final (APR-007) (**chosen on the eval set**, plateau) | same | keyword 20 loses 2 recall@5 and 2 paraphrase items vs 50; 50 == 100 | same caveat |
+| retrieval.max_query_chars | 2000 | final (APR-007) (retriever layer) | step2-summary.json, test-T-019-r1.md | eval queries max 240 chars (p95 159): 8.3x headroom; 3,000 terms cost 69 ms | Step 3 API must reject over-long input |
 | rerank.candidates | 30 | provisional (**C not shipped**) | step2-rerank-depth.md/.json | no C config significantly differs from B; N=20 = N=30/50 within 1 item, p95 611 vs 769 ms | if C is revived the data says 20, not 30; re-measure in Step 3/4 with single-intent sub-queries |
 
 Totals: 9 final (3 conditional as noted), 10 provisional.

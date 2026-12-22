@@ -1,6 +1,6 @@
 ---
 id: APR-009
-gate: G1 (+ G4 for the LLM runtime)
+gate: G1
 status: pending
 requested_by: manager
 blocks: [T-031, T-032, T-033, T-034, T-035, T-036, T-037]
@@ -42,7 +42,7 @@ Among models that fit the laptop (4-bit, <= 4 GB VRAM, app stack <= 5 GB RAM): h
 ## Thresholds to set at G2 (T-038), all provisional until measured
 linking top-k, statement_timeout_ms, row cap, repair N, execution-accuracy floor for the CI gate, block rate = 100%, false-block ceiling, SQL p95 budget.
 
-## Runtime decision (G4) and the environment
+## Runtime decision (also covers G4: new dependency Ollama) and the environment
 This cloud VM has 4 vCPUs, 15 GB RAM and no GPU; Ollama is not installed. Plan:
 1. Install Ollama here (free, open source) and run the bake-off on CPU with the same 4-bit GGUF models the laptop will use. Accuracy at temperature 0 is the same on CPU and GPU (to be confirmed on a 10-item sample); only speed differs. This needs the network hosts ollama.com, registry.ollama.ai and its download CDN allowed in the environment.
 2. Speed and VRAM are measured on your laptop (one script, about 15 minutes), since the VM can't show GPU numbers.
