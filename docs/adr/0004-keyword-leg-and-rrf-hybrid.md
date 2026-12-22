@@ -100,3 +100,31 @@ plateau, below hnsw_ef_search 100, which the retriever enforces).
 ## Evidence
 Developer smoke runs only (numbers above, reproducible with `eval.run.run_eval` in-process).
 Evidence of record: tester's T-019 report in `eval/reports/` (pending).
+
+## Addendum (T-020, from the T-019 tester review F3-F6)
+- **F3, the hybrid dense leg is an exact scan at depth 50.** EXPLAIN of `DENSE_SQL` in a persona
+  session (sa_pay_01, 386 of 841 chunks visible, `hnsw.ef_search` 100, 2026-12-22): `Index Scan using
+  chunks_embedding_hnsw` at LIMIT 10, 20 and 30; `Seq Scan + Sort` at LIMIT 50, the configured
+  `retrieval.dense_candidates`. So system B's dense leg is exact (recall 1.0 within the ACL filter),
+  which is also why B shows 0 HNSW fallbacks while A (LIMIT 10) shows some. The tester's A50 control
+  showed no metric effect. Consequence: B's dense-leg latency is O(visible chunks) and the measured
+  p95 does not predict a larger corpus; the planner will switch to the index once the seq scan
+  costs more. The earlier text "HNSW with the exact-scan fallback" in the hybrid docstring was wrong
+  and is corrected there and in `dense.py`.
+- **F4, deterministic dense ties.** The exact-scan SQL (`DENSE_EXACT_SQL`, used by the fallback)
+  orders by `distance, chunk_id`. The HNSW SQL cannot take a second sort key without losing the
+  index, so `dense.tie_break` re-sorts its rows by (score desc, chunk_id) in Python: the order of
+  exactly tied rows is fixed; which of several rows tied exactly at the k-th distance is returned is
+  still up to the scan (only possible for byte-identical texts).
+- **F5.** `HybridRetriever` rejects `keyword_candidates > keyword.MAX_K` (1000), like `KeywordRetriever`.
+- **F6, query length cap.** `retrieval.max_query_chars` (2000, provisional; eval max is 240
+  characters). Options: (a) reject over-long queries with an error, (b) truncate, (c) no cap.
+  (c) leaves the keyword leg's cost unbounded. (a) would turn a retrieval call into an error that
+  the agent loop has to handle, and the tester's hostile-input tests pin "no error" for a
+  28 000-character query. **Choice: (b) truncate** in every retriever (dense, keyword, hybrid,
+  rerank), counted in `truncated_queries`; the Step 3 API layer should reject long input with a
+  message to the user. Text beyond ~2000 characters is already dropped by the 512-token dense
+  model and cross-encoders, so truncation changes only the keyword leg.
+- Public read-only accessor `conns` (persona id -> open session, a `MappingProxyType`) on the dense,
+  keyword, hybrid and rerank retrievers; `DenseRetriever._conns` stays as a deprecated alias until
+  `tests/integration/test_dense_retriever_security.py` switches.

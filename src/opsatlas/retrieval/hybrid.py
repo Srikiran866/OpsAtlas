@@ -4,13 +4,20 @@
 
 Per query, on the persona's login session (RLS) and inside ONE transaction:
 1. keyword leg (``keyword.keyword_leg``): top ``retrieval.keyword_candidates`` by code hits, ts_rank_cd;
-2. dense leg (``dense.dense_leg``): top ``retrieval.dense_candidates`` by cosine, HNSW with the
-   exact-scan fallback. It runs second because its fallback does ``SET LOCAL enable_indexscan = off``
-   for the rest of the transaction.
+2. dense leg (``dense.dense_leg``): top ``retrieval.dense_candidates`` by cosine. It runs second
+   because its short-result fallback does ``SET LOCAL enable_indexscan = off`` for the rest of the
+   transaction. Index or not is the planner's choice: at the configured depth 50 on the 841-chunk
+   store the planner picks Seq Scan + Sort, i.e. an EXACT scan, not HNSW (EXPLAIN in a persona
+   session; HNSW at LIMIT <= 30). Latency therefore grows linearly with the corpus until the
+   planner switches to the index (T-019 review F3, ADR 0004 addendum).
 Both legs carry the same ``common.ACL_WHERE`` pre-filter with the persona's role/team from
 roles.yaml, so fusion only ever sees chunks the persona may read.
 
 RRF (Cormack et al. 2009): score(c) = sum over legs containing c of 1 / (rrf_k + rank), rank 1-based.
+Queries longer than ``retrieval.max_query_chars`` are cut to that length (T-019 review F6).
+``retrieve_with_text`` also returns each fused chunk's text, read in the same transaction with the
+same ACL pre-filter; the reranker (``opsatlas.retrieval.rerank``) uses it.
+
 Scores are compared as exact fractions, so equal sums are equal (no float-order effects). Ties are
 broken by the best single-leg rank, then chunk_id: deterministic for a given pair of legs.
 """
@@ -25,20 +32,37 @@ from typing import Any
 
 import psycopg
 
-from opsatlas.config import DEFAULT_THRESHOLDS_PATH, load_embed_config, load_retrieval_config, load_store_config
+from opsatlas.config import (
+    DEFAULT_THRESHOLDS_PATH,
+    load_embed_config,
+    load_max_query_chars,
+    load_retrieval_config,
+    load_store_config,
+)
 from opsatlas.embed.base import Embedder, to_pgvector
 from opsatlas.ingest.acl import DEFAULT_ROLES_PATH
 from opsatlas.retrieval.common import (
+    ACL_WHERE,
     Connector,
     PersonaConnections,
     RetrievalError,
     RetrievedChunk,
     acl_params,
+    cap_query,
     to_chunks,
 )
 from opsatlas.retrieval.dense import check_coverage, dense_leg
-from opsatlas.retrieval.keyword import MatchMode, keyword_leg
+from opsatlas.retrieval.keyword import MAX_K, MatchMode, keyword_leg
 from opsatlas.store.session import DbTarget, PersonaContext, load_persona_contexts, open_persona_session
+
+# Text of the fused chunks, re-read under the same ACL pre-filter (defence in depth: a chunk id that
+# the persona cannot see returns no row and is dropped).
+TEXT_SQL = f"""
+SELECT chunk_id, text
+FROM docs.chunks
+WHERE chunk_id = ANY(%(ids)s)
+  AND {ACL_WHERE}
+"""
 
 
 @dataclass(frozen=True)
@@ -89,13 +113,14 @@ class HybridRetriever:
         dense_candidates: int,
         keyword_candidates: int,
         match: MatchMode = "any",
+        max_query_chars: int | None = None,
     ) -> None:
         if ef_search <= 0:
             raise RetrievalError(f"ef_search must be > 0, got {ef_search}")
         if not 1 <= dense_candidates <= ef_search:
             raise RetrievalError(f"dense_candidates must be in 1..ef_search ({ef_search}), got {dense_candidates}")
-        if keyword_candidates < 1:
-            raise RetrievalError(f"keyword_candidates must be >= 1, got {keyword_candidates}")
+        if not 1 <= keyword_candidates <= MAX_K:
+            raise RetrievalError(f"keyword_candidates must be in 1..{MAX_K}, got {keyword_candidates}")
         if rrf_k < 1:
             raise RetrievalError(f"rrf_k must be >= 1, got {rrf_k}")
         self.embedder = embedder
@@ -107,19 +132,36 @@ class HybridRetriever:
         self.keyword_candidates = keyword_candidates
         self.match: MatchMode = match
         self._pool = PersonaConnections(personas, connect, lambda conn, p: check_coverage(conn, self.model_key, p))
+        self.max_query_chars = max_query_chars
         self.queries = 0
         self.fallbacks = 0
+        self.truncated_queries = 0
+
+    @property
+    def conns(self) -> Mapping[str, psycopg.Connection[Any]]:
+        """Open persona sessions by persona id, read-only."""
+        return self._pool.conns
 
     def retrieve(self, query: str, persona: str, k: int) -> list[RetrievedChunk]:
+        return [c for c, _ in self._search(query, persona, k, with_text=False)]
+
+    def retrieve_with_text(self, query: str, persona: str, k: int) -> list[tuple[RetrievedChunk, str]]:
+        """Like ``retrieve``, plus each chunk's text (same transaction, same ACL pre-filter)."""
+        return self._search(query, persona, k, with_text=True)
+
+    def _search(self, query: str, persona: str, k: int, *, with_text: bool) -> list[tuple[RetrievedChunk, str]]:
         if not 1 <= k <= self.ef_search:
             raise RetrievalError(f"k must be in 1..ef_search ({self.ef_search}), got {k}")
         ctx = self._pool.persona(persona)
         if not query.strip():
             return []
+        query, cut = cap_query(query, self.max_query_chars)
+        self.truncated_queries += cut
         self.queries += 1
         (qvec,) = self.embedder.embed_queries([query])
         conn = self._pool.get(ctx)
         params: dict[str, Any] = {"q": to_pgvector(qvec), **acl_params(ctx)}
+        texts: dict[str, str] = {}
         try:
             with conn.transaction():
                 kw_rows = keyword_leg(conn, query, ctx, k=max(k, self.keyword_candidates), match=self.match)
@@ -131,11 +173,18 @@ class HybridRetriever:
                     model_key=self.model_key,
                     persona=ctx,
                 )
+                fused = rrf_fuse([to_chunks(dense_rows), to_chunks(kw_rows)], self.rrf_k, k)
+                if with_text and fused:
+                    ids = [c.chunk_id for c in fused]
+                    rows = conn.execute(TEXT_SQL, {"ids": ids, **acl_params(ctx)}).fetchall()
+                    texts = {str(r[0]): str(r[1]) for r in rows}
         except (psycopg.Error, RetrievalError):
             self._pool.drop(ctx)
             raise
         self.fallbacks += fell_back
-        return rrf_fuse([to_chunks(dense_rows), to_chunks(kw_rows)], self.rrf_k, k)
+        if not with_text:
+            return [(c, "") for c in fused]
+        return [(c, texts[c.chunk_id]) for c in fused if c.chunk_id in texts]
 
     def close(self) -> None:
         self._pool.close()
@@ -171,6 +220,7 @@ def make_hybrid(
         rrf_k=rcfg.rrf_k,
         dense_candidates=rcfg.dense_candidates,
         keyword_candidates=rcfg.keyword_candidates,
+        max_query_chars=load_max_query_chars(thresholds_path),
     )
 
 

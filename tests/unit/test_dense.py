@@ -9,6 +9,7 @@ from opsatlas.embed.base import to_pgvector
 from opsatlas.retrieval import dense
 from opsatlas.retrieval.dense import (
     COVERAGE_SQL,
+    DENSE_EXACT_SQL,
     DENSE_SQL,
     DenseRetriever,
     RetrievalError,
@@ -59,7 +60,7 @@ class FakeConn:
         self.calls.append((sql, params))
         if sql == COVERAGE_SQL:
             return Result([self.coverage])
-        if sql == DENSE_SQL:
+        if sql in (DENSE_SQL, DENSE_EXACT_SQL):
             if self.fail_search:
                 raise psycopg.OperationalError("boom")
             return Result(self.rows)
@@ -229,10 +230,11 @@ class ShortConn(FakeConn):
     """HNSW returns fewer than k rows (post-filter starvation); the exact scan returns k."""
 
     def execute(self, sql: str, params: Any = None) -> Result:
-        if sql == DENSE_SQL:
+        if sql in (DENSE_SQL, DENSE_EXACT_SQL):
             assert self.in_tx
             self.calls.append((sql, params))
-            exact = any("enable_indexscan" in c[0] for c in self.calls)
+            exact = sql == DENSE_EXACT_SQL
+            assert exact == any("enable_indexscan" in c[0] for c in self.calls)
             return Result(self.rows if exact else self.rows[:1])
         return super().execute(sql, params)
 
@@ -245,7 +247,7 @@ def test_short_result_falls_back_to_exact_scan_in_same_transaction() -> None:
     assert (r.queries, r.fallbacks) == (1, 1)
     sqls = [c[0] for c in conn.calls]
     i = sqls.index("SELECT set_config('enable_indexscan', 'off', true)")  # local to the transaction
-    assert sqls[i - 1] == DENSE_SQL and sqls[i + 1] == DENSE_SQL
+    assert sqls[i - 1] == DENSE_SQL and sqls[i + 1] == DENSE_EXACT_SQL  # exact SQL has the chunk_id tie-break
     assert conn.tx_count == 2  # coverage check + one search transaction
 
 
@@ -288,6 +290,49 @@ def test_open_connections_visible_by_persona() -> None:
     conn = FakeConn()
     r, _ = _retriever(conn)
     r.retrieve("q", "sa_pay_01", 2)
-    assert list(r._conns) == ["sa_pay_01"] and r._conns["sa_pay_01"] is conn  # type: ignore[comparison-overlap]
+    assert list(r.conns) == ["sa_pay_01"] and r.conns["sa_pay_01"] is conn  # type: ignore[comparison-overlap]
+    assert r._conns == r.conns  # deprecated alias until the tester's integration test switches
+    with pytest.raises(TypeError):
+        r.conns["x"] = conn  # type: ignore[index]
     r.close()
-    assert dict(r._conns) == {}
+    assert dict(r.conns) == {}
+
+
+# ----------------------------------------------------------------------------- T-020: F4 tie-break, F6 cap
+
+
+def test_exact_sql_breaks_distance_ties_by_chunk_id_hnsw_sql_does_not() -> None:
+    assert " ".join(DENSE_EXACT_SQL.split()).endswith("ORDER BY embedding <=> %(q)s::vector, chunk_id LIMIT %(k)s")
+    assert "chunk_id\nLIMIT" not in DENSE_SQL  # a second sort key would stop pgvector using the HNSW index
+    assert DENSE_EXACT_SQL.replace(", chunk_id\nLIMIT", "\nLIMIT") == DENSE_SQL
+
+
+def test_tie_break_orders_equal_scores_by_chunk_id_only() -> None:
+    rows: list[tuple[Any, ...]] = [
+        ("c9", "D", "S", 0.9),
+        ("c3", "D", "S", 0.5),
+        ("c1", "D", "S", 0.5),
+        ("c2", "D", "S", 0.1),
+    ]
+    assert [r[0] for r in dense.tie_break(rows)] == ["c9", "c1", "c3", "c2"]
+    assert dense.tie_break([]) == []
+
+
+def test_retrieve_with_tied_rows_is_order_independent() -> None:
+    a = FakeConn(rows=[("c2", "D", "S", 0.7), ("c1", "D", "S", 0.7)])
+    b = FakeConn(rows=[("c1", "D", "S", 0.7), ("c2", "D", "S", 0.7)])
+    ra, _ = _retriever(a)
+    rb, _ = _retriever(b)
+    assert [c.chunk_id for c in ra.retrieve("q", "sa_pay_01", 2)] == ["c1", "c2"]
+    assert ra.retrieve("q", "sa_pay_01", 2) == rb.retrieve("q", "sa_pay_01", 2)
+
+
+def test_long_query_truncated_before_embedding() -> None:
+    conn = FakeConn()
+    r = DenseRetriever(FakeEmbedder(), personas=PERSONAS, connect=lambda p: conn, ef_search=100, max_query_chars=4)  # type: ignore[arg-type, return-value]
+    r.retrieve("refund", "sa_pay_01", 2)
+    p = next(p for s, p in conn.calls if s == DENSE_SQL)
+    assert p["q"] == to_pgvector(fake_vector("query: refu"))
+    assert r.truncated_queries == 1
+    r.retrieve("ref", "sa_pay_01", 2)
+    assert (r.queries, r.truncated_queries) == (2, 1)

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any
 
 import psycopg
@@ -67,7 +68,7 @@ class PersonaConnections:
     @property
     def conns(self) -> Mapping[str, psycopg.Connection[Any]]:
         """Open connections by persona id (read-only view; tests inspect session state through it)."""
-        return self._conns
+        return MappingProxyType(self._conns)
 
     def persona(self, persona_id: str) -> PersonaContext:
         ctx = self._personas.get(persona_id)
@@ -98,6 +99,19 @@ class PersonaConnections:
         for conn in self._conns.values():
             conn.close()
         self._conns.clear()
+
+
+def cap_query(query: str, max_chars: int | None) -> tuple[str, bool]:
+    """``query`` cut to ``max_chars`` characters (None = no cap); returns (text, was_truncated).
+
+    T-019 review F6: retrievers bound the work one query can cause (``retrieval.max_query_chars``).
+    Truncation, not rejection: the user-facing API layer (Step 3) is where an error message belongs.
+    """
+    if max_chars is None or len(query) <= max_chars:
+        return query, False
+    if max_chars < 1:
+        raise RetrievalError(f"max_query_chars must be >= 1, got {max_chars}")
+    return query[:max_chars], True
 
 
 def to_chunks(rows: list[tuple[Any, ...]]) -> list[RetrievedChunk]:

@@ -264,3 +264,24 @@ def test_persona_session_matches_owner_prefilter(owner: psycopg.Connection[Any])
         with open_persona_session(p, target=TARGET, statement_timeout_ms=CFG.statement_timeout_ms) as conn:
             got = _run(conn, "refund payout PAY-4090", p)
         assert got == _run(owner, "refund payout PAY-4090", p)
+
+
+# ----------------------------------------------------------------------------- T-020: query cap, accessor
+
+
+def test_long_query_truncated_to_cap_and_counted() -> None:
+    conn = FakeConn()
+    r = KeywordRetriever(personas={SA.persona_id: SA}, connect=lambda p: conn, max_query_chars=5)  # type: ignore[arg-type, return-value]
+    r.retrieve("refund policy", "sa_pay_01", 3)
+    r.retrieve("short", "sa_pay_01", 3)
+    assert [p["q"] for _, p in conn.calls] == ["refun", "short"]
+    assert (r.queries, r.truncated_queries) == (2, 1)
+    assert list(r.conns) == ["sa_pay_01"]
+
+
+def test_make_keyword_reads_query_cap_from_config() -> None:
+    from opsatlas.config import load_max_query_chars
+
+    r = make_keyword("any", thresholds_path=THRESHOLDS)
+    assert r.max_query_chars == load_max_query_chars(THRESHOLDS)
+    r.close()

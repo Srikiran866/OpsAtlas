@@ -66,3 +66,85 @@ def test_missing_section_and_entry(tmp_path: Path) -> None:
     p.write_text(f"retrieval:\n  rrf_k: {ENTRY.format(v=60)}\n")
     with pytest.raises(ConfigError, match="dense_candidates is missing"):
         load_retrieval_config(p)
+
+
+# ----------------------------------------------------------------------------- T-020: query cap, rerank N
+
+
+def test_repo_query_cap_and_rerank_n_provisional_with_rationale() -> None:
+    from opsatlas.config import load_max_query_chars, load_rerank_config
+
+    assert load_max_query_chars(THRESHOLDS) == 2000
+    assert load_rerank_config(THRESHOLDS).candidates == 30
+    raw = yaml.safe_load(THRESHOLDS.read_text())
+    for entry in (raw["retrieval"]["max_query_chars"], raw["rerank"]["candidates"]):
+        assert entry["provisional"] is True and entry["evidence"] is None
+        assert len(entry["rationale"]) > 300
+    assert "max 240" in raw["retrieval"]["max_query_chars"]["rationale"]  # the measured eval maximum
+    assert "OPSATLAS_RERANK_N" in raw["rerank"]["candidates"]["rationale"]
+
+
+def test_query_cap_exceeds_every_eval_query() -> None:
+    """The cap must never change an eval item (rationale: max eval query is 240 characters)."""
+    import json
+
+    from opsatlas.config import load_max_query_chars
+
+    from .conftest import REPO
+
+    cap = load_max_query_chars(THRESHOLDS)
+    rows = [
+        json.loads(line)
+        for f in sorted((REPO / "data").rglob("*.jsonl"))
+        for line in f.read_text().splitlines()
+        if line.strip()
+    ]
+    lengths = [len(r[key]) for r in rows for key in ("question", "input") if isinstance(r.get(key), str)]
+    assert lengths and max(lengths) < cap
+
+
+@pytest.mark.parametrize(("v", "ok"), [(1, True), (100_000, True), (0, False), (100_001, False), (-5, False)])
+def test_query_cap_bounds(tmp_path: Path, v: int, ok: bool) -> None:
+    from opsatlas.config import load_max_query_chars
+
+    p = tmp_path / "t.yaml"
+    p.write_text(f"retrieval:\n  max_query_chars: {ENTRY.format(v=v)}\n")
+    if ok:
+        assert load_max_query_chars(p) == v
+    else:
+        with pytest.raises(ConfigError, match=r"max_query_chars must be in 1\.\.100000"):
+            load_max_query_chars(p)
+
+
+def test_query_cap_missing_or_unevidenced(tmp_path: Path) -> None:
+    from opsatlas.config import load_max_query_chars
+
+    p = tmp_path / "t.yaml"
+    p.write_text("retrieval:\n  max_query_chars: {value: 10, rationale: r, evidence: null}\n")
+    with pytest.raises(ConfigError, match="not marked provisional"):
+        load_max_query_chars(p)
+    p.write_text("retrieval: {}\n")
+    with pytest.raises(ConfigError, match="missing"):
+        load_max_query_chars(p)
+
+
+@pytest.mark.parametrize(("v", "ok"), [(1, True), (1000, True), (0, False), (1001, False)])
+def test_rerank_candidates_bounds(tmp_path: Path, v: int, ok: bool) -> None:
+    from opsatlas.config import RerankConfig, load_rerank_config
+
+    p = tmp_path / "t.yaml"
+    p.write_text(f"rerank:\n  candidates: {ENTRY.format(v=v)}\n")
+    if ok:
+        assert load_rerank_config(p) == RerankConfig(v)
+    else:
+        with pytest.raises(ConfigError, match=r"rerank\.candidates must be in 1\.\.1000"):
+            load_rerank_config(p)
+
+
+def test_rerank_section_missing(tmp_path: Path) -> None:
+    from opsatlas.config import load_rerank_config
+
+    p = tmp_path / "t.yaml"
+    p.write_text("retrieval: {}\n")
+    with pytest.raises(ConfigError, match="no 'rerank' section"):
+        load_rerank_config(p)

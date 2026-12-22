@@ -13,6 +13,19 @@ Access control is enforced by the database, never by the prompt, twice:
 Each query runs in its own transaction with ``SET LOCAL hnsw.ef_search`` from
 ``store.hnsw_ef_search`` (pgvector 0.6 filters after the index scan; ADR 0002).
 
+Ordering (T-019 review F4): rows are ordered by cosine distance; exact ties (duplicate texts, e.g.
+near_duplicate_version docs) are broken by chunk_id. The exact-scan SQL (``DENSE_EXACT_SQL``) puts
+chunk_id in the ORDER BY, so membership at the LIMIT boundary is deterministic too; the HNSW SQL
+cannot (a second sort key stops pgvector from using the index), so ``dense_leg`` re-sorts its rows
+by (distance, chunk_id) in Python, which fixes the order but not which of several rows tied exactly
+at the k-th distance is returned.
+
+Index or exact scan (T-019 review F3): the planner, not this module, picks HNSW vs a sequential scan
++ sort. On the 841-chunk store EXPLAIN in a persona session (sa_pay_01, 386 visible chunks) shows
+the HNSW index for LIMIT 10/20/30 and Seq Scan + Sort at LIMIT 50, the hybrid's dense depth. So the
+hybrid dense leg is an exact scan today; its latency grows linearly with the corpus, and on a larger
+corpus the planner will switch to HNSW (ADR 0004 addendum).
+
 Short-result fallback (ADR 0003): pgvector 0.6 applies the WHERE/RLS filter AFTER the HNSW scan,
 so on clustered real embeddings a query can get fewer than k rows although the persona can see
 more. How often depends on the HNSW graph left by the reload history, not only the model (one
@@ -36,7 +49,7 @@ from typing import Any
 
 import psycopg
 
-from opsatlas.config import DEFAULT_THRESHOLDS_PATH, load_embed_config, load_store_config
+from opsatlas.config import DEFAULT_THRESHOLDS_PATH, load_embed_config, load_max_query_chars, load_store_config
 from opsatlas.embed.base import Embedder, to_pgvector
 from opsatlas.ingest.acl import DEFAULT_ROLES_PATH
 from opsatlas.retrieval.common import (
@@ -47,12 +60,14 @@ from opsatlas.retrieval.common import (
     RetrievalError,
     RetrievedChunk,
     acl_params,
+    cap_query,
     to_chunks,
 )
 from opsatlas.store.session import DbTarget, PersonaContext, load_persona_contexts, open_persona_session
 
 __all__ = [
     "COVERAGE_SQL",
+    "DENSE_EXACT_SQL",
     "DENSE_SQL",
     "SUPPORT_ROLE",
     "Connector",
@@ -63,6 +78,7 @@ __all__ = [
     "check_coverage",
     "dense_leg",
     "make_dense",
+    "tie_break",
 ]
 
 DENSE_SQL = f"""
@@ -73,6 +89,9 @@ WHERE embedding_model = %(model)s
 ORDER BY embedding <=> %(q)s::vector
 LIMIT %(k)s
 """
+
+# Exact-scan variant (fallback, run with enable_indexscan off): chunk_id breaks distance ties in SQL.
+DENSE_EXACT_SQL = DENSE_SQL.replace("::vector\nLIMIT", "::vector, chunk_id\nLIMIT")
 
 COVERAGE_SQL = """
 SELECT count(*) FILTER (WHERE embedding_model = %s), count(*) FROM docs.chunks
@@ -114,12 +133,20 @@ def dense_leg(
     conn.execute("SELECT set_config('hnsw.ef_search', %s, true)", (str(ef_search),))
     rows = conn.execute(DENSE_SQL, p).fetchall()
     if len(rows) >= k:
-        return rows, False
+        return tie_break(rows), False
     conn.execute("SELECT set_config('enable_indexscan', 'off', true)")
-    rows = conn.execute(DENSE_SQL, p).fetchall()
+    rows = conn.execute(DENSE_EXACT_SQL, p).fetchall()
     if len(rows) < k:
         check_coverage(conn, model_key, persona)
-    return rows, True
+    return tie_break(rows), True
+
+
+def tie_break(rows: list[tuple[Any, ...]]) -> list[tuple[Any, ...]]:
+    """(chunk_id, doc_id, section, score) rows sorted by score desc, then chunk_id (T-019 review F4).
+
+    The SQL already orders by distance, so this only reorders rows whose scores are exactly equal.
+    """
+    return sorted(rows, key=lambda r: (-float(r[3]), str(r[0])))
 
 
 class DenseRetriever:
@@ -132,6 +159,7 @@ class DenseRetriever:
         personas: Mapping[str, PersonaContext],
         connect: Connector,
         ef_search: int,
+        max_query_chars: int | None = None,
     ) -> None:
         if ef_search <= 0:
             raise RetrievalError(f"ef_search must be > 0, got {ef_search}")
@@ -140,13 +168,20 @@ class DenseRetriever:
         self.name = f"dense-{self.model_key}"
         self.ef_search = ef_search
         self._pool = PersonaConnections(personas, connect, lambda conn, p: check_coverage(conn, self.model_key, p))
+        self.max_query_chars = max_query_chars
         self.queries = 0
         self.fallbacks = 0
+        self.truncated_queries = 0
+
+    @property
+    def conns(self) -> Mapping[str, psycopg.Connection[Any]]:
+        """Open persona sessions by persona id, read-only (tests inspect session state through it)."""
+        return self._pool.conns
 
     @property
     def _conns(self) -> Mapping[str, psycopg.Connection[Any]]:
-        """Kept from T-017: tests/integration/test_dense_retriever_security.py reads it."""
-        return self._pool.conns
+        """Deprecated alias of ``conns``; remove once tests/integration/test_dense_retriever_security.py uses it."""
+        return self.conns
 
     def retrieve(self, query: str, persona: str, k: int) -> list[RetrievedChunk]:
         if not 1 <= k <= self.ef_search:
@@ -154,6 +189,8 @@ class DenseRetriever:
         ctx = self._pool.persona(persona)
         if not query.strip():
             return []
+        query, cut = cap_query(query, self.max_query_chars)
+        self.truncated_queries += cut
         self.queries += 1
         (qvec,) = self.embedder.embed_queries([query])
         conn = self._pool.get(ctx)
@@ -195,7 +232,11 @@ def make_dense(
 
     embedder = FastEmbedder(spec, batch_size=load_embed_config(thresholds_path).batch_size)
     return DenseRetriever(
-        embedder, personas=load_persona_contexts(roles_path), connect=connect, ef_search=cfg.hnsw_ef_search
+        embedder,
+        personas=load_persona_contexts(roles_path),
+        connect=connect,
+        ef_search=cfg.hnsw_ef_search,
+        max_query_chars=load_max_query_chars(thresholds_path),
     )
 
 

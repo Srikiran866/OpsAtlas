@@ -162,3 +162,31 @@ def load_retrieval_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> RetrievalConf
         dense_candidates=_entry_int(section, "dense_candidates", "retrieval"),
         keyword_candidates=_entry_int(section, "keyword_candidates", "retrieval"),
     )
+
+
+MAX_QUERY_CHARS_LIMIT = 100_000
+
+
+def load_max_query_chars(path: Path = DEFAULT_THRESHOLDS_PATH) -> int:
+    """``retrieval.max_query_chars``: queries are cut to this many characters (T-019 review F6, ADR 0004)."""
+    value = _entry_int(_load_section(path, "retrieval"), "max_query_chars", "retrieval")
+    if not 1 <= value <= MAX_QUERY_CHARS_LIMIT:
+        raise ConfigError(f"retrieval.max_query_chars must be in 1..{MAX_QUERY_CHARS_LIMIT}, got {value}")
+    return value
+
+
+@dataclass(frozen=True)
+class RerankConfig:
+    """Cross-encoder reranking settings (T-020): how many fused hybrid candidates are re-scored."""
+
+    candidates: int
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.candidates <= MAX_CANDIDATES:
+            raise ConfigError(f"rerank.candidates must be in 1..{MAX_CANDIDATES}, got {self.candidates}")
+
+
+def load_rerank_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> RerankConfig:
+    """Read the ``rerank`` section of the thresholds file."""
+    section = _load_section(path, "rerank")
+    return RerankConfig(candidates=_entry_int(section, "candidates", "rerank"))

@@ -198,3 +198,31 @@ retrieval:
       Dense-only arctic for reference 0.922 0.907 0.833. One item = 0.0078 of recall@5, so every
       difference above is 0-2 items: noise-level, and measured on the eval set itself (tuning risk).
     evidence: null
+  max_query_chars:
+    value: 2000
+    unit: characters; longer query text is cut to this length before any leg or the reranker sees it
+    provisional: true
+    rationale: >
+      T-019 review F6 (no query length cap). Eval query lengths (205 docs+cross+adversarial items,
+      measured 2026-12-22): min 38, median 92, p95 159, max 240 characters, so 2000 is 8x the longest
+      real question and never touches an eval item. 2000 characters is about 400-500 WordPiece tokens,
+      i.e. roughly the 512-token window of arctic-embed-s and both rerankers: text beyond it is already
+      dropped by the dense leg and the cross-encoder, and only the keyword leg would still pay for it
+      (the tester measured 69 ms for 3 000 distinct terms). Over-long queries are TRUNCATED, not
+      rejected (ADR 0004 addendum): the retriever is not the user-facing API; the Step 3 API layer
+      should reject them with a message. Retrievers count truncations in ``truncated_queries``.
+    evidence: null
+
+rerank:
+  candidates:
+    value: 30
+    unit: top-N fused hybrid chunks re-scored by the cross-encoder (opsatlas.retrieval.rerank); the rest keep hybrid order
+    provisional: true
+    rationale: >
+      placeholder from the T-020 sweep grid {10, 20, 30, 50}, pending the tester's
+      eval/reports/step2-rerank-depth.md. Cost is linear in N (one cross-encoder forward per
+      candidate); quality can only change inside the top N, so N must cover where hybrid puts the
+      right chunk: hybrid arctic recall@10 already ~0.97 (ADR 0004), so N >= 10 is the floor and
+      gains above it come from items whose chunk is at hybrid rank 11..N. Developer smoke numbers at
+      N=30 are in ADR 0005. Override per run with env OPSATLAS_RERANK_N (eval sweeps only).
+    evidence: null

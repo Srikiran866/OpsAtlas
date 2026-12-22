@@ -28,7 +28,7 @@ from typing import Any, Literal
 
 import psycopg
 
-from opsatlas.config import DEFAULT_THRESHOLDS_PATH, load_store_config
+from opsatlas.config import DEFAULT_THRESHOLDS_PATH, load_max_query_chars, load_store_config
 from opsatlas.ingest.acl import DEFAULT_ROLES_PATH
 from opsatlas.retrieval.common import (
     ACL_WHERE,
@@ -37,6 +37,7 @@ from opsatlas.retrieval.common import (
     RetrievalError,
     RetrievedChunk,
     acl_params,
+    cap_query,
     to_chunks,
 )
 from opsatlas.store.session import DbTarget, PersonaContext, load_persona_contexts, open_persona_session
@@ -104,13 +105,27 @@ def keyword_leg(
 class KeywordRetriever:
     """Full-text search only (no embeddings): ablation leg and hybrid component."""
 
-    def __init__(self, *, personas: Mapping[str, PersonaContext], connect: Connector, match: MatchMode = "any") -> None:
+    def __init__(
+        self,
+        *,
+        personas: Mapping[str, PersonaContext],
+        connect: Connector,
+        match: MatchMode = "any",
+        max_query_chars: int | None = None,
+    ) -> None:
         if match not in KEYWORD_SQL:
             raise RetrievalError(f"match must be one of {sorted(KEYWORD_SQL)}, got {match!r}")
         self.match: MatchMode = match
         self.name = "keyword-fts" if match == "any" else "keyword-fts-all"
         self._pool = PersonaConnections(personas, connect)
+        self.max_query_chars = max_query_chars
         self.queries = 0
+        self.truncated_queries = 0
+
+    @property
+    def conns(self) -> Mapping[str, psycopg.Connection[Any]]:
+        """Open persona sessions by persona id, read-only."""
+        return self._pool.conns
 
     def retrieve(self, query: str, persona: str, k: int) -> list[RetrievedChunk]:
         if not 1 <= k <= MAX_K:
@@ -118,6 +133,8 @@ class KeywordRetriever:
         ctx = self._pool.persona(persona)
         if not query.strip():
             return []
+        query, cut = cap_query(query, self.max_query_chars)
+        self.truncated_queries += cut
         self.queries += 1
         conn = self._pool.get(ctx)
         try:
@@ -146,7 +163,12 @@ def make_keyword(
     def connect(p: PersonaContext) -> psycopg.Connection[Any]:
         return open_persona_session(p, target=db, statement_timeout_ms=cfg.statement_timeout_ms)
 
-    return KeywordRetriever(personas=load_persona_contexts(roles_path), connect=connect, match=match)
+    return KeywordRetriever(
+        personas=load_persona_contexts(roles_path),
+        connect=connect,
+        match=match,
+        max_query_chars=load_max_query_chars(thresholds_path),
+    )
 
 
 def arctic_keyword() -> KeywordRetriever:

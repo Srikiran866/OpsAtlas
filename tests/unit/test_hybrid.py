@@ -9,7 +9,7 @@ import pytest
 from opsatlas.embed.base import to_pgvector
 from opsatlas.retrieval import hybrid
 from opsatlas.retrieval.common import RetrievalError, RetrievedChunk
-from opsatlas.retrieval.dense import COVERAGE_SQL, DENSE_SQL
+from opsatlas.retrieval.dense import COVERAGE_SQL, DENSE_EXACT_SQL, DENSE_SQL
 from opsatlas.retrieval.hybrid import HybridRetriever, rrf_fuse
 from opsatlas.retrieval.keyword import KEYWORD_SQL
 from opsatlas.store.session import PersonaContext
@@ -134,7 +134,7 @@ class FakeConn:
             raise psycopg.OperationalError("boom")
         if sql == COVERAGE_SQL:
             return Result([self.coverage])
-        if sql == DENSE_SQL:
+        if sql in (DENSE_SQL, DENSE_EXACT_SQL):
             return Result(self.dense_rows)
         if sql in KEYWORD_SQL.values():
             return Result(self.kw_rows)
@@ -181,7 +181,7 @@ def test_k_above_depth_raises_depth() -> None:
     conn = FakeConn()
     r, _ = _hybrid(conn, dense_candidates=5, keyword_candidates=5)
     r.retrieve("q", "sa_pay_01", 8)
-    ks = [p["k"] for s, p, _ in conn.calls if s in (DENSE_SQL, KEYWORD_SQL["any"])]
+    ks = [p["k"] for s, p, _ in conn.calls if s in (DENSE_SQL, DENSE_EXACT_SQL, KEYWORD_SQL["any"])]
     assert ks and set(ks) == {8}
 
 
@@ -192,7 +192,7 @@ def test_coverage_checked_on_open_and_fails_closed() -> None:
     with pytest.raises(RetrievalError, match=r"opsatlas\.embed\.load --model fake-4"):
         r.retrieve("q", "sa_pay_01", 3)
     assert conn.closed
-    assert not any(s == DENSE_SQL or s in KEYWORD_SQL.values() for s, _, _ in conn.calls)
+    assert not any(s in (DENSE_SQL, DENSE_EXACT_SQL) or s in KEYWORD_SQL.values() for s, _, _ in conn.calls)
 
 
 def test_model_reloaded_mid_run_raises_not_empty() -> None:
@@ -336,3 +336,68 @@ def test_live_hybrid_results_visible_and_fused(rules: Any) -> None:
         assert {"RB-014", "FAQ-004"} <= top
     finally:
         r.close()
+
+
+# ----------------------------------------------------------------------------- T-020: F5, F6, text, accessor
+
+
+class TextConn(FakeConn):
+    def __init__(self) -> None:
+        super().__init__()
+        self.texts = {"c1": "text one", "c2": "text two"}  # c3 deliberately missing: dropped (fail closed)
+
+    def execute(self, sql: str, params: Any = None) -> Result:
+        if sql == hybrid.TEXT_SQL:
+            assert self.in_tx
+            self.calls.append((sql, params, self.tx))
+            return Result([(i, self.texts[i]) for i in params["ids"] if i in self.texts])
+        return super().execute(sql, params)
+
+
+def test_keyword_candidates_upper_bound_is_keyword_max_k() -> None:
+    from opsatlas.retrieval.keyword import MAX_K
+
+    _hybrid(FakeConn(), keyword_candidates=MAX_K)
+    with pytest.raises(RetrievalError, match=f"keyword_candidates must be in 1..{MAX_K}"):
+        _hybrid(FakeConn(), keyword_candidates=MAX_K + 1)
+
+
+def test_retrieve_with_text_same_transaction_acl_and_drops_unreadable() -> None:
+    conn = TextConn()
+    r, _ = _hybrid(conn)
+    out = r.retrieve_with_text("refund", "sa_pay_01", 3)
+    assert [(c.chunk_id, t) for c, t in out] == [("c1", "text one"), ("c2", "text two")]  # fused c1, c3, c2
+    search = [(s, p, tx) for s, p, tx in conn.calls if s != COVERAGE_SQL]
+    assert len({tx for _, _, tx in search}) == 1
+    assert search[-1][0] == hybrid.TEXT_SQL
+    p = search[-1][1]
+    assert p["ids"] == ["c1", "c3", "c2"] and p["role"] == "support_agent" and p["team"] == "tm_sup_payments"
+    assert "allowed_roles @> ARRAY[%(role)s]" in hybrid.TEXT_SQL
+    assert [c for c, _ in out] == [c for c in r.retrieve("refund", "sa_pay_01", 3) if c.chunk_id != "c3"]
+
+
+def test_retrieve_does_not_read_text_and_blank_has_none() -> None:
+    conn = TextConn()
+    r, _ = _hybrid(conn)
+    r.retrieve("refund", "sa_pay_01", 3)
+    assert r.retrieve_with_text(" ", "sa_pay_01", 3) == []
+    assert not any(s == hybrid.TEXT_SQL for s, _, _ in conn.calls)
+
+
+def test_retrieve_with_text_empty_fusion_skips_text_query() -> None:
+    conn = TextConn()
+    conn.dense_rows, conn.kw_rows = [], []  # coverage 10/10: a persona whose legs both find nothing
+    r, _ = _hybrid(conn)
+    assert r.retrieve_with_text("q", "sa_pay_01", 3) == []
+    assert not any(s == hybrid.TEXT_SQL for s, _, _ in conn.calls)
+
+
+def test_hybrid_query_cap_applies_to_both_legs_and_conns_accessor() -> None:
+    conn = FakeConn()
+    r, _ = _hybrid(conn, max_query_chars=3)
+    r.retrieve("refund", "sa_pay_01", 3)
+    kw = next(p for s, p, _ in conn.calls if s == KEYWORD_SQL["any"])
+    dn = next(p for s, p, _ in conn.calls if s == DENSE_SQL)
+    assert kw["q"] == "ref" and dn["q"] == to_pgvector(fake_vector("query: ref"))
+    assert r.truncated_queries == 1
+    assert list(r.conns) == ["sa_pay_01"]
