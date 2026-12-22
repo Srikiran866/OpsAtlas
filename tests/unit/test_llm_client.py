@@ -15,6 +15,7 @@ import pytest
 from opsatlas.config import LlmConfig, load_llm_config
 from opsatlas.llm.client import (
     Completion,
+    DerivedModel,
     HttpStatusError,
     LlmError,
     LlmRequestError,
@@ -23,6 +24,7 @@ from opsatlas.llm.client import (
     ModelPin,
     ModelPinError,
     OllamaProvider,
+    derive_request,
     load_pins,
     pins_from_mapping,
     provider_from_config,
@@ -121,7 +123,7 @@ def _pins_raw(**over: object) -> dict[str, Any]:
 
 def test_repo_pins_cover_the_three_candidates() -> None:
     pins = load_pins(LLM_YAML)
-    assert set(pins.models) == {"qwen3.5:4b", "qwen2.5-coder:3b", "phi4-mini:3.8b"}
+    assert set(pins.models) == {"qwen3.5:4b", "qwen3.5:4b-text", "qwen2.5-coder:3b", "phi4-mini:3.8b"}
     assert pins.active in pins.models
     assert pins.pin("qwen3.5:4b").think is False  # thinking mode disabled (T-034)
     assert pins.pin("qwen2.5-coder:3b").think is None
@@ -362,3 +364,111 @@ def test_repo_llm_config() -> None:
     cfg = load_llm_config(THRESHOLDS)
     assert cfg.temperature == 0.0 and isinstance(cfg.seed, int)
     assert cfg.num_predict < cfg.num_ctx
+
+
+# -- derived (text-only) models: review test-step3-r1 F4 -------------------------------------------
+
+BLOB = "sha256:" + "c" * 64
+DERIVE = {
+    "base": "m:1",
+    "model_blob": BLOB,
+    "template": "{{ .Prompt }}",
+    "renderer": "qwen3.5",
+    "parser": "qwen3.5",
+    "parameters": {"top_k": 20, "top_p": 0.95},
+}
+
+
+def _derived_raw(**derive_over: object) -> dict[str, Any]:
+    models = {
+        "m:1": {"digest": DIGEST, "size_bytes": 5, "think": False},
+        "m:1-text": {"digest": OTHER, "size_bytes": 4, "think": False, "derive": {**DERIVE, **derive_over}},
+    }
+    return _pins_raw(models=models)
+
+
+def test_derived_pin_parses_and_builds_the_create_request() -> None:
+    pin = pins_from_mapping(_derived_raw()).pin("m:1-text")
+    assert pin.derive == DerivedModel("m:1", BLOB, "{{ .Prompt }}", "qwen3.5", "qwen3.5", {"top_k": 20, "top_p": 0.95})
+    assert derive_request(pin) == {
+        "model": "m:1-text",
+        "files": {"model.gguf": BLOB},
+        "template": "{{ .Prompt }}",
+        "renderer": "qwen3.5",
+        "parser": "qwen3.5",
+        "parameters": {"top_k": 20, "top_p": 0.95},
+        "stream": False,
+    }
+
+
+def test_derive_request_needs_a_recipe() -> None:
+    with pytest.raises(ModelPinError, match="no derive recipe"):
+        derive_request(ModelPin("m:1", DIGEST, 1))
+
+
+@pytest.mark.parametrize(
+    ("over", "msg"),
+    [
+        ({"model_blob": "sha256:abc"}, "model_blob"),
+        ({"model_blob": "md5:" + "c" * 64}, "model_blob"),
+        ({"base": "nocolon"}, "derive.base"),
+        ({"base": "x:9"}, "pinned, non-derived"),
+        ({"parameters": {"a": True}}, "parameters"),
+        ({"parameters": ["x"]}, "parameters"),
+    ],
+)
+def test_bad_derive_recipes(over: dict[str, object], msg: str) -> None:
+    with pytest.raises(ModelPinError, match=msg):
+        pins_from_mapping(_derived_raw(**over))
+
+
+def test_derive_must_be_a_mapping_with_all_keys() -> None:
+    raw = _derived_raw()
+    raw["models"]["m:1-text"]["derive"] = "qwen3.5:4b"
+    with pytest.raises(ModelPinError, match="must be a mapping"):
+        pins_from_mapping(raw)
+    raw["models"]["m:1-text"]["derive"] = {k: v for k, v in DERIVE.items() if k != "renderer"}
+    with pytest.raises(ModelPinError, match="missing"):
+        pins_from_mapping(raw)
+
+
+def test_derived_base_cannot_itself_be_derived() -> None:
+    raw = _derived_raw()
+    raw["models"]["m:1-text2"] = {"digest": OTHER, "size_bytes": 4, "derive": {**DERIVE, "base": "m:1-text"}}
+    with pytest.raises(ModelPinError, match="non-derived"):
+        pins_from_mapping(raw)
+
+
+def test_create_derived_posts_the_recipe_then_verifies() -> None:
+    t = ScriptedTransport(chat=[{"status": "success"}])
+    pin = ModelPin("m:1", DIGEST, 10, False, DerivedModel("b:1", BLOB, "t", "r", "p", {}))
+    prov = OllamaProvider(pin, CFG, base_url="http://h:1", transport=t)
+    prov.create_derived()
+    assert [(m, u.rsplit("/", 1)[-1]) for m, u, _, _ in t.calls] == [("POST", "create"), ("GET", "tags")]
+    assert t.calls[0][2] == derive_request(pin) and prov._verified
+
+
+def test_create_derived_failure_is_reported() -> None:
+    t = ScriptedTransport(chat=[{"status": "error: blob not found"}])
+    pin = ModelPin("m:1", DIGEST, 10, False, DerivedModel("b:1", BLOB, "t", "r", "p", {}))
+    with pytest.raises(LlmRequestError, match="did not succeed"):
+        OllamaProvider(pin, CFG, base_url="http://h:1", transport=t).create_derived()
+
+
+def test_create_derived_with_wrong_digest_is_refused() -> None:
+    t = ScriptedTransport(chat=[{"status": "success"}], digest=OTHER)
+    pin = ModelPin("m:1", DIGEST, 10, False, DerivedModel("b:1", BLOB, "t", "r", "p", {}))
+    with pytest.raises(ModelPinError, match="differs from the pin"):
+        OllamaProvider(pin, CFG, base_url="http://h:1", transport=t).create_derived()
+
+
+def test_repo_text_pin_derives_from_the_bakeoff_winner_and_disables_thinking() -> None:
+    pins = load_pins(LLM_YAML)
+    text = pins.pin("qwen3.5:4b-text")
+    assert text.derive is not None and text.derive.base == "qwen3.5:4b"
+    assert text.think is False and text.size_bytes < pins.pin("qwen3.5:4b").size_bytes
+    assert _provider_for(text).request_body([Message("user", "q")])["think"] is False
+
+
+def _provider_for(pin: ModelPin) -> OllamaProvider:
+    return OllamaProvider(pin, CFG, base_url="http://h:1", transport=ScriptedTransport())

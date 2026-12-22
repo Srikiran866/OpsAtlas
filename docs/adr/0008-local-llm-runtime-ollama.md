@@ -54,3 +54,44 @@ it is the tightest fit for 4 GB VRAM and must be checked on the laptop (APR-009 
 ## Evidence
 Developer smoke numbers (13 golden items x 3 models, CPU) are in the T-034 task handoff; the scored
 bake-off is T-037 (tester).
+
+## Addendum 2026-12-22: thinking check, text-only qwen3.5 and the laptop check (review test-step3-r1 F4)
+
+**Thinking is off.** The request body carries `"think": false` for qwen3.5 (`OllamaProvider.request_body`,
+unit test on the repo pin). Checked on the live server: replies to the F4 items come back with an empty
+`message.thinking` field and no `<think>` tag in `content` (20/20 laptop-check questions:
+`replies_with_thinking` 0). The reasoning seen in the bake-off was prose in the answer after a
+`CANNOT_ANSWER` line, not the thinking channel; it is handled in the prompt and extraction (ADR 0009
+addendum).
+
+**Vision projector.** `qwen3.5:4b` ships a 675,569,120-byte projector layer (`mmproj.gguf`) and the runner
+starts with `--mmproj`, although the SQL tool never sends images.
+Options: (a) accept it; (b) another upstream tag (none in the library without the projector for this
+model, and a different quantisation would be a different model needing a new bake-off); (c) build a
+local tag from the SAME model blob with the upstream renderer, parser and parameters, without the
+projector layer.
+Choice: (c), pinned as `qwen3.5:4b-text` in config/llm.yaml with a `derive` recipe
+(`opsatlas.llm.client.derive_request`, `OllamaProvider.create_derived`): `POST /api/create` with
+`files: {"model.gguf": "sha256:a9d0a3e1..."}` and the upstream template/renderer/parser/params. Nothing
+is downloaded; the base tag must be installed at its pin first. The manifest digest
+(`78b7c6a16b8a...`) was reproducible on Ollama 0.40.25 (created twice under different names: same digest).
+Measured on the bake-off VM (CPU, 4 vCPU), same snapshot of 20 golden prompts, temperature 0, seed 42:
+
+| tag | runner RSS after a short load | peak Ollama RSS over 20 questions | `ollama ps` SIZE | replies |
+|---|---|---|---|---|
+| qwen3.5:4b | 4,184 MB | 5,050 MB | 3.7 GB | - |
+| qwen3.5:4b-text | 3,511 MB (-673) | 4,393 MB (-657) | 3.5 GB | 20/20 byte-identical |
+
+Generation 6.40 vs 6.75 tokens/s, p50 17.0 vs 15.0 s (VM noise level). Same weights and same chat
+renderer, identical replies: no new bake-off is needed for the switch, but making it the `active` model is
+the Manager's call at G3 (the active pin is still the provisional qwen2.5-coder:3b).
+Consequence: a different Ollama version may write a different manifest (and digest) for the same layers;
+the laptop check reports `digest_match` for the derived tag, and the pin would then be updated from
+that report (the weights are verified through the base tag's digest).
+
+**Laptop check.** `src/opsatlas/tools/laptop_check.py` (stdlib only) measures on the laptop what the VM
+cannot: peak VRAM (`nvidia-smi`), Ollama RAM (WSL `/proc` or Windows `tasklist.exe`), cold load,
+tokens/s, p50/p95 latency and the GPU fit (`/api/ps` `size_vram == size`, `ollama ps` PROCESSOR column)
+for `qwen3.5:4b-text` and `qwen3.5:4b`, over 20 fixed golden prompts frozen in
+`laptop_snapshot.json` (`python3 -m opsatlas.tools.laptop_snapshot`; a unit test rebuilds every
+message from the snapshot and fails when the prompt changes without a rebuild).

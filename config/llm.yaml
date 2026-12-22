@@ -15,6 +15,28 @@ models:
     # Thinking-capable model: thinking is DISABLED (request field think=false) so the reply is SQL only
     # and latency stays bounded. Recorded per APR-009 / T-034.
     think: false
+  # Text-only build of the SAME qwen3.5:4b weights (review test-step3-r1 F4, ADR 0008 addendum). qwen3.5:4b ships a
+  # 676 MB vision projector (layer from mmproj.gguf) that Ollama loads with --mmproj on every run although a
+  # SQL tool never sends images. This tag is created locally from the pulled qwen3.5:4b model blob with the
+  # upstream renderer/parser/params and WITHOUT the projector (`derive` below, applied by POST /api/create;
+  # opsatlas.llm.client.derive_request). Same weights, same chat renderer: measured runner RSS 4,184 -> 3,511 MB
+  # after load on the bake-off VM (-673 MB); smoke numbers in ADR 0008 addendum. The digest below is what
+  # Ollama 0.40.25 reports for the manifest created by /api/create with files {"model.gguf": model_blob}; it is
+  # reproducible (re-created under another name: same digest) and is verified like any other pin. A different
+  # Ollama version may write a different manifest for the same layers: opsatlas.tools.laptop_check reports it.
+  qwen3.5:4b-text:
+    digest: 78b7c6a16b8af8da3c86b5b27e1db963febf713a3cec16410bfd014cb4c27ce6
+    size_bytes: 2648593451
+    parameters: 4.2B
+    quantization: Q4_K_M
+    think: false
+    derive:
+      base: qwen3.5:4b
+      model_blob: sha256:a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50
+      template: "{{ .Prompt }}"
+      renderer: qwen3.5
+      parser: qwen3.5
+      parameters: {presence_penalty: 1.5, temperature: 1, top_k: 20, top_p: 0.95}
   qwen2.5-coder:3b:
     digest: f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225
     size_bytes: 1929912626

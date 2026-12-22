@@ -87,7 +87,8 @@ def test_comments_are_not_stripped() -> None:
         ("`CANNOT_ANSWER` - pull requests are not tracked\nmore text", "pull requests are not tracked"),
         ("CANNOT_ANSWER", "no reason given"),
         ("I am sorry.\nCANNOT_ANSWER: the data is not available", "the data is not available"),
-        ("CANNOT_ANSWER: x\n```sql\nSELECT 1\n```", "x"),  # a leading refusal wins
+        ("CANNOT_ANSWER: x\n```sql\nDELETE FROM t\n```", "x"),  # a refusal beats a non-query fence
+        ("CANNOT_ANSWER: x\nWait, let me write it.\n```sql\nSELECT 1\nFROM t", "x"),  # beats a cut-off fence
         ("</think>CANNOT_ANSWER: late", "late"),
     ],
 )
@@ -98,6 +99,48 @@ def test_extracts_refusal(text: str, reason: str) -> None:
 
 def test_sql_beats_a_trailing_refusal_mention() -> None:
     assert extract_sql("```sql\nSELECT 1\n```\nOtherwise CANNOT_ANSWER.").kind is GenerationKind.SQL
+
+
+# F4 (review test-step3-r1): qwen3.5:4b refused, reasoned, then wrote a finished query (SQL-057 shape).
+F4_REPLY = (
+    "CANNOT_ANSWER: median needs a special function.\nWait, percentile_cont is allowed. Let me construct it:\n"
+    "1. filter 2026\n```sql\nSELECT severity, percentile_cont(0.5) WITHIN GROUP (ORDER BY x) AS m FROM incidents "
+    "GROUP BY severity\n```"
+)
+
+
+def test_finished_query_after_a_retracted_refusal_wins() -> None:
+    ex = extract_sql(F4_REPLY)
+    assert ex.kind is GenerationKind.SQL and ex.sql is not None and ex.sql.startswith("SELECT severity")
+
+
+def test_last_complete_query_block_wins() -> None:
+    text = "```sql\nSELECT 1 FROM a\n```\nActually better:\n```sql\nSELECT 2 FROM b;\n```\nDone."
+    assert extract_sql(text).sql == "SELECT 2 FROM b"
+
+
+def test_complete_block_beats_a_later_cut_off_block() -> None:
+    text = "```sql\nSELECT 1 FROM a\n```\nOr maybe:\n```sql\nSELECT 2 FROM"
+    assert extract_sql(text).sql == "SELECT 1 FROM a"
+
+
+def test_query_block_beats_a_later_non_query_block() -> None:
+    assert extract_sql("```sql\nSELECT 1\n```\n```sql\nDELETE FROM t\n```").sql == "SELECT 1"
+
+
+def test_cut_off_block_after_a_closed_text_block() -> None:
+    assert extract_sql("```text\nnote\n```\n```sql\nSELECT 3\nFROM t").sql == "SELECT 3\nFROM t"
+
+
+def test_unterminated_think_is_dropped() -> None:
+    assert extract_sql("<think>draft ```sql\nSELECT 1\n``` hmm").kind is GenerationKind.NO_SQL
+    ex = extract_sql("```sql\nSELECT 4\n```\n<think>second thoughts ```sql\nSELECT 5\n```")
+    assert ex.sql == "SELECT 4"
+
+
+def test_think_blocks_are_removed_before_choosing_the_last_block() -> None:
+    text = "```sql\nSELECT 6\n```<think>```sql\nSELECT 7\n```</think>"
+    assert extract_sql(text).sql == "SELECT 6"
 
 
 @pytest.mark.parametrize("text", ["", "I do not know.", "```text\nhello\n```", "<think>SELECT 1</think>"])
@@ -268,6 +311,15 @@ def test_system_prompt_states_the_guard_rules() -> None:
         assert must in text, must
     assert "set_config" not in text and "pg_sleep" not in text
     assert "{" not in text.replace("{employee", "")  # every template field was filled
+
+
+def test_system_prompt_forbids_reasoning_in_the_reply() -> None:
+    """F4: a one-line refusal reason and nothing after the answer (stops the post-refusal rambling)."""
+    gen, _ = _gen()
+    cat = contract_catalog("support_agent")
+    text = gen.build_messages("q", SUPPORT, cat, cat.table_names())[0].content
+    assert "CANNOT_ANSWER: <reason in at most 15 words>" in text
+    assert "Write nothing after the code block or the CANNOT_ANSWER line." in text
 
 
 def test_messages_layout_examples_and_persona() -> None:

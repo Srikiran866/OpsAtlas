@@ -13,8 +13,9 @@ back. A retry is spent only on a *repairable* failure:
 * model output with no SQL;
 * a guard rejection whose reasons are all in ``REPAIRABLE_REASONS`` (syntax and rule slips such as a
   comment, ``WHERE 1=1``, a non-allow-listed function, two statements, and ``unknown_table`` /
-  ``unknown_column``: a name that exists in no table of the schema; the guard's message then lists only
-  the role's own tables/columns, never a hidden name);
+  ``unknown_column``: a name that exists in no table the query reads; ``star_over_hidden_columns``: a
+  ``*`` over a partly hidden table; the guard's message then lists only the role's own tables/columns,
+  never a hidden name);
 * a database error whose SQLSTATE class is 42 (syntax, undefined column/function, grouping) or 22 (data
   exception), except 42501.
 
@@ -74,6 +75,7 @@ REPAIRABLE_REASONS = frozenset(
         Reason.CONSTANT_PREDICATE,
         Reason.UNKNOWN_TABLE,
         Reason.UNKNOWN_COLUMN,
+        Reason.STAR_OVER_HIDDEN_COLUMNS,
     }
 )
 SQLSTATE_NOT_ALLOWED = "42501"

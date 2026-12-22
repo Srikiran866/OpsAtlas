@@ -414,7 +414,12 @@ llm:
       PROVISIONAL (T-034). Caps a runaway generation. Developer smoke 2026-12-22: longest reply 202
       tokens (qwen3.5:4b), so 384 is ~1.9x headroom; at the CPU speed measured (6-9 tokens/s) the cap
       also bounds one call's generation time to about a minute. A truncated reply fails the guard (unparseable) and enters the repair loop.
-    evidence: null
+      Re-checked for review test-step3-r1 F4 (ADR 0009 addendum): bake-off reply lengths over all attempts
+      p95 186 / 136 / 178 tokens (qwen3.5 / coder / phi4), longest uncapped 202 / 269 / 375; the 6 capped
+      qwen3.5 attempts were post-refusal reasoning, and with a 1024 cap one still ran to 1,024 tokens
+      without an answer. After the prompt/extraction fix: 0 capped attempts in 38 (smoke, 35 items).
+      Kept at 384; not raised.
+    evidence: eval/reports/step3-model-bakeoff.md
   timeout_s:
     value: 180
     unit: seconds per HTTP request to Ollama (connect + generate)

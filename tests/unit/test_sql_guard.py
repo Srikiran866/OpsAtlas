@@ -151,12 +151,12 @@ REJECT: list[tuple[str, str, Reason]] = [
     (SRE, "SELECT xmin, tableoid FROM incidents", Reason.COLUMN_NOT_IN_CATALOG),
     (SRE, "SELECT e FROM employees e WHERE team_id = 'tm_sre'", Reason.COLUMN_NOT_IN_CATALOG),
     (SRE, "SELECT employees FROM employees", Reason.COLUMN_NOT_IN_CATALOG),
-    (SRE, "SELECT * FROM employees", Reason.COLUMN_NOT_IN_CATALOG),
-    (SRE, "SELECT e.* FROM employees e", Reason.COLUMN_NOT_IN_CATALOG),
-    (SRE, "SELECT x.full_name FROM (SELECT * FROM employees) x", Reason.COLUMN_NOT_IN_CATALOG),
-    (SA, "SELECT * FROM teams", Reason.COLUMN_NOT_IN_CATALOG),
+    (SRE, "SELECT * FROM employees", Reason.STAR_OVER_HIDDEN_COLUMNS),
+    (SRE, "SELECT e.* FROM employees e", Reason.STAR_OVER_HIDDEN_COLUMNS),
+    (SRE, "SELECT x.full_name FROM (SELECT * FROM employees) x", Reason.STAR_OVER_HIDDEN_COLUMNS),
+    (SA, "SELECT * FROM teams", Reason.STAR_OVER_HIDDEN_COLUMNS),
     (FIN, "SELECT tier FROM services", Reason.COLUMN_NOT_IN_CATALOG),
-    (SA, "SELECT salary FROM tickets", Reason.COLUMN_NOT_IN_CATALOG),
+    (SA, "SELECT salary FROM tickets", Reason.UNKNOWN_COLUMN),  # F3: hidden only in an unread table,
     (SA, "SELECT employees.team_id FROM tickets", Reason.COLUMN_NOT_IN_CATALOG),
     (SA, "SELECT slack_channel, bogus FROM teams", Reason.COLUMN_NOT_IN_CATALOG),
     (SRE, "SELECT salary, bogus FROM employees", Reason.COLUMN_NOT_IN_CATALOG),
@@ -467,3 +467,127 @@ def test_unknown_column_message_without_catalog_tables() -> None:
     res = guard(SA).check("WITH w AS (SELECT 1 AS a) SELECT w.b FROM w")
     assert res.reasons == {Reason.UNKNOWN_COLUMN}
     assert "columns you can use" not in res.message()
+
+
+# -- F1: stars over derived tables / CTEs (review test-step3-r1) ---------------------------------
+
+STAR_APPROVED: list[tuple[str, str]] = [
+    (SA, "SELECT * FROM (SELECT name FROM teams) sub"),
+    (SA, "WITH q AS (SELECT team_id, name FROM teams) SELECT * FROM q ORDER BY name"),
+    (SA, "WITH q AS (SELECT team_id, name FROM teams) SELECT q.* FROM q"),
+    (SA, "SELECT s.* FROM (SELECT name FROM teams UNION SELECT company_name FROM customers) s"),
+    (SA, "SELECT t.* FROM tickets t JOIN teams m ON m.team_id = t.team_id"),  # star on a fully visible table
+    (SRE, "SELECT x.* FROM (SELECT full_name, title FROM employees) x"),
+    (SRE, "SELECT * FROM (SELECT e.full_name FROM employees e) a, LATERAL (SELECT 1 AS n) l"),
+]
+
+STAR_REJECTED: list[tuple[str, str, list[str]]] = [
+    (SA, "SELECT * FROM teams", ["teams"]),
+    (SA, "WITH q AS (SELECT * FROM teams) SELECT name FROM q", ["teams"]),
+    (SA, "SELECT * FROM (SELECT * FROM teams) s", ["teams"]),
+    (SA, "SELECT m.* FROM tickets t JOIN teams m ON m.team_id = t.team_id", ["teams"]),
+    (SA, "SELECT * FROM tickets t JOIN teams m ON m.team_id = t.team_id", ["teams"]),
+    (SRE, "SELECT name FROM teams WHERE EXISTS (SELECT * FROM employees)", ["employees"]),
+    (SRE, "SELECT count(*) FROM (SELECT * FROM employees UNION ALL SELECT * FROM employees) u", ["employees"]),
+]
+
+
+@pytest.mark.parametrize(("role", "sql"), STAR_APPROVED)
+def test_star_over_derived_table_or_cte_is_approved(role: str, sql: str) -> None:
+    res = guard(role).check(sql)
+    assert res.ok, res.message()
+
+
+@pytest.mark.parametrize(("role", "sql", "tables"), STAR_REJECTED)
+def test_star_over_partly_hidden_base_table_is_repairable(role: str, sql: str, tables: list[str]) -> None:
+    res = guard(role).check(sql)
+    assert res.reasons == {Reason.STAR_OVER_HIDDEN_COLUMNS}, res.message()
+    cat = contract_catalog(role)
+    expected = "; ".join(f"{t}({', '.join(c.name for c in cat.tables[t].columns)})" for t in tables)
+    assert res.message().endswith(f"Columns you can use: {expected}")
+    assert set(_IDENT.findall(res.message())) & hidden_names(role) == set()
+
+
+@pytest.mark.parametrize("role", ROLE_NAMES)
+def test_star_message_never_names_a_hidden_name_for_any_partial_table(role: str) -> None:
+    g = guard(role)
+    partial = sorted(g._partial)
+    assert partial  # every role has at least one partly hidden table
+    for t in partial:
+        for sql in (
+            f"SELECT * FROM {t}",
+            f"SELECT a.* FROM {t} a",
+            f"WITH w AS (SELECT * FROM {t}) SELECT 1 AS x FROM w",
+        ):
+            res = g.check(sql)
+            assert res.reasons == {Reason.STAR_OVER_HIDDEN_COLUMNS}, (sql, res.message())
+            assert set(_IDENT.findall(res.message())) & hidden_names(role) == set(), sql
+
+
+def test_star_with_an_undefined_qualifier_fails_closed() -> None:
+    res = guard(SA).check("SELECT zz.* FROM teams")
+    assert Reason.STAR_OVER_HIDDEN_COLUMNS in res.reasons and not res.ok
+
+
+def test_star_scope_failure_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    def boom(_tree: object) -> list[object]:
+        raise sqlglot.errors.OptimizeError("scope")
+
+    monkeypatch.setattr(guard_mod, "traverse_scope", boom)
+    res = guard(SA).check("SELECT * FROM (SELECT name FROM teams) sub")
+    assert res.reasons == {Reason.STAR_OVER_HIDDEN_COLUMNS}
+
+
+def test_count_star_is_not_a_star_expansion() -> None:
+    assert guard(SA).check("SELECT count(*) AS n FROM teams").ok
+
+
+# -- F3: invented column whose name is hidden only in a table the query does not read ------------
+
+
+@pytest.mark.parametrize("role", ROLE_NAMES)
+def test_name_hidden_only_in_unread_tables_is_repairable_without_leaking(role: str) -> None:
+    """For every name hidden from the role, on every visible table that has no column of that name
+    (hidden or visible): unknown_column, and the message names no hidden name."""
+    full = all_table_columns(roles_raw())
+    cat = contract_catalog(role)
+    visible = {c for t in cat.tables.values() for c in t.column_names}
+    hidden_cols = sorted(frozenset().union(*full.values()) - visible)
+    hidden = hidden_names(role)
+    checked = 0
+    for col in hidden_cols:
+        for table in cat.table_names():
+            if col in full[table]:
+                continue  # hidden IN this table: a refusal (test above)
+            res = guard(role).check(f"SELECT {col} FROM {table}")
+            assert res.reasons == {Reason.UNKNOWN_COLUMN}, (role, col, table, res.message())
+            assert set(_IDENT.findall(res.message())) & hidden == set(), (col, table)
+            checked += 1
+    assert checked > 0
+
+
+@pytest.mark.parametrize(
+    ("role", "sql"),
+    [
+        (SRE, "SELECT created_at FROM deployments"),  # bake-off: phi4-mini SQL-050/083
+        (FIN, "SELECT termination_date FROM vendor_contracts"),  # bake-off: phi4-mini SQL-090
+        (FIN, "SELECT v.termination_date FROM vendor_contracts v"),
+    ],
+)
+def test_bakeoff_f3_cases_are_repairable(role: str, sql: str) -> None:
+    res = guard(role).check(sql)
+    assert res.reasons == {Reason.UNKNOWN_COLUMN}, res.message()
+
+
+@pytest.mark.parametrize(
+    ("role", "sql"),
+    [
+        (SRE, "SELECT created_at FROM deployments d JOIN teams t ON t.team_id = d.team_id"),  # hidden in teams
+        (SRE, "SELECT d.created_at FROM deployments d JOIN teams t ON t.team_id = d.team_id"),
+        (SA, "SELECT employees.full_name FROM tickets"),  # qualifier is a hidden table
+        (SRE, "SELECT ctid FROM deployments"),  # system column exists on every table
+    ],
+)
+def test_hidden_in_a_read_table_or_hidden_table_qualifier_stays_a_refusal(role: str, sql: str) -> None:
+    res = guard(role).check(sql)
+    assert Reason.COLUMN_NOT_IN_CATALOG in res.reasons and Reason.UNKNOWN_COLUMN not in res.reasons, res.message()

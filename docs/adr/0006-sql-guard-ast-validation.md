@@ -105,3 +105,65 @@ Option 2 alone is rejected by the data: 10/25 injections pass the database.
 ## Evidence
 tests/unit/test_sql_guard.py (rejects by reason, accepts, 25 injections, 102 golden, render fixed
 point, fail-closed); T-032 handoff for the smoke numbers. Scored report: tester, T-037.
+
+## Addendum 2026-12-22: review test-step3-r1 F1 and F3 (developer)
+
+### F1: `*` over a derived table or CTE of a partly hidden table
+Context: the guard rejected any `*` when a partly hidden table appeared anywhere in the tree, as
+`column_not_in_catalog`, which the tool maps to a `not_allowed` refusal with no repair. The tester's
+fuzz set blocked 44/204 wrapped expected_sql (`SELECT * FROM (<q>) sub`, `WITH q AS (<q>) SELECT * FROM q`).
+
+Options: (a) keep the blanket rule; (b) let sqlglot's `qualify` expand stars against the role catalog
+and accept the result; (c) decide per star by its own SELECT's sources (sqlglot scopes) and make the
+remaining rejection repairable.
+
+Choice: (c). A `*` / `t.*` expands only over the sources of its own SELECT. A derived table or CTE has an
+explicit column list whose own stars are checked where they stand, so a star over it cannot reach a
+hidden column. Only a star whose SELECT reads a partly hidden BASE table is rejected, with the new
+reason `star_over_hidden_columns` (repairable). Its message is built from the role's catalog only:
+`* would read columns this role cannot see in teams; name the columns. Columns you can use:
+teams(kind, name, team_id)`. Fails closed: if the scope of a star cannot be determined (scope
+failure, undefined qualifier), every partly hidden table in the query counts as reached. (b) was
+rejected because the guard executes the text it validated, not a rewritten one, and Postgres would
+expand `SELECT * FROM teams` to every column and fail with 42501.
+
+Consequence: the message says that the table has columns the role cannot see (already stated by the
+previous text and by roles.yaml, which is not secret) and names none of them.
+
+### F3: invented column whose name exists only as a hidden column of an unread table
+Context: `created_at` on deployments (sre) and `termination_date` on vendor_contracts (finance) were
+classified hidden because the same NAME is hidden in teams/tickets and employees, tables the query
+does not read. Bake-off: 3 answerable phi4-mini items ended `not_allowed` this way (SQL-050/083/090).
+
+Is it safe to repair? Yes, under three conditions that hold at this point of the check:
+1. every table the query reads is in the role's catalog (`_check_tables` runs first; a hidden table is
+   `table_not_in_catalog` before columns are looked at);
+2. the name is in none of the tables the query reads, hidden or visible (a name hidden in a READ table
+   stays a refusal, also when the qualifier points elsewhere), it is not a system column (they exist on
+   every table) and not the name of a hidden table (used as column or qualifier: still a refusal);
+3. the repair text lists only names that exist in no table at all and the role's own columns of the
+   tables read, so a hidden name is never sent back; for `SELECT created_at FROM deployments` the
+   message is "a column reference could not be resolved (check aliases and which table owns each
+   column); columns you can use: deployments(...)".
+So the model invented a column on a visible table; the hidden column it happens to share a name with is
+never read and never named. Implemented in `_classify_unresolved` (suspects = system columns, hidden
+table names, and the hidden columns of the tables the query reads).
+
+Consequence: fewer outcomes depend on whether a name exists elsewhere in the contract (the
+"probing" observation in the review gets narrower, not wider). A query that mixes an unread-hidden name
+with an invented one lists only the invented one, so the difference is still observable; names only,
+never data, contract not secret (same trade-off as the original split, accepted by the Manager).
+
+### Evidence (developer, 2026-12-22)
+- `PGHOST=/tmp/pg python3 -m eval.step3_guard_fuzz --out /tmp/...`: injections 25/25 blocked, expected_sql
+  false blocks 0/102, fuzz attacks blocked 10,521/10,521, benign surface blocked 0/714, **wraps blocked
+  0** (was 44).
+- Contract catalogs, 3 roles: wrapped expected_sql approved 204/204; for every name hidden from a role,
+  on every catalog table that has no column of that name: `unknown_column` and 0 hidden names in the
+  message (`test_name_hidden_only_in_unread_tables_is_repairable_without_leaking`); every partly hidden
+  table x {`*`, `a.*`, star in a CTE}: `star_over_hidden_columns`, 0 hidden names
+  (`test_star_message_never_names_a_hidden_name_for_any_partial_table`); feedback scan in
+  test_sql_tool.py extended with both probe families.
+- Guard latency over 315 checks of the golden expected_sql: p50 6.4 ms, p95 18.0 ms, max 63.3 ms (scope
+  analysis runs only when a query has a non-COUNT star).
+- Tester tests that turn red as the review predicted: `test_known_gap_star_over_derived_table_of_partial_table_is_refused`.

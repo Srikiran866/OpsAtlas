@@ -7,6 +7,9 @@
 * ``ModelPin`` (``config/llm.yaml``) pins a model by tag AND digest. ``OllamaProvider.verify`` asks the
   server for the tag's digest and raises ``ModelPinError`` on any mismatch; ``chat`` verifies once
   before the first request, so an unverified model is never used.
+* A pin may carry ``derive`` (``DerivedModel``): the tag is then built locally from a blob of an already
+  pinned base model with ``POST /api/create`` (``derive_request``). Used for the text-only build of
+  qwen3.5:4b that leaves out its vision projector (review test-step3-r1 F4, ADR 0008 addendum).
 * ``FakeProvider`` (opsatlas.llm.fake) implements the protocol for tests.
 """
 
@@ -94,20 +97,87 @@ class LlmProvider(Protocol):
     def chat(self, messages: Sequence[Message]) -> Completion: ...
 
 
+def _is_hex64(value: str) -> bool:
+    return len(value) == 64 and all(c in "0123456789abcdef" for c in value)
+
+
+@dataclass(frozen=True)
+class DerivedModel:
+    """Recipe for a tag built locally from one blob of a pinned base model (``POST /api/create``)."""
+
+    base: str
+    model_blob: str  # "sha256:<64 hex>"
+    template: str
+    renderer: str
+    parser: str
+    parameters: Mapping[str, float | int | str]
+
+    def __post_init__(self) -> None:
+        algo, _, hexpart = self.model_blob.partition(":")
+        if algo != "sha256" or not _is_hex64(hexpart):
+            raise ModelPinError(f"derive.model_blob must be 'sha256:<64 hex>', got {self.model_blob!r}")
+        if not self.base or ":" not in self.base:
+            raise ModelPinError(f"derive.base must be a pinned 'name:tag', got {self.base!r}")
+
+
 @dataclass(frozen=True)
 class ModelPin:
     tag: str
     digest: str
     size_bytes: int
     think: bool | None = None  # None: model has no thinking mode, the field is not sent
+    derive: DerivedModel | None = None
 
     def __post_init__(self) -> None:
         if not self.tag or ":" not in self.tag:
             raise ModelPinError(f"model tag must be 'name:tag', got {self.tag!r}")
-        if len(self.digest) != 64 or any(c not in "0123456789abcdef" for c in self.digest):
+        if not _is_hex64(self.digest):
             raise ModelPinError(f"{self.tag}: digest must be 64 lowercase hex characters")
         if self.size_bytes <= 0:
             raise ModelPinError(f"{self.tag}: size_bytes must be > 0")
+
+
+def derive_request(pin: ModelPin) -> dict[str, Any]:
+    """``POST /api/create`` body that builds ``pin.tag`` from its base model's blob.
+
+    The file key is fixed (``model.gguf``) because Ollama records it in the manifest, so it is part of
+    the digest the pin checks.
+    """
+    if pin.derive is None:
+        raise ModelPinError(f"{pin.tag} has no derive recipe")
+    d = pin.derive
+    return {
+        "model": pin.tag,
+        "files": {"model.gguf": d.model_blob},
+        "template": d.template,
+        "renderer": d.renderer,
+        "parser": d.parser,
+        "parameters": dict(d.parameters),
+        "stream": False,
+    }
+
+
+def _parse_derive(tag: str, raw: object) -> DerivedModel | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, Mapping):
+        raise ModelPinError(f"models.{tag}.derive must be a mapping")
+    try:
+        params = raw.get("parameters", {})
+        if not isinstance(params, Mapping) or not all(
+            isinstance(v, (int, float, str)) and not isinstance(v, bool) for v in params.values()
+        ):
+            raise ModelPinError(f"models.{tag}.derive.parameters must map names to numbers or strings")
+        return DerivedModel(
+            base=str(raw["base"]),
+            model_blob=str(raw["model_blob"]),
+            template=str(raw["template"]),
+            renderer=str(raw["renderer"]),
+            parser=str(raw["parser"]),
+            parameters={str(k): v for k, v in params.items()},
+        )
+    except KeyError as exc:
+        raise ModelPinError(f"models.{tag}.derive is missing {exc}") from exc
 
 
 @dataclass(frozen=True)
@@ -146,9 +216,14 @@ def pins_from_mapping(raw: Mapping[str, Any]) -> LlmPins:
         size = spec.get("size_bytes")
         if not isinstance(size, int) or isinstance(size, bool):
             raise ModelPinError(f"models.{tag}.size_bytes must be an integer")
-        pins[str(tag)] = ModelPin(str(tag), str(spec.get("digest", "")), size, think)
+        pins[str(tag)] = ModelPin(
+            str(tag), str(spec.get("digest", "")), size, think, _parse_derive(str(tag), spec.get("derive"))
+        )
     if active not in pins:
         raise ModelPinError(f"active model {active!r} is not in models")
+    for pin in pins.values():
+        if pin.derive is not None and (pin.derive.base not in pins or pins[pin.derive.base].derive is not None):
+            raise ModelPinError(f"{pin.tag}: derive.base {pin.derive.base!r} must be a pinned, non-derived model")
     return LlmPins(str(provider), base_url.rstrip("/"), str(active), pins)
 
 
@@ -262,6 +337,16 @@ class OllamaProvider:
                 f"{self.pin.tag}: installed digest {digest[:12]} differs from the pin {self.pin.digest[:12]}; refusing"
             )
         self._verified = True
+
+    def create_derived(self) -> None:
+        """Build a derived pin's tag on the server (``derive_request``), then verify its digest.
+
+        The base model must already be installed (its blob is reused, nothing is downloaded).
+        """
+        reply = self._request("POST", "/api/create", derive_request(self.pin))
+        if reply.get("status") != "success":
+            raise LlmRequestError(f"/api/create for {self.pin.tag} did not succeed: {dict(reply)!r}"[:300])
+        self.verify()
 
     def request_body(self, messages: Sequence[Message]) -> dict[str, Any]:
         body: dict[str, Any] = {

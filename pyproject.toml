@@ -32,6 +32,8 @@ where = ["src"]
 [tool.setuptools.package-data]
 # SQL generator prompt, value hints and few-shot pool (T-035) are read at runtime from the package.
 "opsatlas.sql" = ["examples.jsonl", "prompts/*.txt", "prompts/*.yaml"]
+# Laptop check input (prompts for 20 golden questions, pins, options); built by opsatlas.tools.laptop_snapshot.
+"opsatlas.tools" = ["laptop_snapshot.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

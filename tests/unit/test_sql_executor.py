@@ -258,3 +258,27 @@ def test_rendered_escape_string_runs_as_one_statement(sessions: dict[str, psycop
     q = _approve("support_agent", "SELECT count(*) AS n FROM tickets WHERE subject = E'x\\'; SET x=1; --'")
     res = execute(sessions["sa_pay_01"], q, PERSONAS["sa_pay_01"], LIMITS)
     assert res.kind == ResultKind.OK and res.rows == ((0,),)
+
+
+def test_multi_statement_string_is_rejected_by_postgres(sessions: dict[str, psycopg.Connection[Any]]) -> None:
+    """F2: even without the guard, a stacked statement never runs (extended protocol, SQLSTATE 42601)."""
+    p, conn = PERSONAS["sa_pay_01"], sessions["sa_pay_01"]
+    res = _run_sql(conn, "SELECT 1 AS a; SELECT set_config('app.team_id', 'tm_sup_identity', false)", p, LIMITS)
+    assert res.kind == ResultKind.ERROR and res.sqlstate == "42601"
+    assert conn.execute("SELECT current_setting('app.team_id')").fetchone() == (p.team_id,)
+    conn.rollback()
+    assert _run_sql(conn, "SELECT 1 AS a", p, LIMITS).rows == ((1,),)  # the session stays usable
+
+
+def test_percent_signs_are_not_placeholders(sessions: dict[str, psycopg.Connection[Any]]) -> None:
+    res = _run_sql(
+        sessions["fin_01"], "SELECT count(*) AS n FROM budgets WHERE category LIKE '%x%'", PERSONAS["fin_01"], LIMITS
+    )
+    assert res.kind == ResultKind.OK and res.columns == ("n",)
+
+
+def test_same_text_twice_reuses_the_prepared_statement(sessions: dict[str, psycopg.Connection[Any]]) -> None:
+    p, conn = PERSONAS["fin_01"], sessions["fin_01"]
+    first = _run_sql(conn, "SELECT count(*) AS n FROM budgets", p, LIMITS)
+    second = _run_sql(conn, "SELECT count(*) AS n FROM budgets", p, LIMITS)
+    assert first.kind == second.kind == ResultKind.OK and first.rows == second.rows

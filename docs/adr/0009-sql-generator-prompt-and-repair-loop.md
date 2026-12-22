@@ -72,3 +72,47 @@ A query mixing a hidden and an invented name is a refusal. The policy-group test
 
 ## Evidence
 Developer smoke in the T-035/T-036 handoffs; scored accuracy at N=0/1/2 in T-037 (tester).
+
+## Addendum 2026-12-22: post-refusal reasoning (review test-step3-r1 F4)
+
+Context: in the bake-off qwen3.5:4b hit `num_predict` (384) on 6 attempts (SQL-057, 076, 113 x2, 114,
+115): five replies start `CANNOT_ANSWER: ...`, then reason, reconsider and sometimes begin a query;
+`extract_sql` let the leading refusal win. Thinking was really off (ADR 0008 addendum): the reasoning
+is in the answer text.
+
+Reply-length evidence (all attempts, eval/reports/step3-runs/*-n2.jsonl): qwen3.5:4b p50 60 / p95 186
+tokens, longest uncapped reply 202, 6/130 at the cap; qwen2.5-coder p95 136, max 269; phi4-mini p95
+178, max 375. With the old prompt and `num_predict` 1024 on the five F4 items (LLM only), SQL-076 still
+ran to 1,024 tokens (150.9 s) without an answer, and two others ended in a refusal. A larger cap buys
+latency, not answers, so **`num_predict` stays 384**.
+
+Options: (a) raise `num_predict`; (b) a stop sequence (none is safe: a SQL block may contain blank lines
+and any marker after `CANNOT_ANSWER` also cuts legitimate replies); (c) tighten the output contract and
+make extraction prefer a finished query.
+
+Choice: (c).
+- Prompt: `2. a single line: CANNOT_ANSWER: <reason in at most 15 words>` and `Write nothing after the
+  code block or the CANNOT_ANSWER line.` A stricter variant ("Decide first ... no reasoning, no second
+  thoughts") was measured and rejected: on the 7 F4/false-refusal items it produced a query on 1/7
+  (the model refuses decisively instead of working it out), the chosen text on 5/7 with 0 at the cap,
+  the old text on 2/7 (five of the seven run with `num_predict` 1024; one runaway). LLM-only runs on the
+  laptop-snapshot prompts, qwen3.5:4b-text (byte-identical replies to qwen3.5:4b, ADR 0008 addendum).
+- Extraction precedence (generator docstring): `<think>` blocks removed and an unterminated `<think>`
+  drops the rest; the LAST closed fence holding a query wins, also after a leading refusal; then a
+  leading refusal (beats a non-query fence and a fence cut off by the cap); then the old fallbacks.
+  Choosing a query over a retracted refusal never widens access: the guard and the database decide.
+
+Smoke (2026-12-22, VM CPU, `python3 -m opsatlas.sql.predict --model qwen3.5:4b --max-repairs 2`, the 20
+laptop-check items plus the other 15 unanswerable golden items, scored with eval/sql_eval.item_correct),
+compared with the same 35 items of eval/reports/step3-runs/qwen3.5-4b-n2.jsonl:
+
+| | answerable correct (17) | unanswerable refused (18) | false refusals | attempts at the cap | p50 / p95 s |
+|---|---|---|---|---|---|
+| bake-off run | 3 | 14 | 7 | 6 | 13.5 / 57.5 |
+| after F4 | 3 | 14 | 3 | 0 | 14.9 / 40.3 |
+
+SQL-057, 076 and 105 now answer instead of refusing, but not yet correctly under the strict scorer
+(057 returns 2 of the label's 3 columns; 076 and 105 row counts differ); SQL-114 now writes a CTE
+named `budgets` and is `blocked` (cte_shadows_table) instead of refused. The prompt applies to every
+item, so the effect on the other 85 answerable items is unmeasured: a full 120-item re-run is needed
+before any accuracy claim (tester, T-037 runner).

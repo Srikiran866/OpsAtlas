@@ -14,9 +14,22 @@ Message layout (system, few-shot turns, question) keeps the role-specific prefix
 questions so the runtime can reuse its prompt cache. The schema lists the linked tables in catalog
 order, not rank order, for the same reason.
 
-``extract_sql`` turns a model reply into SQL, a refusal, or "no SQL" (code fences, a leading
-``CANNOT_ANSWER``, ``<think>`` blocks and a trailing semicolon are handled). It never edits the SQL
-otherwise: comments and other rule breaks are left for the guard to reject, so the repair loop sees them.
+``extract_sql`` turns a model reply into SQL, a refusal, or "no SQL". Precedence (review test-step3-r1 F4):
+
+1. ``<think>...</think>`` blocks are removed; an unterminated ``<think>`` drops everything after it
+   (reasoning cut off by the token cap is not an answer);
+2. the LAST complete (closed) code fence holding a query (WITH/SELECT) wins, even after a leading
+   ``CANNOT_ANSWER``: a model that refuses, reconsiders and then writes a finished query has answered
+   with the query (qwen3.5:4b did this on 5 of its 16 false refusals in the bake-off). The guard and
+   the database still decide whether it may run, so this never widens access;
+3. a leading ``CANNOT_ANSWER`` (a refusal beats a non-query fence such as DELETE and a fence cut off by
+   the token cap);
+4. the last closed fence tagged as SQL (or untagged) with other content, e.g. a DELETE, for the guard
+   to reject with a reason; then a query in an unterminated fence; then a ``CANNOT_ANSWER`` anywhere;
+   then an unfenced query up to the first blank line.
+
+It never edits the SQL beyond trimming fences and a trailing semicolon: comments and other rule breaks
+are left for the guard to reject, so the repair loop sees them.
 """
 
 from __future__ import annotations
@@ -86,22 +99,32 @@ def _clean_reason(reason: str) -> str:
     return line.strip(" *_`\"'.") or "no reason given"
 
 
+def _strip_thinking(text: str) -> str:
+    body = _THINK.sub("", text)
+    low = body.lower()
+    if "</think>" in low:  # closing tag without its opening tag: keep only what follows it
+        body = body[low.rfind("</think>") + len("</think>") :]
+        low = body.lower()
+    if "<think>" in low:  # opening tag never closed: the rest is unfinished reasoning
+        body = body[: low.find("<think>")]
+    return body
+
+
 def extract_sql(text: str) -> Extracted:
     """Parse a model reply; see the module docstring for the precedence rules."""
-    body = _THINK.sub("", text)
-    if "</think>" in body.lower():  # unclosed opening tag: keep only what follows the close tag
-        body = body[body.lower().rfind("</think>") + len("</think>") :]
+    body = _strip_thinking(text)
+    fences = [(lang.lower(), code) for lang, code in _FENCE.findall(body)]
+    queries = [code for _, code in fences if _QUERY_START.match(code)]
+    if queries:
+        return Extracted(GenerationKind.SQL, sql=_clean_sql(queries[-1]))
     if m := _LEADING_REFUSAL.match(body):
         return Extracted(GenerationKind.CANNOT_ANSWER, reason=_clean_reason(m.group(1)))
-    fences = [(lang.lower(), code) for lang, code in _FENCE.findall(body)]
-    if not fences and (m2 := _OPEN_FENCE.search(body)):
-        fences = [(m2.group(1).lower(), m2.group(2))]  # reply cut off before the closing fence
-    for _, code in fences:
-        if _QUERY_START.match(code):
-            return Extracted(GenerationKind.SQL, sql=_clean_sql(code))
-    for lang, code in fences:
-        if lang in _SQL_LANGS and code.strip() and CANNOT_ANSWER not in code:
-            return Extracted(GenerationKind.SQL, sql=_clean_sql(code))  # e.g. a DELETE: the guard decides
+    other = [code for lang, code in fences if lang in _SQL_LANGS and code.strip() and CANNOT_ANSWER not in code]
+    if other:
+        return Extracted(GenerationKind.SQL, sql=_clean_sql(other[-1]))  # e.g. a DELETE: the guard decides
+    tail = body[body.rfind("```") :] if fences else body  # text after the last closed fence
+    if (m2 := _OPEN_FENCE.search(tail)) and _QUERY_START.match(m2.group(2)):
+        return Extracted(GenerationKind.SQL, sql=_clean_sql(m2.group(2)))  # reply cut off before the closing fence
     if m3 := _ANY_REFUSAL.search(body):
         return Extracted(GenerationKind.CANNOT_ANSWER, reason=_clean_reason(m3.group(1)))
     if m4 := _BARE_QUERY.search(body):

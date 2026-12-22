@@ -10,7 +10,9 @@ and row-level security decide what the persona sees. Per query:
 3. re-check inside that transaction: the login is not a superuser / BYPASSRLS member, it is the
    persona's own login role, and ``app.user_id`` / ``app.team_id`` hold the persona's values;
    otherwise ``UnsafeConnectionError`` is raised and nothing runs;
-4. run the SQL, fetch at most ``row_cap + 1`` rows (``truncated`` flags the extra row), roll back.
+4. run the SQL with the extended query protocol (``prepare=True``), so PostgreSQL rejects a string with
+   more than one command even if one ever got past the guard; fetch at most ``row_cap + 1`` rows
+   (``truncated`` flags the extra row), roll back.
 
 Results are typed (``ResultKind``): ``ok``, ``no_data`` (zero rows), ``not_allowed`` (SQLSTATE 42501),
 ``timeout`` (57014), ``error`` (any other database error, with SQLSTATE and message).
@@ -140,7 +142,11 @@ def _run_sql(conn: psycopg.Connection[Any], sql: str, persona: PersonaContext, l
             )
             verify_connection(conn, persona)
             with conn.cursor() as cur:
-                cur.execute(sql)
+                # prepare=True sends the text through the extended query protocol (Parse/Bind/Execute),
+                # where PostgreSQL itself rejects a string holding more than one command (42601). The
+                # guard already allows exactly one statement; this is the second, independent stop
+                # (review test-step3-r1 F2, ADR 0007).
+                cur.execute(sql, prepare=True)
                 columns = tuple(d.name for d in cur.description or ())
                 fetched = cur.fetchmany(limits.row_cap + 1) if cur.description else []
     except errors.InsufficientPrivilege as exc:

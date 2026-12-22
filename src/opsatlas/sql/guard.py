@@ -22,7 +22,10 @@ Catalog failures come in two kinds the repair loop must tell apart (ADR 0006, AD
 * ``unknown_table`` / ``unknown_column``: the name exists in NO table of the schema contract (an invented
   name or a wrong alias). Repairable; the detail is fed back to the model, so it is built only from
   names the model wrote that exist nowhere and from the role's OWN catalog, never from hidden names.
-  When a query mixes an unknown name with anything that could be hidden, the refusal wins.
+  When a query mixes an unknown name with anything that could be hidden in what it reads, the refusal
+  wins.
+* ``star_over_hidden_columns``: a ``*`` expands over a base table with columns hidden from the role.
+  Repairable: the message lists that table's visible columns (the role's own catalog only).
 
 The schema contract (``all_tables``) is read from roles.yaml by the app, not from a superuser
 connection, and is used only for this classification; it never reaches a prompt.
@@ -44,6 +47,7 @@ from sqlglot.dialects.postgres import Postgres
 from sqlglot.errors import OptimizeError, SqlglotError
 from sqlglot.optimizer.normalize_identifiers import normalize_identifiers
 from sqlglot.optimizer.qualify import qualify
+from sqlglot.optimizer.scope import traverse_scope
 from sqlglot.tokenizer_core import TokenType
 
 from opsatlas.config import SqlConfig
@@ -74,6 +78,7 @@ class Reason(StrEnum):
     COLUMN_NOT_IN_CATALOG = "column_not_in_catalog"
     UNKNOWN_TABLE = "unknown_table"
     UNKNOWN_COLUMN = "unknown_column"
+    STAR_OVER_HIDDEN_COLUMNS = "star_over_hidden_columns"
     CTE_SHADOWS_TABLE = "cte_shadows_table"
     CONSTANT_PREDICATE = "constant_predicate"
 
@@ -214,11 +219,9 @@ class SqlGuard:
             t for t in catalog.tables if catalog.tables[t].column_names != self.all_tables.get(t, frozenset())
         )
         # Classification only (never rendered into a prompt): which names exist but are hidden.
-        visible = {c for t in catalog.tables.values() for c in t.column_names}
         self._schema_columns = frozenset().union(*self.all_tables.values()) | SYSTEM_COLUMNS
         self._existing_tables = frozenset(self.all_tables) | APP_RELATIONS
         self._hidden_tables = self._existing_tables - frozenset(catalog.tables)
-        self._hidden_names = (self._schema_columns - visible) | self._hidden_tables
         self._hidden_by_table = {
             t: cols - catalog.tables[t].column_names if t in catalog.tables else cols
             for t, cols in self.all_tables.items()
@@ -365,12 +368,10 @@ class SqlGuard:
             if col.name in output_aliases and not _in_projection(col):
                 continue  # ORDER BY / GROUP BY / HAVING use of an output alias, e.g. ORDER BY tickets
             out.append(Violation(Reason.COLUMN_NOT_IN_CATALOG, f"whole-row reference {col.name!r}"))
-        stars = [s for s in tree.find_all(exp.Star) if not isinstance(s.parent, exp.Count)]
-        partial = sorted(self._partial & {t.name for t in tree.find_all(exp.Table)})
-        if stars and partial:
-            out.append(Violation(Reason.COLUMN_NOT_IN_CATALOG, f"SELECT * over partly hidden table(s) {partial}"))
         if out:
             return out
+        if star_tables := self._stars_reaching_hidden_columns(tree):
+            return [Violation(Reason.STAR_OVER_HIDDEN_COLUMNS, self._star_detail(star_tables))]
         try:
             qualify(
                 tree.copy(),
@@ -383,6 +384,50 @@ class SqlGuard:
             out.append(self._classify_unresolved(tree, exc))
         return out
 
+    # -- stars ------------------------------------------------------------------------------------
+    def _stars_reaching_hidden_columns(self, tree: exp.Expr) -> list[str]:
+        """Partly hidden base tables that a ``*`` / ``t.*`` expands over (review test-step3-r1 F1).
+
+        A star expands over the sources of its own SELECT only. A source that is a derived table or a
+        CTE has an explicit column list (its own stars are checked where they stand), so a star over it
+        never reaches a hidden column. Only a star whose SELECT reads a partly hidden BASE table is
+        reported. Fails closed: if the scope of a star cannot be determined, every partly hidden table
+        in the query counts as reached.
+        """
+        stars = [s for s in tree.find_all(exp.Star) if not isinstance(s.parent, exp.Count)]
+        if not stars:
+            return []
+        everywhere = self._partial & {t.name for t in tree.find_all(exp.Table) if isinstance(t.this, exp.Identifier)}
+        try:
+            scopes = {id(sc.expression): sc for sc in traverse_scope(tree)}
+        except (OptimizeError, SqlglotError):
+            return sorted(everywhere)
+        reached: set[str] = set()
+        for star in stars:
+            select = star.find_ancestor(exp.Select)
+            scope = scopes.get(id(select)) if select is not None else None
+            if scope is None:
+                reached |= everywhere
+                continue
+            qualifier = star.parent.table if isinstance(star.parent, exp.Column) else ""
+            if qualifier:
+                if qualifier not in scope.sources:
+                    reached |= everywhere
+                    continue
+                sources = [scope.sources[qualifier]]
+            else:
+                sources = list(scope.sources.values())
+            for src in sources:
+                if isinstance(src, exp.Table) and isinstance(src.this, exp.Identifier) and src.name in self._partial:
+                    reached.add(src.name)
+        return sorted(reached)
+
+    def _star_detail(self, tables: list[str]) -> str:
+        """Repair text built from the role's own catalog only: the tables and their visible columns."""
+        listing = "; ".join(f"{t}({', '.join(c.name for c in self.catalog.tables[t].columns)})" for t in tables)
+        names = ", ".join(tables)
+        return f"* would read columns this role cannot see in {names}; name the columns. Columns you can use: {listing}"
+
     # -- unknown vs hidden ------------------------------------------------------------------------
     def _unknown_table_detail(self, name: str) -> str:
         """Repair text for an invented table: the name the model wrote plus the role's own tables."""
@@ -393,8 +438,14 @@ class SqlGuard:
         """A column that did not resolve against the role catalog: hidden (refusal) or unknown (repair).
 
         Hidden if the query resolves against the full schema contract (so every name exists), or if any
-        column name / qualifier it uses is hidden from the role: hidden in every table, a hidden table's
-        name, a system column, or hidden in one of the base tables the query reads. Otherwise unknown.
+        column name / qualifier it uses is a hidden table's name, a system column, or a column hidden
+        from the role in one of the base tables the query reads. Otherwise unknown (repairable).
+
+        A name that exists only as a hidden column of a table the query does NOT read is unknown, not
+        hidden (review test-step3-r1 F3, ADR 0006 addendum): every table the query reads is visible to
+        the role (``_check_tables`` ran first) and the name is in none of them, hidden or not, so the
+        model invented a column on a visible table. The repair text lists only names that exist nowhere
+        and the role's own columns, so the hidden name is not sent back.
         """
         hidden = Violation(Reason.COLUMN_NOT_IN_CATALOG, _short(exc))
         try:
@@ -410,7 +461,7 @@ class SqlGuard:
             pass
         columns = list(tree.find_all(exp.Column))
         base = {t.name for t in tree.find_all(exp.Table) if isinstance(t.this, exp.Identifier)}
-        suspect = set(self._hidden_names)
+        suspect = set(SYSTEM_COLUMNS | self._hidden_tables)
         for t in base:
             suspect |= self._hidden_by_table.get(t, frozenset())
         used = {c.name for c in columns} | {c.table for c in columns if c.table}

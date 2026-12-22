@@ -239,7 +239,11 @@ def test_repair_message_never_names_a_hidden_object(role: str) -> None:
     persona = PersonaContext(f"{role}_01", "EMP-0001", role, "tm_x", f"login_{role}")
     probes = ["SELECT count(*) FROM payroll_v2", "SELECT zz.bogus FROM " + cat.table_names()[0] + " t"]
     probes += [f"SELECT nps_score_x FROM {t}" for t in cat.table_names()]
+    probes += [f"SELECT * FROM {t}" for t in sorted(guard(role)._partial)]  # F1
+    full = all_table_columns(roles_raw())
     hidden = _hidden(role)
+    unread = sorted(c for c in hidden & frozenset().union(*full.values()) if c not in SYSTEM_COLUMNS)
+    probes += [f"SELECT {c} FROM {t}" for c in unread for t in cat.table_names() if c not in full[t]][:40]  # F3
     for sql in probes:
         fake = FakeProvider([f"```sql\n{sql}\n```", "CANNOT_ANSWER: done"])
         gen = SqlGenerator(fake, allowed_functions=sql_cfg().allowed_functions)
@@ -250,6 +254,26 @@ def test_repair_message_never_names_a_hidden_object(role: str) -> None:
         assert res.attempts[0].repairable and len(fake.calls) == 2, (sql, res.attempts[0].guard_reasons)
         feedback = fake.calls[1][-1].content
         assert set(_IDENT.findall(feedback)) & hidden == set(), (role, sql, feedback)
+
+
+def test_star_over_partly_hidden_table_is_repaired_with_visible_columns() -> None:
+    """F1: support_agent sees teams(kind, name, team_id) only; SELECT * is repaired, not refused."""
+    res, fake, _ = run(["```sql\nSELECT * FROM teams\n```", GOOD], [OK_RESULT])
+    assert res.status is ToolStatus.OK and res.repairs_used == 1
+    assert res.attempts[0].guard_reasons == ("star_over_hidden_columns",) and res.attempts[0].repairable
+    assert "Columns you can use: teams(kind, name, team_id)" in fake.calls[1][-1].content
+
+
+def test_star_over_derived_table_runs_first_time() -> None:
+    res, fake, ex = run(["```sql\nSELECT * FROM (SELECT name FROM teams) s\n```"], [OK_RESULT])
+    assert res.status is ToolStatus.OK and len(fake.calls) == 1 and len(ex.queries) == 1
+
+
+def test_name_hidden_only_in_an_unread_table_is_repaired() -> None:
+    """F3: salary exists only in employees, hidden from support_agent; on tickets it is an invented column."""
+    res, fake, _ = run(["```sql\nSELECT salary FROM tickets\n```", GOOD], [OK_RESULT])
+    assert res.status is ToolStatus.OK and res.attempts[0].guard_reasons == ("unknown_column",)
+    assert "salary" not in fake.calls[1][-1].content
 
 
 def test_catalog_reason_wins_over_a_repairable_one() -> None:

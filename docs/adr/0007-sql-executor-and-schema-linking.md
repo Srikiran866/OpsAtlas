@@ -59,3 +59,20 @@ Decisions and alternatives:
 ## Evidence
 tests/unit/test_sql_catalog.py, test_sql_linker.py, test_sql_executor.py; T-031 / T-033 handoffs.
 The tester's scored linking and executor reports replace the developer smoke as threshold evidence.
+
+## Addendum 2026-12-22: review test-step3-r1 F2, multi-statement strings (developer)
+Context: `cur.execute(sql)` used the simple query protocol, which runs every statement in a string; the
+guard (exactly one statement, fixed-point rendering) was the only stop.
+Options: (a) keep relying on the guard; (b) split/inspect the string again in the executor; (c) send
+the text through the extended query protocol, where PostgreSQL itself refuses more than one command.
+Choice: (c), `cur.execute(sql, prepare=True)`. It is an independent check by the server's own parser,
+needs no SQL parsing in the executor, and `%` in the SQL is not treated as a placeholder (no params).
+Consequence: a stacked string reaching `_run_sql` returns `error` with SQLSTATE 42601 ("cannot insert
+multiple commands into a prepared statement") and nothing runs; psycopg keeps up to 100 prepared
+statements per connection (its default cache), released when the connection closes.
+Evidence: tests/unit/test_sql_executor.py (`test_multi_statement_string_is_rejected_by_postgres`: 42601,
+`app.team_id` unchanged, session reusable; `%` literal; repeated text). Cost, 102 answerable golden
+expected_sql x 3 runs per mode on the persona sessions: simple protocol p50 1.05 / p95 4.81 ms, prepared
+p50 1.19 / p95 4.98 ms (+0.14 ms p50). The tester's
+`test_known_gap_executor_runs_stacked_statements_without_guard` now fails as the review predicted and
+should be inverted.
