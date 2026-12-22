@@ -1,7 +1,7 @@
 ---
 id: APR-006
 gate: G2
-status: pending
+status: approved
 requested_by: manager
 blocks: [T-019, T-020]
 ---
@@ -26,3 +26,5 @@ Paired recall@5 difference MiniLM vs arctic: 0.000 [-0.047, +0.047]. Paired sect
 Option 1. The pre-set rule only looked at recall@5; section recall finds the right part of the doc, which the Step 4 composer needs for citations, and the difference is statistically significant. 13 ms is negligible next to an LLM call. Rule refinement for future bake-offs: break ties on recall@5 with the next metric that differs significantly before falling back to speed.
 
 ## Human response
+
+Approved by kiran on 2026-12-22 (decision card): arctic-embed-s.
