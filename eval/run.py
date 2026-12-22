@@ -215,6 +215,10 @@ def run_eval(system: str, datasets: list[str], subset: str | None = None, with_p
             # T-017 review F3: how often the dense exact-scan fallback fired (None if the system has no such counter).
             "fallbacks": getattr(retriever, "fallbacks", None),
             "retriever_queries": getattr(retriever, "queries", None),
+            # T-020: queries cut at retrieval.max_query_chars, and queries the cross-encoder scored
+            # (None if the system has no such counter).
+            "truncated_queries": getattr(retriever, "truncated_queries", None),
+            "reranked_queries": getattr(retriever, "reranked_queries", None),
             "wall_s_since_start": round(time.perf_counter() - _T_START, 4),
         },
     }
@@ -253,7 +257,8 @@ def to_markdown(rep: dict[str, Any]) -> str:
             L.append(f"| {k} | {_fmt_ci(m[k])} |")
     L += [f"| latency p50 / p95 (ms) | {rt['latency_ms']['p50']} / {rt['latency_ms']['p95']} |",
           f"| peak RSS (MB, whole process) | {rt['peak_rss_mb']} |",
-          f"| dense exact-scan fallbacks / queries | {rt.get('fallbacks')} / {rt.get('retriever_queries')} |", ""]
+          f"| dense exact-scan fallbacks / queries | {rt.get('fallbacks')} / {rt.get('retriever_queries')} |",
+          f"| truncated queries / reranked queries | {rt.get('truncated_queries')} / {rt.get('reranked_queries')} |", ""]
     if rep["reference"]:
         L += ["## Reference values for this system", "", "```json", json.dumps(rep["reference"], indent=2), "```", ""]
     if rep["leaks"]:

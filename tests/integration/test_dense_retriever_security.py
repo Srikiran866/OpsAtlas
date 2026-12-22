@@ -76,7 +76,7 @@ def test_results_visible_full_k_and_fallback_contained(store: dict[str, Any], re
         for c in out:
             assert store["doc_of"][c.chunk_id] == c.doc_id
             assert d.visible(pid, corpus[c.doc_id]["meta"]), f"{pid} got hidden {c.doc_id} for {q!r}"
-        conn = retriever._conns[pid]
+        conn = retriever.conns[pid]
         with conn.transaction():
             idx, ef, uid = conn.execute("SELECT current_setting('enable_indexscan'), current_setting('hnsw.ef_search'), "
                                         "current_setting('app.user_id')").fetchone()

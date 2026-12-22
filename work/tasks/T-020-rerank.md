@@ -3,7 +3,7 @@ id: T-020
 title: "Retrieval version C: hybrid + cross-encoder reranker"
 owner: developer
 step: 2
-status: review
+status: done
 depends_on: [T-019]
 needs_approval: [APR-006]
 review_round: 0

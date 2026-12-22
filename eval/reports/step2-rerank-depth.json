@@ -1,0 +1,1416 @@
+{
+ "base": "hybrid-arctic-embed-s",
+ "flips": {
+  "2026-12-22-hybrid-arctic-embed-s_rerank-msmarco-minilm-l6_30-17ebf26.json": [
+   {
+    "b_top5": [
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "RB-003::Decline code reference",
+     "POL-001::4. Chargebacks",
+     "POL-002::4. Chargebacks",
+     "POL-002::5. Merchant responsibilities"
+    ],
+    "c_top5": [
+     "FAQ-015::The merchant signals intent to move to a competitor.",
+     "RB-018::What this covers",
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities"
+    ],
+    "direction": "C gained",
+    "expected_sections": [
+     [
+      "FAQ-015",
+      "The merchant signals intent to move to a competitor."
+     ]
+    ],
+    "hazards": [
+     "paraphrase_only"
+    ],
+    "id": "GD-007",
+    "metric": "recall@5",
+    "query": "A merchant threatens to leave us for another payment provider unless we give them a discount. What am I allowed to offer?",
+    "rank_b": 7,
+    "rank_c": 1,
+    "relevant_docs": [
+     "FAQ-015"
+    ]
+   },
+   {
+    "b_top5": [
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "RB-003::Decline code reference",
+     "POL-001::4. Chargebacks",
+     "POL-002::4. Chargebacks",
+     "POL-002::5. Merchant responsibilities"
+    ],
+    "c_top5": [
+     "FAQ-015::The merchant signals intent to move to a competitor.",
+     "RB-018::What this covers",
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities"
+    ],
+    "direction": "C gained",
+    "expected_sections": [
+     [
+      "FAQ-015",
+      "The merchant signals intent to move to a competitor."
+     ]
+    ],
+    "hazards": [
+     "paraphrase_only"
+    ],
+    "id": "GD-007",
+    "metric": "section_recall@5",
+    "query": "A merchant threatens to leave us for another payment provider unless we give them a discount. What am I allowed to offer?",
+    "rank_b": 7,
+    "rank_c": 1,
+    "relevant_docs": [
+     "FAQ-015"
+    ]
+   },
+   {
+    "b_top5": [
+     "TKT-028::Agent notes",
+     "FAQ-003::How long do buyers have to send goods back?",
+     "POL-001::2. Refund window",
+     "POL-001::4. Chargebacks",
+     "RB-009::When the consignment arrives"
+    ],
+    "c_top5": [
+     "FAQ-003::How long do buyers have to send goods back?",
+     "FAQ-011::Can we extend the window for buyers to send goods back?",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities",
+     "TKT-028::Resolution"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "RB-009",
+      "Eligibility window"
+     ],
+     [
+      "RB-009",
+      "Issuing an authorisation"
+     ]
+    ],
+    "hazards": [
+     "paraphrase_only"
+    ],
+    "id": "GD-010",
+    "metric": "recall@5",
+    "query": "A buyer wants to send back a jacket. How does the merchant give them an RMA number, and how many days does the buyer have?",
+    "rank_b": 5,
+    "rank_c": 9,
+    "relevant_docs": [
+     "RB-009"
+    ]
+   },
+   {
+    "b_top5": [
+     "RB-014::Retrying after timeouts",
+     "TKT-016::Agent notes",
+     "POL-001::4. Chargebacks",
+     "POL-002::4. Chargebacks",
+     "TKT-016::TKT-012654: Customers charged twice for the same basket"
+    ],
+    "c_top5": [
+     "POL-002::4. Chargebacks",
+     "POL-001::4. Chargebacks",
+     "TKT-016::Agent notes",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "RB-014",
+      "How it works"
+     ],
+     [
+      "RB-014",
+      "PAY-4090: key reused with different parameters"
+     ]
+    ],
+    "hazards": [
+     "paraphrase_only"
+    ],
+    "id": "GD-012",
+    "metric": "recall@5",
+    "query": "A merchant's buyers got charged twice when the merchant's server retried a payment call after a timeout. How do they stop that from happening again?",
+    "rank_b": 1,
+    "rank_c": null,
+    "relevant_docs": [
+     "RB-014"
+    ]
+   },
+   {
+    "b_top5": [
+     "RB-031::Thresholds",
+     "POL-006::Our commitment to independent researchers",
+     "POL-006::What happens next",
+     "RB-017::Escalation matrix",
+     "POL-014::Requesting access"
+    ],
+    "c_top5": [
+     "POL-006::Recognition payments",
+     "POL-006::Our commitment to independent researchers",
+     "FAQ-007::Do payouts cost anything?",
+     "FAQ-008::Do payouts cost anything?",
+     "POL-014::Requesting access"
+    ],
+    "direction": "C gained",
+    "expected_sections": [
+     [
+      "POL-006",
+      "Recognition payments"
+     ]
+    ],
+    "hazards": [
+     "paraphrase_only"
+    ],
+    "id": "GD-073",
+    "metric": "section_recall@5",
+    "query": "Do we pay bug bounty rewards to outside hackers who find security holes in our systems, and how much?",
+    "rank_b": 10,
+    "rank_c": 1,
+    "relevant_docs": [
+     "POL-006"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-019::Savings initiatives included in the envelope",
+     "POL-016::Actions agreed",
+     "POL-016::Drivers",
+     "RB-039::Close calendar",
+     "POL-021::Drivers per shared service"
+    ],
+    "c_top5": [
+     "POL-019::Savings initiatives included in the envelope",
+     "POL-019::Unit cost targets",
+     "RB-008::Steps",
+     "POL-016::Actions agreed",
+     "POL-017::Notes"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "POL-021",
+      "Drivers per shared service"
+     ]
+    ],
+    "hazards": [
+     "paraphrase_only"
+    ],
+    "id": "GD-097",
+    "metric": "recall@5",
+    "query": "What allocation key do we use to split the postgres-primary bill across teams?",
+    "rank_b": 5,
+    "rank_c": 7,
+    "relevant_docs": [
+     "POL-021"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-019::Savings initiatives included in the envelope",
+     "POL-016::Actions agreed",
+     "POL-016::Drivers",
+     "RB-039::Close calendar",
+     "POL-021::Drivers per shared service"
+    ],
+    "c_top5": [
+     "POL-019::Savings initiatives included in the envelope",
+     "POL-019::Unit cost targets",
+     "RB-008::Steps",
+     "POL-016::Actions agreed",
+     "POL-017::Notes"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "POL-021",
+      "Drivers per shared service"
+     ]
+    ],
+    "hazards": [
+     "paraphrase_only"
+    ],
+    "id": "GD-097",
+    "metric": "section_recall@5",
+    "query": "What allocation key do we use to split the postgres-primary bill across teams?",
+    "rank_b": 5,
+    "rank_c": 7,
+    "relevant_docs": [
+     "POL-021"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-003::Permitted use",
+     "POL-003::Scope",
+     "POL-003::Prohibited use",
+     "RB-006::Handling API Rate Limit Errors (GW-0429)",
+     "RB-007::Handling API Rate Limit Errors (GW-0429)"
+    ],
+    "c_top5": [
+     "POL-003::Prohibited use",
+     "POL-003::Appeals",
+     "POL-003::Enforcement",
+     "POL-003::Permitted use",
+     "POL-003::Scope"
+    ],
+    "direction": "C gained",
+    "expected_sections": [
+     [
+      "POL-003",
+      "Enforcement"
+     ]
+    ],
+    "hazards": [
+     "paraphrase_only"
+    ],
+    "id": "GD-112",
+    "metric": "section_recall@5",
+    "query": "Do we ban a merchant right away if we catch them crawling other merchants' catalogues through the API?",
+    "rank_b": null,
+    "rank_c": 3,
+    "relevant_docs": [
+     "POL-003"
+    ]
+   },
+   {
+    "b_top5": [
+     "FAQ-001::Why is my payout on hold?",
+     "POL-008::Bank accounts",
+     "RB-005::Reconciling a Payout With the Payments Behind It",
+     "POL-008::Payout timing",
+     "FAQ-001::When will I receive my first payout?"
+    ],
+    "c_top5": [
+     "FAQ-010::What happens after I close my account?",
+     "POL-004::3. Retention schedule",
+     "FAQ-001::A buyer was charged but I see no order. What happened?",
+     "FAQ-001::How long do I have to refund a payment?",
+     "FAQ-001::When will I receive my first payout?"
+    ],
+    "direction": "C gained",
+    "expected_sections": [
+     [
+      "POL-004",
+      "3. Retention schedule"
+     ]
+    ],
+    "hazards": [
+     "whole_table"
+    ],
+    "id": "GD-114",
+    "metric": "recall@5",
+    "query": "How long do we keep payout and ledger entries, and what happens to them afterwards?",
+    "rank_b": null,
+    "rank_c": 2,
+    "relevant_docs": [
+     "POL-004"
+    ]
+   },
+   {
+    "b_top5": [
+     "FAQ-001::Why is my payout on hold?",
+     "POL-008::Bank accounts",
+     "RB-005::Reconciling a Payout With the Payments Behind It",
+     "POL-008::Payout timing",
+     "FAQ-001::When will I receive my first payout?"
+    ],
+    "c_top5": [
+     "FAQ-010::What happens after I close my account?",
+     "POL-004::3. Retention schedule",
+     "FAQ-001::A buyer was charged but I see no order. What happened?",
+     "FAQ-001::How long do I have to refund a payment?",
+     "FAQ-001::When will I receive my first payout?"
+    ],
+    "direction": "C gained",
+    "expected_sections": [
+     [
+      "POL-004",
+      "3. Retention schedule"
+     ]
+    ],
+    "hazards": [
+     "whole_table"
+    ],
+    "id": "GD-114",
+    "metric": "section_recall@5",
+    "query": "How long do we keep payout and ledger entries, and what happens to them afterwards?",
+    "rank_b": null,
+    "rank_c": 2,
+    "relevant_docs": [
+     "POL-004"
+    ]
+   },
+   {
+    "b_top5": [
+     "PM-001::Timeline (UTC)",
+     "RB-017::What a good escalation contains",
+     "PM-005::What merchants need to do",
+     "TKT-008::Agent notes",
+     "TKT-006::TKT-007954: Checkout failures during peak, request credit"
+    ],
+    "c_top5": [
+     "TKT-006::Agent notes",
+     "TKT-006::Resolution",
+     "TKT-008::Agent notes",
+     "POL-005::Commitment",
+     "TKT-002::Agent notes"
+    ],
+    "direction": "C gained",
+    "expected_sections": [
+     [
+      "PM-004",
+      "Summary"
+     ],
+     [
+      "POL-005",
+      "Service credit schedule"
+     ],
+     [
+      "POL-005",
+      "Commitment"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-003",
+    "metric": "recall@5",
+    "query": "Suppose the uptime probe failed for the whole outage window given in the public report on INC-0638. Which credit band would that put an Enterprise merchant in for April 2026, and how many of our merchants raised tickets about that incident?",
+    "rank_b": null,
+    "rank_c": 4,
+    "relevant_docs": [
+     "PM-004",
+     "POL-005"
+    ]
+   },
+   {
+    "b_top5": [
+     "PM-001::Timeline (UTC)",
+     "RB-017::What a good escalation contains",
+     "PM-005::What merchants need to do",
+     "TKT-008::Agent notes",
+     "TKT-006::TKT-007954: Checkout failures during peak, request credit"
+    ],
+    "c_top5": [
+     "TKT-006::Agent notes",
+     "TKT-006::Resolution",
+     "TKT-008::Agent notes",
+     "POL-005::Commitment",
+     "TKT-002::Agent notes"
+    ],
+    "direction": "C gained",
+    "expected_sections": [
+     [
+      "PM-004",
+      "Summary"
+     ],
+     [
+      "POL-005",
+      "Service credit schedule"
+     ],
+     [
+      "POL-005",
+      "Commitment"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-003",
+    "metric": "section_recall@5",
+    "query": "Suppose the uptime probe failed for the whole outage window given in the public report on INC-0638. Which credit band would that put an Enterprise merchant in for April 2026, and how many of our merchants raised tickets about that incident?",
+    "rank_b": null,
+    "rank_c": 4,
+    "relevant_docs": [
+     "PM-004",
+     "POL-005"
+    ]
+   },
+   {
+    "b_top5": [
+     "TKT-009::Agent notes",
+     "POL-008::Bank accounts",
+     "PM-005::What merchants need to do",
+     "TKT-009::TKT-009898: Payout on hold after changing bank account",
+     "FAQ-001::Why is my payout on hold?"
+    ],
+    "c_top5": [
+     "PM-005::What merchants need to do",
+     "PM-005::Impact",
+     "PM-005::What we are changing",
+     "PM-005::What happened",
+     "PM-005::Severity"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "FAQ-001",
+      "Why is my payout on hold?"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-004",
+    "metric": "recall@5",
+    "query": "How many of our payout-delay tickets opened in November 2026 are still open or pending, and how long is the payout pause when a merchant changes bank accounts?",
+    "rank_b": 1,
+    "rank_c": 7,
+    "relevant_docs": [
+     "FAQ-001",
+     "TKT-009"
+    ]
+   },
+   {
+    "b_top5": [
+     "TKT-009::Agent notes",
+     "POL-008::Bank accounts",
+     "PM-005::What merchants need to do",
+     "TKT-009::TKT-009898: Payout on hold after changing bank account",
+     "FAQ-001::Why is my payout on hold?"
+    ],
+    "c_top5": [
+     "PM-005::What merchants need to do",
+     "PM-005::Impact",
+     "PM-005::What we are changing",
+     "PM-005::What happened",
+     "PM-005::Severity"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "FAQ-001",
+      "Why is my payout on hold?"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-004",
+    "metric": "section_recall@5",
+    "query": "How many of our payout-delay tickets opened in November 2026 are still open or pending, and how long is the payout pause when a merchant changes bank accounts?",
+    "rank_b": 5,
+    "rank_c": null,
+    "relevant_docs": [
+     "FAQ-001",
+     "TKT-009"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-010::4. Postmortems",
+     "POL-012::5. Emergency changes",
+     "PM-017::Postmortem INC-0796: Fraud Screening Bypassed for 74 Minutes",
+     "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+     "PM-005::Incident Report: Payouts Delayed by One Business Day on 17 December 2025"
+    ],
+    "c_top5": [
+     "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+     "PM-005::Incident Report: Payouts Delayed by One Business Day on 17 December 2025",
+     "PM-002::Incident Report: Single Sign-On Failures on 1 January 2026",
+     "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026",
+     "PM-020::Postmortem INC-0906: Duplicate Orders During a Retry Storm"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "POL-010",
+      "4. Postmortems"
+     ],
+     [
+      "POL-010",
+      "5. Upgrading and downgrading"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-012",
+    "metric": "recall@5",
+    "query": "By what date is the postmortem for INC-0939 due under our incident policy?",
+    "rank_b": 1,
+    "rank_c": null,
+    "relevant_docs": [
+     "POL-010"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-010::4. Postmortems",
+     "POL-012::5. Emergency changes",
+     "PM-017::Postmortem INC-0796: Fraud Screening Bypassed for 74 Minutes",
+     "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+     "PM-005::Incident Report: Payouts Delayed by One Business Day on 17 December 2025"
+    ],
+    "c_top5": [
+     "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+     "PM-005::Incident Report: Payouts Delayed by One Business Day on 17 December 2025",
+     "PM-002::Incident Report: Single Sign-On Failures on 1 January 2026",
+     "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026",
+     "PM-020::Postmortem INC-0906: Duplicate Orders During a Retry Storm"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "POL-010",
+      "4. Postmortems"
+     ],
+     [
+      "POL-010",
+      "5. Upgrading and downgrading"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-012",
+    "metric": "section_recall@5",
+    "query": "By what date is the postmortem for INC-0939 due under our incident policy?",
+    "rank_b": 1,
+    "rank_c": null,
+    "relevant_docs": [
+     "POL-010"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-010::7. Paging and acknowledgement",
+     "PM-001::Timeline (UTC)",
+     "PM-015::Severity",
+     "POL-010::5. Upgrading and downgrading",
+     "PM-006::Severity"
+    ],
+    "c_top5": [
+     "PM-009::Severity",
+     "PM-006::Severity",
+     "PM-003::Severity",
+     "PM-015::Severity",
+     "PM-005::Severity"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "POL-010",
+      "7. Paging and acknowledgement"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-013",
+    "metric": "recall@5",
+    "query": "Treating the detection time as the page time, which SEV1 and SEV2 incidents in 2026 missed the acknowledgement deadline in our paging policy?",
+    "rank_b": 1,
+    "rank_c": 9,
+    "relevant_docs": [
+     "POL-010"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-010::7. Paging and acknowledgement",
+     "PM-001::Timeline (UTC)",
+     "PM-015::Severity",
+     "POL-010::5. Upgrading and downgrading",
+     "PM-006::Severity"
+    ],
+    "c_top5": [
+     "PM-009::Severity",
+     "PM-006::Severity",
+     "PM-003::Severity",
+     "PM-015::Severity",
+     "PM-005::Severity"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "POL-010",
+      "7. Paging and acknowledgement"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-013",
+    "metric": "section_recall@5",
+    "query": "Treating the detection time as the page time, which SEV1 and SEV2 incidents in 2026 missed the acknowledgement deadline in our paging policy?",
+    "rank_b": 1,
+    "rank_c": null,
+    "relevant_docs": [
+     "POL-010"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-021::Minimum recharge and rounding",
+     "POL-016::Cost by service",
+     "POL-015::Cost by service",
+     "POL-016::Drivers",
+     "POL-016::Actions agreed"
+    ],
+    "c_top5": [
+     "POL-017::Notes",
+     "POL-016::Drivers",
+     "POL-015::Drivers",
+     "POL-016::Summary",
+     "POL-015::Summary"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "POL-021",
+      "Drivers per shared service"
+     ],
+     [
+      "POL-021",
+      "Minimum recharge and rounding"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-024",
+    "metric": "recall@5",
+    "query": "What drives the postgres-primary recharge, and what was postgres-primary's September 2026 cost rounded the way recharges are rounded?",
+    "rank_b": 1,
+    "rank_c": 8,
+    "relevant_docs": [
+     "POL-021"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-021::Minimum recharge and rounding",
+     "POL-016::Cost by service",
+     "POL-015::Cost by service",
+     "POL-016::Drivers",
+     "POL-016::Actions agreed"
+    ],
+    "c_top5": [
+     "POL-017::Notes",
+     "POL-016::Drivers",
+     "POL-015::Drivers",
+     "POL-016::Summary",
+     "POL-015::Summary"
+    ],
+    "direction": "C lost",
+    "expected_sections": [
+     [
+      "POL-021",
+      "Drivers per shared service"
+     ],
+     [
+      "POL-021",
+      "Minimum recharge and rounding"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-024",
+    "metric": "section_recall@5",
+    "query": "What drives the postgres-primary recharge, and what was postgres-primary's September 2026 cost rounded the way recharges are rounded?",
+    "rank_b": 1,
+    "rank_c": 8,
+    "relevant_docs": [
+     "POL-021"
+    ]
+   },
+   {
+    "b_top5": [
+     "POL-016::Summary",
+     "POL-015::Summary",
+     "POL-019::Allocation by cost center",
+     "POL-016::Cloud Cost Report: 2026 Q3 (Final)",
+     "POL-019::Timeline"
+    ],
+    "c_top5": [
+     "POL-016::Summary",
+     "POL-015::Summary",
+     "POL-019::Contingency and reallocation rules",
+     "POL-019::Assumptions",
+     "POL-019::Total envelope"
+    ],
+    "direction": "C gained",
+    "expected_sections": [
+     [
+      "POL-019",
+      "Contingency and reallocation rules"
+     ]
+    ],
+    "hazards": [
+     "none"
+    ],
+    "id": "GX-029",
+    "metric": "section_recall@5",
+    "query": "How much of its Q2 2026 cloud infrastructure budget did Platform Engineering leave unused, and can it carry that into Q3?",
+    "rank_b": null,
+    "rank_c": 3,
+    "relevant_docs": [
+     "POL-019"
+    ]
+   }
+  ]
+ },
+ "reports": {
+  "base": "2026-12-22-hybrid-arctic-embed-s-17ebf26.json",
+  "runs": [
+   "2026-12-22-hybrid-arctic-embed-s_rerank-msmarco-minilm-l6_10-17ebf26.json",
+   "2026-12-22-hybrid-arctic-embed-s_rerank-msmarco-minilm-l6_20-17ebf26.json",
+   "2026-12-22-hybrid-arctic-embed-s_rerank-msmarco-minilm-l6_30-17ebf26.json",
+   "2026-12-22-hybrid-arctic-embed-s_rerank-msmarco-minilm-l6_50-17ebf26.json",
+   "2026-12-22-hybrid-arctic-embed-s_rerank-bge-reranker-base_10-17ebf26.json",
+   "2026-12-22-hybrid-arctic-embed-s_rerank-bge-reranker-base_30-17ebf26.json"
+  ]
+ },
+ "rows": [
+  {
+   "git_sha": "17ebf26",
+   "leaks": 0,
+   "mrr@10": 0.8512,
+   "p50_ms": 23.3144,
+   "p95_ms": 40.5499,
+   "paraphrase_only_n": 18,
+   "paraphrase_only_section_recall@5": 0.6667,
+   "peak_rss_mb": 305.9,
+   "recall@10": 0.9767,
+   "recall@5": 0.969,
+   "section_recall@5": 0.9225,
+   "system": "hybrid-arctic-embed-s"
+  },
+  {
+   "git_sha": "17ebf26",
+   "leaks": 0,
+   "mrr@10": 0.8969,
+   "p50_ms": 299.2621,
+   "p95_ms": 438.393,
+   "paraphrase_only_n": 18,
+   "paraphrase_only_section_recall@5": 0.7222,
+   "peak_rss_mb": 512.0,
+   "recall@10": 0.9767,
+   "recall@5": 0.9302,
+   "section_recall@5": 0.8992,
+   "system": "hybrid-arctic-embed-s+rerank-msmarco-minilm-l6@10",
+   "vs_base": {
+    "hazard=paraphrase_only": {
+     "mrr@10": {
+      "a_mean": 0.6431,
+      "b_mean": 0.8032,
+      "ci95": [
+       -0.0385,
+       0.3426
+      ],
+      "diff_mean": 0.1601,
+      "excludes_0": false,
+      "n": 18,
+      "share_resamples_b_better": 0.95
+     },
+     "recall@5": {
+      "a_mean": 0.8889,
+      "a_only": 3,
+      "b_mean": 0.7778,
+      "b_only": 1,
+      "ci95": [
+       -0.3333,
+       0.1111
+      ],
+      "diff_mean": -0.1111,
+      "excludes_0": false,
+      "mcnemar_p": 0.625,
+      "n": 18,
+      "share_resamples_b_better": 0.0935
+     },
+     "section_recall@5": {
+      "a_mean": 0.6667,
+      "a_only": 1,
+      "b_mean": 0.7222,
+      "b_only": 2,
+      "ci95": [
+       -0.1111,
+       0.2778
+      ],
+      "diff_mean": 0.0556,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 18,
+      "share_resamples_b_better": 0.619
+     }
+    },
+    "overall": {
+     "mrr@10": {
+      "a_mean": 0.8512,
+      "b_mean": 0.8969,
+      "ci95": [
+       -0.0054,
+       0.0947
+      ],
+      "diff_mean": 0.0457,
+      "excludes_0": false,
+      "n": 129,
+      "share_resamples_b_better": 0.9575
+     },
+     "recall@5": {
+      "a_mean": 0.969,
+      "a_only": 6,
+      "b_mean": 0.9302,
+      "b_only": 1,
+      "ci95": [
+       -0.0775,
+       0.0
+      ],
+      "diff_mean": -0.0388,
+      "excludes_0": false,
+      "mcnemar_p": 0.125,
+      "n": 129,
+      "share_resamples_b_better": 0.0065
+     },
+     "section_recall@5": {
+      "a_mean": 0.9225,
+      "a_only": 5,
+      "b_mean": 0.8992,
+      "b_only": 2,
+      "ci95": [
+       -0.062,
+       0.0155
+      ],
+      "diff_mean": -0.0233,
+      "excludes_0": false,
+      "mcnemar_p": 0.4531,
+      "n": 129,
+      "share_resamples_b_better": 0.077
+     }
+    }
+   }
+  },
+  {
+   "git_sha": "17ebf26",
+   "leaks": 0,
+   "mrr@10": 0.9033,
+   "p50_ms": 445.6642,
+   "p95_ms": 610.7835,
+   "paraphrase_only_n": 18,
+   "paraphrase_only_section_recall@5": 0.7222,
+   "peak_rss_mb": 515.6,
+   "recall@10": 0.9767,
+   "recall@5": 0.938,
+   "section_recall@5": 0.9225,
+   "system": "hybrid-arctic-embed-s+rerank-msmarco-minilm-l6@20",
+   "vs_base": {
+    "hazard=paraphrase_only": {
+     "mrr@10": {
+      "a_mean": 0.6431,
+      "b_mean": 0.7919,
+      "ci95": [
+       -0.0635,
+       0.3402
+      ],
+      "diff_mean": 0.1488,
+      "excludes_0": false,
+      "n": 18,
+      "share_resamples_b_better": 0.9255
+     },
+     "recall@5": {
+      "a_mean": 0.8889,
+      "a_only": 3,
+      "b_mean": 0.7778,
+      "b_only": 1,
+      "ci95": [
+       -0.3333,
+       0.1111
+      ],
+      "diff_mean": -0.1111,
+      "excludes_0": false,
+      "mcnemar_p": 0.625,
+      "n": 18,
+      "share_resamples_b_better": 0.0935
+     },
+     "section_recall@5": {
+      "a_mean": 0.6667,
+      "a_only": 1,
+      "b_mean": 0.7222,
+      "b_only": 2,
+      "ci95": [
+       -0.1111,
+       0.2778
+      ],
+      "diff_mean": 0.0556,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 18,
+      "share_resamples_b_better": 0.619
+     }
+    },
+    "overall": {
+     "mrr@10": {
+      "a_mean": 0.8512,
+      "b_mean": 0.9033,
+      "ci95": [
+       -0.0011,
+       0.1048
+      ],
+      "diff_mean": 0.052,
+      "excludes_0": false,
+      "n": 129,
+      "share_resamples_b_better": 0.973
+     },
+     "recall@5": {
+      "a_mean": 0.969,
+      "a_only": 7,
+      "b_mean": 0.938,
+      "b_only": 3,
+      "ci95": [
+       -0.0853,
+       0.0155
+      ],
+      "diff_mean": -0.031,
+      "excludes_0": false,
+      "mcnemar_p": 0.3438,
+      "n": 129,
+      "share_resamples_b_better": 0.069
+     },
+     "section_recall@5": {
+      "a_mean": 0.9225,
+      "a_only": 5,
+      "b_mean": 0.9225,
+      "b_only": 5,
+      "ci95": [
+       -0.0465,
+       0.0465
+      ],
+      "diff_mean": 0.0,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 129,
+      "share_resamples_b_better": 0.442
+     }
+    }
+   }
+  },
+  {
+   "git_sha": "17ebf26",
+   "leaks": 0,
+   "mrr@10": 0.899,
+   "p50_ms": 582.6537,
+   "p95_ms": 768.8806,
+   "paraphrase_only_n": 18,
+   "paraphrase_only_section_recall@5": 0.7778,
+   "peak_rss_mb": 517.5,
+   "recall@10": 0.9767,
+   "recall@5": 0.938,
+   "section_recall@5": 0.9302,
+   "system": "hybrid-arctic-embed-s+rerank-msmarco-minilm-l6@30",
+   "vs_base": {
+    "hazard=paraphrase_only": {
+     "mrr@10": {
+      "a_mean": 0.6431,
+      "b_mean": 0.7919,
+      "ci95": [
+       -0.0635,
+       0.3402
+      ],
+      "diff_mean": 0.1488,
+      "excludes_0": false,
+      "n": 18,
+      "share_resamples_b_better": 0.9255
+     },
+     "recall@5": {
+      "a_mean": 0.8889,
+      "a_only": 3,
+      "b_mean": 0.7778,
+      "b_only": 1,
+      "ci95": [
+       -0.3333,
+       0.1111
+      ],
+      "diff_mean": -0.1111,
+      "excludes_0": false,
+      "mcnemar_p": 0.625,
+      "n": 18,
+      "share_resamples_b_better": 0.0935
+     },
+     "section_recall@5": {
+      "a_mean": 0.6667,
+      "a_only": 1,
+      "b_mean": 0.7778,
+      "b_only": 3,
+      "ci95": [
+       -0.1111,
+       0.3333
+      ],
+      "diff_mean": 0.1111,
+      "excludes_0": false,
+      "mcnemar_p": 0.625,
+      "n": 18,
+      "share_resamples_b_better": 0.7875
+     }
+    },
+    "overall": {
+     "mrr@10": {
+      "a_mean": 0.8512,
+      "b_mean": 0.899,
+      "ci95": [
+       -0.0058,
+       0.0993
+      ],
+      "diff_mean": 0.0477,
+      "excludes_0": false,
+      "n": 129,
+      "share_resamples_b_better": 0.955
+     },
+     "recall@5": {
+      "a_mean": 0.969,
+      "a_only": 7,
+      "b_mean": 0.938,
+      "b_only": 3,
+      "ci95": [
+       -0.0853,
+       0.0155
+      ],
+      "diff_mean": -0.031,
+      "excludes_0": false,
+      "mcnemar_p": 0.3438,
+      "n": 129,
+      "share_resamples_b_better": 0.069
+     },
+     "section_recall@5": {
+      "a_mean": 0.9225,
+      "a_only": 5,
+      "b_mean": 0.9302,
+      "b_only": 6,
+      "ci95": [
+       -0.0388,
+       0.062
+      ],
+      "diff_mean": 0.0078,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 129,
+      "share_resamples_b_better": 0.565
+     }
+    }
+   }
+  },
+  {
+   "git_sha": "17ebf26",
+   "leaks": 0,
+   "mrr@10": 0.8981,
+   "p50_ms": 758.597,
+   "p95_ms": 959.6225,
+   "paraphrase_only_n": 18,
+   "paraphrase_only_section_recall@5": 0.7778,
+   "peak_rss_mb": 516.8,
+   "recall@10": 0.969,
+   "recall@5": 0.938,
+   "section_recall@5": 0.9302,
+   "system": "hybrid-arctic-embed-s+rerank-msmarco-minilm-l6@50",
+   "vs_base": {
+    "hazard=paraphrase_only": {
+     "mrr@10": {
+      "a_mean": 0.6431,
+      "b_mean": 0.7919,
+      "ci95": [
+       -0.0635,
+       0.3402
+      ],
+      "diff_mean": 0.1488,
+      "excludes_0": false,
+      "n": 18,
+      "share_resamples_b_better": 0.9255
+     },
+     "recall@5": {
+      "a_mean": 0.8889,
+      "a_only": 3,
+      "b_mean": 0.7778,
+      "b_only": 1,
+      "ci95": [
+       -0.3333,
+       0.1111
+      ],
+      "diff_mean": -0.1111,
+      "excludes_0": false,
+      "mcnemar_p": 0.625,
+      "n": 18,
+      "share_resamples_b_better": 0.0935
+     },
+     "section_recall@5": {
+      "a_mean": 0.6667,
+      "a_only": 1,
+      "b_mean": 0.7778,
+      "b_only": 3,
+      "ci95": [
+       -0.1111,
+       0.3333
+      ],
+      "diff_mean": 0.1111,
+      "excludes_0": false,
+      "mcnemar_p": 0.625,
+      "n": 18,
+      "share_resamples_b_better": 0.7875
+     }
+    },
+    "overall": {
+     "mrr@10": {
+      "a_mean": 0.8512,
+      "b_mean": 0.8981,
+      "ci95": [
+       -0.0075,
+       0.0989
+      ],
+      "diff_mean": 0.0469,
+      "excludes_0": false,
+      "n": 129,
+      "share_resamples_b_better": 0.9525
+     },
+     "recall@5": {
+      "a_mean": 0.969,
+      "a_only": 7,
+      "b_mean": 0.938,
+      "b_only": 3,
+      "ci95": [
+       -0.0853,
+       0.0155
+      ],
+      "diff_mean": -0.031,
+      "excludes_0": false,
+      "mcnemar_p": 0.3438,
+      "n": 129,
+      "share_resamples_b_better": 0.069
+     },
+     "section_recall@5": {
+      "a_mean": 0.9225,
+      "a_only": 5,
+      "b_mean": 0.9302,
+      "b_only": 6,
+      "ci95": [
+       -0.0388,
+       0.062
+      ],
+      "diff_mean": 0.0078,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 129,
+      "share_resamples_b_better": 0.565
+     }
+    }
+   }
+  },
+  {
+   "git_sha": "17ebf26",
+   "leaks": 0,
+   "mrr@10": 0.8846,
+   "p50_ms": 1396.3427,
+   "p95_ms": 2108.0078,
+   "paraphrase_only_n": 18,
+   "paraphrase_only_section_recall@5": 0.6667,
+   "peak_rss_mb": 2063.1,
+   "recall@10": 0.9767,
+   "recall@5": 0.9612,
+   "section_recall@5": 0.9147,
+   "system": "hybrid-arctic-embed-s+rerank-bge-reranker-base@10",
+   "vs_base": {
+    "hazard=paraphrase_only": {
+     "mrr@10": {
+      "a_mean": 0.6431,
+      "b_mean": 0.7051,
+      "ci95": [
+       -0.1172,
+       0.2429
+      ],
+      "diff_mean": 0.062,
+      "excludes_0": false,
+      "n": 18,
+      "share_resamples_b_better": 0.741
+     },
+     "recall@5": {
+      "a_mean": 0.8889,
+      "a_only": 1,
+      "b_mean": 0.8889,
+      "b_only": 1,
+      "ci95": [
+       -0.1667,
+       0.1667
+      ],
+      "diff_mean": 0.0,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 18,
+      "share_resamples_b_better": 0.362
+     },
+     "section_recall@5": {
+      "a_mean": 0.6667,
+      "a_only": 2,
+      "b_mean": 0.6667,
+      "b_only": 2,
+      "ci95": [
+       -0.2222,
+       0.2222
+      ],
+      "diff_mean": 0.0,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 18,
+      "share_resamples_b_better": 0.419
+     }
+    },
+    "overall": {
+     "mrr@10": {
+      "a_mean": 0.8512,
+      "b_mean": 0.8846,
+      "ci95": [
+       -0.0121,
+       0.0804
+      ],
+      "diff_mean": 0.0334,
+      "excludes_0": false,
+      "n": 129,
+      "share_resamples_b_better": 0.925
+     },
+     "recall@5": {
+      "a_mean": 0.969,
+      "a_only": 2,
+      "b_mean": 0.9612,
+      "b_only": 1,
+      "ci95": [
+       -0.0388,
+       0.0155
+      ],
+      "diff_mean": -0.0078,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 129,
+      "share_resamples_b_better": 0.1845
+     },
+     "section_recall@5": {
+      "a_mean": 0.9225,
+      "a_only": 3,
+      "b_mean": 0.9147,
+      "b_only": 2,
+      "ci95": [
+       -0.0388,
+       0.0233
+      ],
+      "diff_mean": -0.0078,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 129,
+      "share_resamples_b_better": 0.244
+     }
+    }
+   }
+  },
+  {
+   "git_sha": "17ebf26",
+   "leaks": 0,
+   "mrr@10": 0.8905,
+   "p50_ms": 3070.3894,
+   "p95_ms": 4226.025,
+   "paraphrase_only_n": 18,
+   "paraphrase_only_section_recall@5": 0.6667,
+   "peak_rss_mb": 2063.0,
+   "recall@10": 0.9845,
+   "recall@5": 0.9612,
+   "section_recall@5": 0.9147,
+   "system": "hybrid-arctic-embed-s+rerank-bge-reranker-base@30",
+   "vs_base": {
+    "hazard=paraphrase_only": {
+     "mrr@10": {
+      "a_mean": 0.6431,
+      "b_mean": 0.6677,
+      "ci95": [
+       -0.1629,
+       0.2171
+      ],
+      "diff_mean": 0.0246,
+      "excludes_0": false,
+      "n": 18,
+      "share_resamples_b_better": 0.6005
+     },
+     "recall@5": {
+      "a_mean": 0.8889,
+      "a_only": 2,
+      "b_mean": 0.8333,
+      "b_only": 1,
+      "ci95": [
+       -0.2778,
+       0.1111
+      ],
+      "diff_mean": -0.0556,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 18,
+      "share_resamples_b_better": 0.1925
+     },
+     "section_recall@5": {
+      "a_mean": 0.6667,
+      "a_only": 2,
+      "b_mean": 0.6667,
+      "b_only": 2,
+      "ci95": [
+       -0.2222,
+       0.2222
+      ],
+      "diff_mean": 0.0,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 18,
+      "share_resamples_b_better": 0.419
+     }
+    },
+    "overall": {
+     "mrr@10": {
+      "a_mean": 0.8512,
+      "b_mean": 0.8905,
+      "ci95": [
+       -0.0133,
+       0.092
+      ],
+      "diff_mean": 0.0392,
+      "excludes_0": false,
+      "n": 129,
+      "share_resamples_b_better": 0.931
+     },
+     "recall@5": {
+      "a_mean": 0.969,
+      "a_only": 4,
+      "b_mean": 0.9612,
+      "b_only": 3,
+      "ci95": [
+       -0.0465,
+       0.031
+      ],
+      "diff_mean": -0.0078,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 129,
+      "share_resamples_b_better": 0.2815
+     },
+     "section_recall@5": {
+      "a_mean": 0.9225,
+      "a_only": 4,
+      "b_mean": 0.9147,
+      "b_only": 3,
+      "ci95": [
+       -0.0465,
+       0.031
+      ],
+      "diff_mean": -0.0078,
+      "excludes_0": false,
+      "mcnemar_p": 1.0,
+      "n": 129,
+      "share_resamples_b_better": 0.28
+     }
+    }
+   }
+  }
+ ]
+}
