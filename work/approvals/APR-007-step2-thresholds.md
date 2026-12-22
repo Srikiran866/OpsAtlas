@@ -1,7 +1,7 @@
 ---
 id: APR-007
 gate: G2
-status: pending
+status: approved
 requested_by: manager
 blocks: [Step 3 start]
 ---
@@ -15,3 +15,5 @@ Mark the Step 2 threshold values final or provisional, per the evidence table in
 - Caveat: retrieval.* were chosen on the eval set. The sensitivity grid shows a plateau, so the overfitting risk is low, and Step 4's end-to-end eval re-checks it.
 
 ## Human response
+
+Approved by kiran on 2026-12-22 (decision card: Approve and start Step 3).

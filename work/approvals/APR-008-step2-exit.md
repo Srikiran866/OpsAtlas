@@ -1,7 +1,7 @@
 ---
 id: APR-008
 gate: G3
-status: pending
+status: approved
 requested_by: manager
 blocks: [Step 3]
 ---
@@ -16,3 +16,5 @@ Accept the Step 2 exit report eval/reports/step2-report.md and start Step 3 (Tex
 - Depends on APR-006 (embedding model) and APR-007 (thresholds).
 
 ## Human response
+
+Approved by kiran on 2026-12-22 (decision card: Approve and start Step 3).
