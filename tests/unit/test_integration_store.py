@@ -74,9 +74,22 @@ def loaded(
 ) -> Iterator[list[Chunk]]:
     init_schema(owner, CFG)
     check_embedding_dim(owner, CFG)
+    # Loading corpus + planted changes 2 corpus chunks (FAQ-001 title, TKT-050 "Related"), which
+    # resets their embeddings; keep the T-017 vectors and restore them for unchanged content.
+    saved = owner.execute(
+        "SELECT chunk_id, content_sha256, embedding::text, embedding_model FROM docs.chunks WHERE embedding IS NOT NULL"
+    ).fetchall()
+    owner.commit()
     load_rows(owner, _rows(all_chunks))
     yield all_chunks
     load_rows(owner, _rows(corpus_chunks))
+    with owner.cursor() as cur:
+        cur.executemany(
+            "UPDATE docs.chunks SET embedding = %s::vector, embedding_model = %s "
+            "WHERE chunk_id = %s AND content_sha256 = %s AND embedding IS NULL",
+            [(emb, model, cid, sha) for cid, sha, emb, model in saved],
+        )
+    owner.commit()
 
 
 def _session(persona: PersonaContext) -> psycopg.Connection[Any]:

@@ -28,11 +28,22 @@ def test_repo_store_config_is_provisional_with_rationale() -> None:
     import yaml
 
     raw = yaml.safe_load(THRESHOLDS.read_text())
-    for section in ("store", "docker"):
+    for section in ("store", "docker", "embed"):
         for key, entry in raw[section].items():
             assert entry["provisional"] is True, key
-            assert entry["evidence"] is None, key
             assert len(entry["rationale"]) > 40, key
+            if entry["evidence"] is not None:
+                assert (THRESHOLDS.parents[1] / entry["evidence"]).is_file(), key
+
+
+def test_hnsw_evidence_points_at_bench_report() -> None:
+    """T-016 review F1: every store.hnsw_* value cites the 3-seed HNSW bench."""
+    import yaml
+
+    raw = yaml.safe_load(THRESHOLDS.read_text())
+    for key in ("hnsw_m", "hnsw_ef_construction", "hnsw_ef_search"):
+        assert raw["store"][key]["evidence"] == "eval/reports/step2-hnsw-bench.md", key
+    assert "WEAK" in raw["store"]["hnsw_ef_construction"]["rationale"]
 
 
 def test_valid(tmp_path: Path) -> None:

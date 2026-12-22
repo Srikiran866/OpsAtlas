@@ -10,6 +10,10 @@ requires-python = ">=3.11"
 dependencies = [
     "PyYAML==6.0.3",
     "psycopg[binary]==3.3.10",
+    # Local CPU embeddings (T-017, APR-005): ONNX Runtime via fastembed, no PyTorch.
+    "fastembed==0.10.0",
+    "onnxruntime==1.32.0",
+    "tokenizers==0.23.3",  # imported directly for untruncated token counts (opsatlas.embed.fastembed_impl)
 ]
 
 [project.optional-dependencies]

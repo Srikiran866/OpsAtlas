@@ -79,7 +79,7 @@ MAX_PGVECTOR_INDEXED_DIM = 2000  # pgvector 0.6 HNSW/IVFFlat limit for the vecto
 
 @dataclass(frozen=True)
 class StoreConfig:
-    """Document-store settings (T-016). ``embedding_dim`` is a placeholder until T-017."""
+    """Document-store settings (T-016). ``embedding_dim`` must equal the loaded model's dim (T-017)."""
 
     embedding_dim: int
     statement_timeout_ms: int
@@ -115,3 +115,20 @@ def load_store_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> StoreConfig:
         hnsw_ef_construction=_entry_int(section, "hnsw_ef_construction", "store"),
         hnsw_ef_search=_entry_int(section, "hnsw_ef_search", "store"),
     )
+
+
+@dataclass(frozen=True)
+class EmbedConfig:
+    """Embedding runtime settings (T-017)."""
+
+    batch_size: int
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.batch_size <= 1024:
+            raise ConfigError(f"embed.batch_size must be in 1..1024, got {self.batch_size}")
+
+
+def load_embed_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> EmbedConfig:
+    """Read the ``embed`` section of the thresholds file."""
+    section = _load_section(path, "embed")
+    return EmbedConfig(batch_size=_entry_int(section, "batch_size", "embed"))

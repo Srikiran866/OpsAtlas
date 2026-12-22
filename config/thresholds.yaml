@@ -18,6 +18,11 @@ chunking:
       exceeds it, and that section is one 497-token table, which is never split. 256 also
       matches the max_seq_length of the common small CPU embedders (e.g. all-MiniLM-L6-v2),
       so chunks are not silently truncated; the true tokenizer count is measured in T-017.
+      T-017 measurement (WordPiece tokenizer shared by all three candidates, incl. [CLS]/[SEP]):
+      the words*1.3 estimate UNDER-counts tables of codes and numbers; 8 of 841 chunks exceed
+      256 real tokens (FAQ-014 table 591; POL-015/016 368, POL-020 364, RB-017 328, POL-019 297,
+      POL-017/018 264), so all-MiniLM-L6-v2 truncates 8 chunks and the 512-token models 1
+      (FAQ-014: its last 4 of 23 table rows). Revisit with the bake-off result (ADR 0003).
     evidence: null
   overlap_tokens:
     value: 32
@@ -35,9 +40,11 @@ store:
     unit: vector dimensions of docs.chunks.embedding
     provisional: true
     rationale: >
-      placeholder until T-017 picks the embedder; 384 is the output size of the small CPU
-      embedders that fit the 256-token chunk limit (e.g. all-MiniLM-L6-v2, bge-small-en-v1.5,
-      e5-small-v2). Changing it re-creates docs.chunks (the loader refuses a mismatch).
+      placeholder until T-017 picks the embedder; 384 is the output size of all three T-017
+      candidates (bge-small-en-v1.5, all-MiniLM-L6-v2, snowflake-arctic-embed-s; registry in
+      src/opsatlas/embed/registry.py, dims checked against the runtime at model load), so the
+      bake-off needs no schema change. The embed loader and the dense retriever refuse a model
+      whose dim differs from this value. Changing it re-creates docs.chunks (the loader refuses a mismatch).
       Size cost at 912 rows: 912 x (4 x 384 + 8) bytes, about 1.4 MB, negligible.
     evidence: null
   statement_timeout_ms:
@@ -57,14 +64,20 @@ store:
     rationale: >
       pgvector default. ADR 0002 bench (841 and 912 rows, dim 384, random unit vectors, 50
       queries x 9 personas under RLS): recall@10 >= 0.994 for every persona at ef_search 100;
-      index 1.7-1.8 MB. Re-measure with real embeddings in T-017.
-    evidence: null
+      index 1.7-1.8 MB. step2-hnsw-bench.md (3 seeds): m8 at ef100 loses recall (worst persona
+      0.924-0.950); m32 costs 2.5-4x build time for <= 0.006 recall. Random-vector evidence:
+      stays provisional until the bench is re-run on real embeddings (T-017 tester).
+    evidence: eval/reports/step2-hnsw-bench.md
   hnsw_ef_construction:
     value: 64
     unit: HNSW build candidate list (pgvector ef_construction)
     provisional: true
-    rationale: pgvector default; build measured at 0.25-0.39 s for 841-912 rows (ADR 0002).
-    evidence: null
+    rationale: >
+      pgvector default; build 0.18-0.30 s for 841 rows (step2-hnsw-bench.md). WEAK evidence: the
+      bench varies ef_construction together with m (32/64/128), so it only shows the pair
+      m16/efc64 is adequate, not that 64 is the right value on its own. Isolate it if the
+      real-embedding recall@10 at ef_search 100 is below 0.99.
+    evidence: eval/reports/step2-hnsw-bench.md
   hnsw_ef_search:
     value: 100
     unit: HNSW query candidate list (pgvector hnsw.ef_search), set by the search tool per query
@@ -74,7 +87,24 @@ store:
       than k rows from an ef_search of 40 (default). ADR 0002: at 40, min recall@10 0.924 and 2 of
       450 persona-queries (finance, 325-356 visible chunks) returned 9 rows instead of 10; at 100,
       min recall@10 0.994 (841 rows) / 1.000 (912 rows), no short results, p50 <= 2.2 ms.
-      Re-measure in T-017/T-018.
+      step2-hnsw-bench.md (3 seeds x 450 persona-queries): ef40 2-4 short results, worst persona
+      0.920; ef64 0 short, worst persona 0.978; ef100 smallest tested value with 0 short and
+      worst persona >= 0.994, +0.2-0.3 ms p50 over ef40. Random vectors: provisional until the
+      real-embedding re-run. Also bounds k: the dense retriever rejects k > ef_search.
+    evidence: eval/reports/step2-hnsw-bench.md
+
+embed:
+  batch_size:
+    value: 64
+    unit: texts per ONNX Runtime batch (fastembed embed(batch_size=...)), passages and queries
+    provisional: true
+    rationale: >
+      measured on the 841 chunks, snowflake-arctic-embed-s, fastembed 0.10.0 + onnxruntime 1.32.0,
+      4-vCPU cloud VM (T-017, 2026-12-22, one run each): batch 8 / 16 / 32 / 64 / 128 / 256 ->
+      15.1 / 13.4 / 12.3 / 13.5 / 13.4 / 11.5 s, peak RSS 446 / 410 / 419 / 427 / 424 / 427 MB.
+      Time and memory are flat within run-to-run noise (~1.5 s), so the value does not matter at
+      this size; 64 keeps one batch's activations small on the 8 GB laptop. Queries are embedded
+      one at a time, so this only affects corpus (re-)embedding. No eval report yet: provisional.
     evidence: null
 
 docker:

@@ -53,7 +53,9 @@ Options: HNSW, IVFFlat, no index (exact scan).
 - HNSW builds on an empty table, inserts incrementally as T-017 fills embeddings, and reaches
   recall@10 >= 0.994 for every persona at ef_search 100 within 2.2 ms.
 - pgvector 0.6 applies the RLS / pre-filter predicate **after** the index scan. With the default
-  ef_search 40 the most selective persona (finance) got 9 rows instead of 10 on 2 of 450 queries.
+  ef_search 40 a persona with ~40-46 % of rows hidden got 9 rows instead of 10 on 2 of 450 queries
+  (finance in the first one-seed run; sa_pay_01 / sa_idn_01 / sa_pay_01 in the 3-seed re-run,
+  eval/reports/step2-hnsw-bench.md: 2-4 short results per 450 at ef 40, 0 at ef 64 and 100).
   ef_search 100 covers it with margin; the search tool (T-018) must `SET LOCAL hnsw.ef_search`
   from `store.hnsw_ef_search` and request a k well below ef_search.
 - Exact scan is as good at this size (recall 1.0, p50 <= 3.0 ms). It is the fallback: if the

@@ -23,6 +23,16 @@
 -- The loader writes as the table owner (superuser in local dev / Docker init).
 -- Same KNOWN LIMIT as data/sql/rls.sql: the DB cannot tell who set app.user_id; the app sets it
 -- from the authenticated user (opsatlas.store.session) and never lets model SQL change it.
+--
+-- KNOWN GAPS that RLS does NOT close (T-016 review F2, work/reviews/test-T-016-r1.md section 2;
+-- pinned by tests/ test_known_gap_*). The SQL guard of T-018/T-020 must reject EXPLAIN and
+-- catalog/statistics views in model-written SQL, not only set_config / SET / DO:
+--   1. EXPLAIN (ANALYZE) counts hidden rows: a persona sees e.g. "Rows Removed by Filter: 45"
+--      (support, sre) or a bitmap "actual rows=45" (finance) for rows RLS hides; plain EXPLAIN
+--      shows planner estimates (rows=12/15/10). Leaks how many hidden rows match a predicate.
+--   2. Catalog row counts: pg_stat_user_tables.n_live_tup and pg_class.reltuples return 841 (the
+--      total incl. hidden rows) to every role. Leaks only the total corpus size (low).
+--   3. set_config('app.user_id' / 'app.team_id') spoofing, described above.
 
 BEGIN;
 
