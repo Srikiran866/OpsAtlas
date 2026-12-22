@@ -21,7 +21,7 @@ Ingestion and structure-aware chunking (APR-004).
 ## Decisions made (and the data behind them)
 - **Section-first, structure-aware chunking** (ADR docs/adr/0001-structure-aware-chunking.md). Measured
   section lengths (843 sections = 693 `##` + 150 title sections, 41.6k tokens, round(words x 1.3)):
-  p50 40, p75 65, p90 101, p95 109, p99 186, max 502. Sections over 128 tokens: 28; over 192: 8;
+  p50 40, p75 65, p90 101, p95 109, p99 173 (corrected in T-015b; was 186), max 502. Sections over 128 tokens: 28; over 192: 8;
   over 256: 1 (FAQ-014 "Codes merchants ask about", one 497-token table). 108 tables, largest 497, next 238.
 - **max_tokens = 256 (provisional)**: keeps every prose section whole (sections are the unit golden
   items cite) and fits the 256-word-piece window of MiniLM-class CPU embedders. 128 would split 28
@@ -88,4 +88,4 @@ Ingestion and structure-aware chunking (APR-004).
 1. Small title chunks (209 under 32 tokens): keep for now; T-017/T-020 measure whether merging helps.
 2. FAQ-014 table (512 tokens) vs 256-token embedders: decide after T-017 picks the model; if truncation hurts the measured items, raise it to kiran (it conflicts with "never split a table").
 3. build/ added to .gitignore.
-- Manager (after test-T-015-r1 pass): F1-F4 (pipe-less tables, mismatched code fences, '## C#' headings, p99 186 vs 173) go to follow-up T-015b; none occur in the frozen corpus.
+- Manager (after test-T-015-r1 pass): F1-F4 (pipe-less tables, mismatched code fences, '## C#' headings, p99 173 (corrected in T-015b; was 186) vs 173) go to follow-up T-015b; none occur in the frozen corpus.

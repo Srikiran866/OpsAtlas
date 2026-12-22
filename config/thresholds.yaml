@@ -8,8 +8,12 @@ chunking:
     provisional: true
     rationale: >
       starting point; tuned from T-017/T-020 measurements. Picked from the measured
-      section-length distribution (843 sections incl. 150 title sections, 41.6k tokens:
-      p50 40, p90 101, p95 109, p99 186, max 502). At 256 every prose section stays whole
+      section-length distribution (843 sections incl. 150 title sections, 41,460 tokens:
+      p50 40, p75 65, p90 100, p95 107.9, p99 173.2, max 502; 28 sections > 128, 8 > 192,
+      1 > 256). Section token definition: round((body words + heading words) * 1.3), words =
+      whitespace-separated runs, heading = the "##" text or the doc title for title sections,
+      percentiles by linear interpolation (numpy default). Recomputed in T-015b; matches the
+      tester's independent count (work/reviews/test-T-015-r1.md). At 256 every prose section stays whole
       (sections are the unit the golden items cite); only FAQ-014 "Codes merchants ask about"
       exceeds it, and that section is one 497-token table, which is never split. 256 also
       matches the max_seq_length of the common small CPU embedders (e.g. all-MiniLM-L6-v2),

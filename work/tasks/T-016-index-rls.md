@@ -3,7 +3,7 @@ id: T-016
 title: "Search index - pgvector, keyword index, RLS on chunks"
 owner: developer
 step: 2
-status: review
+status: done
 depends_on: [T-015]
 needs_approval: null
 review_round: 0

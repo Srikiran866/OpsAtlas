@@ -268,3 +268,65 @@ def test_stable_ids_across_two_runs(rules: AccessRules, repo_cfg: ChunkingConfig
     again = ingest_paths(list_docs(CORPUS), rules, repo_cfg)[1]
     assert [c.chunk_id for c in again] == [c.chunk_id for c in corpus_chunks]
     assert again == corpus_chunks
+
+
+# ---- T-015b: GFM tables without leading pipes (F1) and fences (F2) ------------------
+
+
+@pytest.mark.parametrize(
+    "table",
+    [
+        "Name | Code\n---|---\nA | 1\nB | 2",
+        "Name | Code |\n:--- | ---: |\nA | 1 |",
+        "| Name | Code\n|:-:|---\n| A | 1",
+        "a|b\n-|-\n1|2",
+    ],
+)
+def test_pipeless_gfm_table_is_one_table_block(table: str) -> None:
+    blocks = split_blocks(f"Intro text.\n{table}\n\nAfter.")
+    assert [b.kind for b in blocks] == ["paragraph", "table", "paragraph"]
+    assert blocks[1].text == table
+
+
+def test_pipeless_table_over_budget_is_never_split() -> None:
+    table = "Name | Code\n---|---\n" + "\n".join(f"Row{i} has text. More text | C{i}" for i in range(60))
+    parts = pack_section(f"Lead in.\n\n{table}\n\nTail.", budget_tokens=100, overlap_tokens=16)
+    holding = [p for p in parts if "Row0 has" in p]
+    assert len(holding) == 1 and table in holding[0]
+    assert sum("Row59 has" in p for p in parts) == 1
+
+
+def test_pipe_line_without_delimiter_row_is_paragraph() -> None:
+    assert [b.kind for b in split_blocks("a | b\nc | d")] == ["paragraph"]
+    assert [b.kind for b in split_blocks("a | b\n\n---|---")] == ["paragraph", "paragraph"]
+
+
+def test_pipeless_table_ends_at_line_without_pipe() -> None:
+    blocks = split_blocks("x | y\n--|--\n1 | 2\nplain line")
+    assert [(b.kind, b.text) for b in blocks] == [("table", "x | y\n--|--\n1 | 2"), ("paragraph", "plain line")]
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "~~~\n```\n## inner\n```\n~~~",
+        "````\n```\ninner\n````",
+        "```sh\n| a | b |\n|---|---|\n```",
+    ],
+)
+def test_fence_matched_by_char_and_length(code: str) -> None:
+    blocks = split_blocks(f"{code}\nafter")
+    assert [(b.kind, b.text) for b in blocks] == [("code", code), ("paragraph", "after")]
+
+
+def test_unclosed_fence_runs_to_end_of_section() -> None:
+    blocks = split_blocks("Text.\n```\ncode\n\n- not a list")
+    assert [b.kind for b in blocks] == ["paragraph", "code"]
+    assert blocks[1].text.endswith("- not a list")
+
+
+def test_adversarial_doc_chunks_without_error(repo_cfg: ChunkingConfig) -> None:
+    body = "# Doc\n## C#\nName | Code\n---|---\nA | 1\n## C\n~~~\n```\n## inner\n```\n~~~\n"
+    chunks = chunk_document(_doc(body), ROLES, repo_cfg)
+    assert [c.section for c in chunks] == ["C#", "C"]
+    assert "## inner" in chunks[1].text

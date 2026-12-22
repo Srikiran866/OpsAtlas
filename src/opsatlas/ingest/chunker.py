@@ -2,8 +2,10 @@
 
 1. One chunk per ``##`` section; the title section (text under ``#`` before the first
    ``##``) is a section too. Sections with an empty body produce no chunk.
-2. A section is cut into blocks: table, fenced code, list (with nested items and
-   continuation lines), paragraph. A paragraph ending in ':' directly before a list is
+2. A section is cut into blocks: table (GFM, leading pipe optional), fenced code
+   (closed only by the same fence character and at least the same length; an unclosed
+   fence runs to the end of the section), list (with nested items and continuation
+   lines), paragraph. A paragraph ending in ':' directly before a list is
    kept with that list.
 3. Sections that fit ``max_tokens`` stay whole. Longer sections are packed greedily
    block by block. Tables and code blocks are atomic: never split, even when a single
@@ -28,6 +30,7 @@ from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
 from opsatlas.config import ChunkingConfig
+from opsatlas.ingest.markdown import is_table_row, is_table_start, open_fence
 from opsatlas.ingest.parser import Document, Section
 from opsatlas.ingest.tokens import TOKENS_PER_WORD, count_tokens
 
@@ -35,7 +38,6 @@ BlockKind = Literal["paragraph", "table", "code", "list"]
 
 _LIST_ITEM = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+")
 _TOP_ITEM = re.compile(r"^([-*+]|\d+[.)])\s+")
-_FENCE = re.compile(r"^\s*(```|~~~)")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=\S)")
 _WORD = re.compile(r"\S+")
 
@@ -89,15 +91,17 @@ def split_blocks(body: str) -> list[Block]:
             continue
         start = i
         kind: BlockKind
-        if _FENCE.match(line):
+        fence = open_fence(line)
+        if fence is not None:
             kind = "code"
             i += 1
-            while i < n and not _FENCE.match(lines[i]):
+            while i < n and not fence.closes(lines[i]):
                 i += 1
-            i = min(i + 1, n)
-        elif line.lstrip().startswith("|"):
+            i = min(i + 1, n)  # include the closing fence; an unclosed fence runs to the end
+        elif is_table_start(lines, i):
             kind = "table"
-            while i < n and lines[i].lstrip().startswith("|"):
+            i += 1
+            while i < n and is_table_row(lines[i]) and open_fence(lines[i]) is None:
                 i += 1
         elif _LIST_ITEM.match(line):
             kind = "list"
@@ -120,7 +124,7 @@ def split_blocks(body: str) -> list[Block]:
             i += 1
             while i < n:
                 cur = lines[i]
-                if not cur.strip() or _FENCE.match(cur) or cur.lstrip().startswith("|") or _LIST_ITEM.match(cur):
+                if not cur.strip() or open_fence(cur) or is_table_start(lines, i) or _LIST_ITEM.match(cur):
                     break
                 i += 1
         text = "\n".join(lines[start:i]).rstrip()

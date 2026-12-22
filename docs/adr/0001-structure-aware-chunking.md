@@ -8,9 +8,14 @@
 Retrieval A/B/C (T-017..T-020) index chunks of the 150-doc corpus (data/docs/corpus). Golden
 items cite answers by section, 28 docs carry the `whole_table` hazard (the answer needs a whole
 table row or a comparison across rows) and 52 the `split_fact` hazard (two sections are needed).
-Measured section lengths (tokens = round(words x 1.3), the corpus_stats.json estimator), over
-843 sections (693 `##` plus 150 title sections), 41.6k tokens: p50 40, p75 65, p90 101, p95 109,
-p99 186, max 502. 108 tables, largest 497 tokens (FAQ-014), next 238 (RB-017). Hardware: the
+Measured section lengths over 843 sections (693 `##` plus 150 title sections), 41,460 tokens:
+p50 40, p75 65, p90 100, p95 107.9, p99 173.2, max 502; 28 sections over 128, 8 over 192, 1 over
+256. Token definition for these section numbers: `round((body words + heading words) x 1.3)`,
+where words are whitespace-separated runs (the corpus_stats.json estimator), the heading is the
+`##` text (the doc title for a title section), and percentiles use linear interpolation (numpy
+default). Body-only words give p99 169.2 and max 497. (T-015 first cited p90 101, p95 109,
+p99 186; corrected in T-015b after the tester's recount in work/reviews/test-T-015-r1.md. The
+decision does not change: it rests on the >128 / >256 counts, which were right.) 108 tables, largest 497 tokens (FAQ-014), next 238 (RB-017). Hardware: the
 embedder runs on CPU; small CPU embedders accept 256 (MiniLM) to 512 (bge-small/e5-small)
 word pieces.
 
@@ -28,9 +33,13 @@ word pieces.
 
 ## Choice
 Option 2, implemented in `src/opsatlas/ingest/chunker.py`:
-- Split on `##`; text under `#` before the first `##` is the title section. Empty sections give
+- Split on `##` (CommonMark ATX: 0-3 spaces of indent allowed except under a list item; a
+  closing `#` run needs a space before it, so `## C#` is `C#`; `##` inside any fence is never a
+  heading); text under `#` before the first `##` is the title section. Empty sections give
   no chunk (2 of 843 in the corpus, both empty title sections).
-- Blocks: table (consecutive `|` lines), fenced code, list (nested items, indented continuation
+- Blocks: table (GFM: a `|`-led line, or a header line with `|` followed by a delimiter row, so
+  leading pipes are optional; rows continue while lines contain `|`), fenced code (closed only by
+  the same character with at least the opening length; an unclosed fence runs to the end), list (nested items, indented continuation
   lines and blank lines inside items), paragraph. A paragraph ending in `:` right before a list is
   bound to it, so a numbered procedure keeps its lead-in.
 - Sections that fit `max_tokens` stay whole. Longer ones are packed greedily by block. Tables and
@@ -68,7 +77,8 @@ the only chunk over 256 is the 497-token FAQ-014 table section (512 with prefix)
 - Changing `max_tokens` or `overlap_tokens` changes chunk ids only for sections that split.
 
 ## Evidence
-- Section-length distribution: measured in T-015 (handoff in work/tasks/T-015-ingestion.md),
-  consistent with data/docs/corpus_stats.json (`tokens_words_x1_3`).
+- Section-length distribution: measured in T-015, corrected and re-measured in T-015b
+  (work/tasks/T-015b-chunker-hardening.md), independently reproduced in
+  work/reviews/test-T-015-r1.md; estimator as in data/docs/corpus_stats.json (`tokens_words_x1_3`).
 - Chunk stats: output of `python -m opsatlas.ingest.run` (`*.stats.json`), numbers above.
 - Retrieval impact: pending T-017/T-020 eval reports; thresholds stay provisional until then.

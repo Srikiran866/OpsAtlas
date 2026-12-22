@@ -2,8 +2,10 @@
 
 Format (data/docs/README.md): YAML front matter between ``---`` lines, one ``# Title``
 line, optional text under the title, then ``## Heading`` sections. Text before the first
-``##`` belongs to the title section. ``##`` lines inside fenced code blocks are not
-headings.
+``##`` belongs to the title section. Headings, fences and their edge cases follow
+``opsatlas.ingest.markdown``: ``##`` lines inside any fenced code block are not headings,
+an unclosed fence runs to the end of the document, headings may be indented 1-3 spaces
+(except inside a list item, where an indented ``##`` is list text).
 """
 
 from __future__ import annotations
@@ -16,6 +18,8 @@ from typing import Any
 
 import yaml
 
+from opsatlas.ingest.markdown import Fence, atx_heading, open_fence
+
 REQUIRED_FIELDS: tuple[str, ...] = (
     "doc_id",
     "title",
@@ -27,9 +31,7 @@ REQUIRED_FIELDS: tuple[str, ...] = (
     "updated_at",
 )
 
-_H1 = re.compile(r"^#\s+(.+?)\s*#*\s*$")
-_H2 = re.compile(r"^##\s+(.+?)\s*#*\s*$")
-_FENCE = re.compile(r"^\s*(```|~~~)")
+_LIST_ITEM = re.compile(r"^\s*([-*+]|\d+[.)])\s+")
 
 
 class ParseError(ValueError):
@@ -92,35 +94,47 @@ def split_sections(body: str, source: str = "<text>") -> tuple[str, list[Section
     current_is_title = False
     buf: list[str] = []
     sections: list[Section] = []
-    in_fence = False
+    fence: Fence | None = None
+    in_list = False
 
     def flush() -> None:
         if current_heading is not None:
             sections.append(Section(current_heading, "\n".join(buf).strip("\n"), current_is_title))
 
     for line in body.splitlines():
-        if _FENCE.match(line):
-            in_fence = not in_fence
-        if not in_fence:
-            h2 = _H2.match(line)
-            if h2:
+        if fence is not None:
+            if fence.closes(line):
+                fence = None
+        elif (opened := open_fence(line)) is not None:
+            fence = opened
+        else:
+            heading = atx_heading(line)
+            if heading is not None and in_list and line[:1].isspace():
+                heading = None  # an indented '##' under a list item is list text
+            if heading is not None:
+                level, text = heading
+                if level == 2:
+                    if title is None:
+                        raise ParseError(f"{source}: '##' heading before the '# ' title")
+                    flush()
+                    current_heading, current_is_title, buf = text, False, []
+                    in_list = False
+                    continue
                 if title is None:
-                    raise ParseError(f"{source}: '##' heading before the '# ' title")
-                flush()
-                current_heading, current_is_title, buf = h2.group(1), False, []
-                continue
-            h1 = _H1.match(line)
-            if h1 and title is None:
-                title = h1.group(1)
-                current_heading, current_is_title, buf = title, True, []
-                continue
+                    title = text
+                    current_heading, current_is_title, buf = title, True, []
+                    in_list = False
+                    continue
+            if _LIST_ITEM.match(line):
+                in_list = True
+            elif line.strip() and not line[:1].isspace():
+                in_list = False
         if current_heading is None:
             if line.strip():
                 raise ParseError(f"{source}: text before the '# ' title")
             continue
         buf.append(line)
-    if in_fence:
-        raise ParseError(f"{source}: unclosed code fence")
+    # An unclosed fence runs to the end of the document (CommonMark); its lines are body text.
     if title is None:
         raise ParseError(f"{source}: no '# ' title line")
     flush()
