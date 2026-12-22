@@ -1,0 +1,190 @@
+{
+ "rows": 841,
+ "dim": 384,
+ "k": 10,
+ "seeds": 1,
+ "queries_per_seed": 50,
+ "vectors": "existing",
+ "seed_results": [
+  {
+   "seed": 20261222,
+   "configs": {
+    "exact": {
+     "recall_min": 1.0,
+     "recall_mean": 1.0,
+     "short": 0,
+     "p50_ms": 2.25,
+     "p95_ms": 3.27
+    },
+    "hnsw m16 efc64 ef10": {
+     "build_ms": 208.6,
+     "size_kb": 1656,
+     "uses_index": true,
+     "recall_min": 0.0,
+     "recall_mean": 0.4789,
+     "persona_recall_min": 0.36,
+     "worst_persona": "fin_01",
+     "short": 400,
+     "p50_ms": 0.71,
+     "p95_ms": 1.47
+    },
+    "hnsw m16 efc64 ef20": {
+     "build_ms": 208.6,
+     "size_kb": 1656,
+     "uses_index": true,
+     "recall_min": 0.0,
+     "recall_mean": 0.7129,
+     "persona_recall_min": 0.576,
+     "worst_persona": "fin_01",
+     "short": 224,
+     "p50_ms": 0.78,
+     "p95_ms": 1.31
+    },
+    "hnsw m16 efc64 ef40": {
+     "build_ms": 208.6,
+     "size_kb": 1656,
+     "uses_index": true,
+     "recall_min": 0.0,
+     "recall_mean": 0.874,
+     "persona_recall_min": 0.8,
+     "worst_persona": "fin_01",
+     "short": 77,
+     "p50_ms": 0.88,
+     "p95_ms": 1.36
+    },
+    "hnsw m16 efc64 ef64": {
+     "build_ms": 208.6,
+     "size_kb": 1656,
+     "uses_index": true,
+     "recall_min": 0.1,
+     "recall_mean": 0.9538,
+     "persona_recall_min": 0.916,
+     "worst_persona": "fin_01",
+     "short": 28,
+     "p50_ms": 1.17,
+     "p95_ms": 1.64
+    },
+    "hnsw m16 efc64 ef100": {
+     "build_ms": 208.6,
+     "size_kb": 1656,
+     "uses_index": true,
+     "recall_min": 0.9,
+     "recall_mean": 0.9964,
+     "persona_recall_min": 0.994,
+     "worst_persona": "sa_idn_01",
+     "short": 0,
+     "p50_ms": 1.23,
+     "p95_ms": 1.87
+    },
+    "hnsw m16 efc64 ef200": {
+     "build_ms": 208.6,
+     "size_kb": 1656,
+     "uses_index": true,
+     "recall_min": 0.9,
+     "recall_mean": 0.9989,
+     "persona_recall_min": 0.996,
+     "worst_persona": "sa_idn_01",
+     "short": 0,
+     "p50_ms": 1.79,
+     "p95_ms": 3.0
+    },
+    "hnsw m8 efc32 ef40": {
+     "build_ms": 100.5,
+     "size_kb": 1656,
+     "uses_index": true,
+     "recall_min": 0.0,
+     "recall_mean": 0.8478,
+     "persona_recall_min": 0.77,
+     "worst_persona": "fin_01",
+     "short": 70,
+     "p50_ms": 0.88,
+     "p95_ms": 1.46
+    },
+    "hnsw m8 efc32 ef100": {
+     "build_ms": 100.5,
+     "size_kb": 1656,
+     "uses_index": true,
+     "recall_min": 0.8,
+     "recall_mean": 0.986,
+     "persona_recall_min": 0.98,
+     "worst_persona": "fin_01",
+     "short": 0,
+     "p50_ms": 0.96,
+     "p95_ms": 1.53
+    },
+    "hnsw m32 efc128 ef40": {
+     "build_ms": 628.0,
+     "size_kb": 1736,
+     "uses_index": true,
+     "recall_min": 0.0,
+     "recall_mean": 0.9118,
+     "persona_recall_min": 0.85,
+     "worst_persona": "fin_01",
+     "short": 71,
+     "p50_ms": 1.01,
+     "p95_ms": 1.89
+    },
+    "hnsw m32 efc128 ef100": {
+     "build_ms": 628.0,
+     "size_kb": 1736,
+     "uses_index": true,
+     "recall_min": 0.9,
+     "recall_mean": 0.9989,
+     "persona_recall_min": 0.996,
+     "worst_persona": "sa_idn_01",
+     "short": 0,
+     "p50_ms": 1.7,
+     "p95_ms": 2.35
+    },
+    "ivfflat lists30 probes1": {
+     "build_ms": 39.9,
+     "size_kb": 1496,
+     "uses_index": true,
+     "recall_min": 0.0,
+     "recall_mean": 0.3631,
+     "persona_recall_min": 0.288,
+     "worst_persona": "fin_01",
+     "short": 195,
+     "p50_ms": 0.57,
+     "p95_ms": 1.2
+    },
+    "ivfflat lists30 probes5": {
+     "build_ms": 39.9,
+     "size_kb": 1496,
+     "uses_index": true,
+     "recall_min": 0.0,
+     "recall_mean": 0.714,
+     "persona_recall_min": 0.658,
+     "worst_persona": "fin_01",
+     "short": 6,
+     "p50_ms": 0.69,
+     "p95_ms": 1.16
+    },
+    "ivfflat lists30 probes10": {
+     "build_ms": 39.9,
+     "size_kb": 1496,
+     "uses_index": true,
+     "recall_min": 0.3,
+     "recall_mean": 0.8842,
+     "persona_recall_min": 0.846,
+     "worst_persona": "fin_01",
+     "short": 0,
+     "p50_ms": 0.74,
+     "p95_ms": 1.24
+    }
+   }
+  }
+ ],
+ "visible": {
+  "sa_pay_01": 386,
+  "sa_pay_02": 386,
+  "sa_idn_01": 361,
+  "sa_ful_01": 376,
+  "sa_ent_01": 391,
+  "sre_01": 506,
+  "sre_02": 506,
+  "fin_01": 325,
+  "fin_02": 325
+ },
+ "restored_index": true
+}

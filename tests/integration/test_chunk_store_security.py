@@ -40,6 +40,10 @@ def truth() -> dict[str, Any]:
     try:
         if own.execute("SELECT to_regclass('docs.chunks')").fetchone()[0] is None:
             pytest.skip("docs.chunks missing: run python -m opsatlas.store.loader --init-schema")
+        # Fresh statistics: n_live_tup / reltuples reset on a Postgres restart (stats are not
+        # crash-safe) and lag after reloads. ANALYZE (small table: every row sampled) makes both
+        # exact, so test_known_gap_catalog_row_counts does not depend on server history.
+        own.execute("ANALYZE docs.chunks")
         rows = own.execute("SELECT chunk_id, doc_id FROM docs.chunks").fetchall()
         hidden_other_team = own.execute(f"SELECT count(*) FROM docs.chunks WHERE {OTHER_TEAM_TICKETS}").fetchone()[0]
     finally:
@@ -264,6 +268,15 @@ def test_known_gap_explain_analyze_counts_hidden_rows(truth: dict[str, Any], ses
 
 @pytest.mark.parametrize("pid", ONE_PER_LOGIN)
 def test_known_gap_catalog_row_counts(truth: dict[str, Any], sess: Any, pid: str) -> None:
+    """Every login role reads the TOTAL row count (incl. rows RLS hides from it) from the catalog.
+
+    The truth fixture ANALYZEs the table first, so both counters are exact regardless of restarts.
+    The gap is proven by catalog total == true total > rows this persona can see.
+    """
     c = sess(pid)
+    seen = c.execute("SELECT count(*) FROM docs.chunks").fetchone()[0]
     live = c.execute("SELECT n_live_tup FROM pg_stat_user_tables WHERE relid = 'docs.chunks'::regclass").fetchone()[0]
-    assert live == truth["total"]
+    rel = c.execute("SELECT reltuples::bigint FROM pg_class WHERE oid = 'docs.chunks'::regclass").fetchone()[0]
+    assert 0 < seen < truth["total"], (seen, truth["total"])
+    assert rel == truth["total"], (rel, truth["total"])
+    assert live == truth["total"], (live, truth["total"])

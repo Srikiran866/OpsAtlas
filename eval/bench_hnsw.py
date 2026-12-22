@@ -5,6 +5,14 @@ RANDOM-VECTOR EVIDENCE: embeddings are random unit vectors (dim from the table),
 embedder is chosen in T-017. Re-run with real embeddings in T-017 (`--keep-embeddings`).
 
 Usage: python -I eval/bench_hnsw.py [--seeds 3] [--queries 50] [--out eval/reports/step2-hnsw-bench]
+       python -I eval/bench_hnsw.py --golden-model KEY --out eval/reports/step2-hnsw-real-KEY
+
+--golden-model KEY (T-017, real vectors): read-only on the stored embeddings (which must be KEY's;
+load them first with `python -m opsatlas.embed.load --model KEY`). Embeds every
+golden/cross/adversarial query with KEY and runs the PRODUCTION retriever SQL (opsatlas.retrieval.dense.DENSE_SQL:
+ACL pre-filter in the WHERE, RLS via opsatlas.store.session) as the item's persona, on the production
+index chunks_embedding_hnsw, at ef_search 40/100/200 and as an exact scan. Reports short results
+(< k rows although the persona sees >= k), recall vs exact, and latency. Implies --keep-embeddings.
 
 Writes to the live `opsatlas` DB as the owner (postgres): fills docs.chunks.embedding with random
 vectors, builds bench indexes, and in `finally` restores the original state (embedding/model NULL
@@ -94,13 +102,102 @@ CONFIGS: list[tuple[str, str, list[tuple[str, list[str]]]]] = [
 ]
 
 
+def golden_bench(model: str, efs: list[int], out: Path) -> int:
+    sys.path.insert(0, str(ROOT))
+    from eval import corpus as C
+    from opsatlas.config import load_store_config
+    from opsatlas.embed.base import to_pgvector
+    from opsatlas.embed.fastembed_impl import FastEmbedder
+    from opsatlas.embed.registry import get_spec
+    from opsatlas.retrieval.dense import DENSE_SQL, acl_params
+    from opsatlas.store.session import DbTarget, load_persona_contexts, open_persona_session
+
+    cfg = load_store_config()
+    own = d.connect("postgres")
+    own.execute("ANALYZE docs.chunks")  # fresh stats after a model reload, so plans are comparable
+    # dead tuples left by previous model reloads (UPDATE) stay in the HNSW graph until VACUUM and
+    # use up ef_search candidates, so the short count depends on this; record it with the result
+    dead = own.execute("SELECT n_dead_tup, last_vacuum, last_autovacuum FROM pg_stat_user_tables "
+                       "WHERE relid = 'docs.chunks'::regclass").fetchone()
+    models = dict(own.execute("SELECT coalesce(embedding_model,'<null>'), count(*) FROM docs.chunks GROUP BY 1").fetchall())
+    idx = own.execute("SELECT indexdef FROM pg_indexes WHERE schemaname='docs' AND indexname='chunks_embedding_hnsw'").fetchone()
+    own.close()
+    if set(models) != {model}:
+        raise SystemExit(f"docs.chunks holds {models}, not only {model}: load it first")
+    if not idx:
+        raise SystemExit("production index chunks_embedding_hnsw missing")
+    # all eval queries (answerable, refusal, adversarial leak): refusal/leak queries aim at hidden docs,
+    # which is exactly where post-scan filtering empties the candidate list
+    items, _ = C.load_items(["docs", "cross", "adversarial"])
+    emb = FastEmbedder(get_spec(model))
+    vecs = [to_pgvector(v) for v in emb.embed_queries([it.query for it in items])]
+    personas = load_persona_contexts()
+    target = DbTarget.from_env()
+    conns = {p: open_persona_session(personas[p], target=target, statement_timeout_ms=cfg.statement_timeout_ms)
+             for p in sorted({it.persona for it in items})}
+    # "prod": exactly the retriever's settings (planner free to pick a plan; uses_index shows its pick).
+    # efN: forced onto the HNSW index (seq and bitmap scans off), so short counts measure the index.
+    modes: list[tuple[str, list[tuple[str, str]]]] = [("exact", [("enable_indexscan", "off")])] + [
+        (f"ef{e}", [("hnsw.ef_search", str(e)), ("enable_seqscan", "off"), ("enable_bitmapscan", "off")])
+        for e in efs] + [("prod", [("hnsw.ef_search", str(cfg.hnsw_ef_search))])]
+    res: dict[str, dict[str, Any]] = {}
+    exact_ids: list[list[str]] = []
+    visible: dict[str, int] = {}
+    for p, c in conns.items():
+        with c.transaction():
+            visible[p] = int(c.execute("SELECT count(*) FROM docs.chunks").fetchone()[0])
+    for mode, settings in modes:
+        lat: list[float] = []
+        ids_all: list[list[str]] = []
+        uses = True
+        for it, v in zip(items, vecs):
+            c = conns[it.persona]
+            params = {"q": v, "model": model, "k": K, **acl_params(personas[it.persona])}
+            with c.transaction():
+                for name, val in settings:
+                    c.execute("SELECT set_config(%s, %s, true)", (name, val))
+                t = time.perf_counter()
+                ids = [r[0] for r in c.execute(DENSE_SQL, params).fetchall()]
+                lat.append((time.perf_counter() - t) * 1000)
+                if mode != "exact":
+                    plan = "\n".join(r[0] for r in c.execute("EXPLAIN " + DENSE_SQL, params).fetchall())
+                    uses &= "chunks_embedding_hnsw" in plan
+            ids_all.append(ids)
+        if mode == "exact":
+            exact_ids = ids_all
+        short = [it.id for it, ids in zip(items, ids_all) if len(ids) < min(K, visible[it.persona])]
+        rec = [len(set(a_) & set(b_)) / len(b_) for a_, b_ in zip(ids_all, exact_ids) if b_]
+        res[mode] = {"short_queries": len(short), "short_items": short,
+                     "short_rows_min": min((len(x) for x in ids_all), default=0),
+                     "recall_vs_exact_mean": round(statistics.mean(rec), 4), "recall_vs_exact_min": round(min(rec), 3),
+                     "p50_ms": round(pct(lat, .5), 2), "p95_ms": round(pct(lat, .95), 2),
+                     "uses_index": uses if mode != "exact" else False}
+    for c in conns.values():
+        c.close()
+    by_kind = {k: {m: sum(1 for it in items if it.kind == k and it.id in r["short_items"]) for m, r in res.items()}
+               for k in sorted({it.kind for it in items})}
+    rep = {"n_dead_tup_at_start": int(dead[0]), "last_vacuum": str(dead[1]), "last_autovacuum": str(dead[2]),
+           "short_by_kind": by_kind, "model": model, "rows": sum(models.values()), "k": K, "queries": len(items), "index": idx[0],
+           "sql": "opsatlas.retrieval.dense.DENSE_SQL (ACL WHERE + RLS)", "visible": visible, "modes": res}
+    Path(str(out) + ".json").write_text(json.dumps(rep, indent=1) + "\n")
+    print(f"{model}: n_dead_tup={dead[0]} queries={len(items)}")
+    for mode, r in res.items():
+        print(f"{model:20s} {mode:6s} short={r['short_queries']:3d} recall={r['recall_vs_exact_mean']} "
+              f"min={r['recall_vs_exact_min']} p50={r['p50_ms']} p95={r['p95_ms']} idx={r['uses_index']}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", type=int, default=3)
     ap.add_argument("--queries", type=int, default=50)
     ap.add_argument("--out", default=str(ROOT / "eval" / "reports" / "step2-hnsw-bench"))
     ap.add_argument("--keep-embeddings", action="store_true", help="use existing (real) embeddings; do not reset")
+    ap.add_argument("--golden-model", help="real-query mode (see module doc); read-only")
+    ap.add_argument("--efs", default="40,100,200")
     a = ap.parse_args()
+    if a.golden_model:
+        return golden_bench(a.golden_model, [int(x) for x in a.efs.split(",")], Path(a.out))
 
     own = d.connect("postgres", autocommit=False)
     dim = own.execute("SELECT atttypmod FROM pg_attribute WHERE attrelid='docs.chunks'::regclass AND attname='embedding'").fetchone()[0]

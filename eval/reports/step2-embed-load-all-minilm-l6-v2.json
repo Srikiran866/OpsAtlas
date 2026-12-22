@@ -1,0 +1,66 @@
+{
+  "model": {
+    "key": "all-minilm-l6-v2",
+    "name": "sentence-transformers/all-MiniLM-L6-v2",
+    "source": "Qdrant/all-MiniLM-L6-v2-onnx",
+    "dim": 384,
+    "max_tokens": 256,
+    "query_prefix": "",
+    "passage_prefix": "",
+    "pooling": "mean",
+    "license": "apache-2.0"
+  },
+  "runtime": "fastembed-0.10.0+ort-1.32.0",
+  "revision": "d13954661f83248295ba75c1ed411eef3b7b936e",
+  "model_size_bytes": 91102036,
+  "chunks": 841,
+  "updated": 841,
+  "cold": true,
+  "cache_hits": 0,
+  "cache_misses": 841,
+  "model_load_s": 0.602,
+  "embed_s": 6.648,
+  "peak_rss_mb": 317.9,
+  "tokens": {
+    "max_tokens": 256,
+    "longest": 591,
+    "truncated": 8,
+    "top": [
+      {
+        "chunk_id": "efde773684b0855f",
+        "doc_id": "FAQ-014",
+        "section": "Codes merchants ask about",
+        "tokens": 591,
+        "truncated": true
+      },
+      {
+        "chunk_id": "5db5ee9c6ed47d7f",
+        "doc_id": "POL-016",
+        "section": "Cost by service",
+        "tokens": 368,
+        "truncated": true
+      },
+      {
+        "chunk_id": "e4cc55932e6ac21c",
+        "doc_id": "POL-015",
+        "section": "Cost by service",
+        "tokens": 368,
+        "truncated": true
+      },
+      {
+        "chunk_id": "19d37306e8a9bf5a",
+        "doc_id": "POL-020",
+        "section": "Active contracts",
+        "tokens": 364,
+        "truncated": true
+      },
+      {
+        "chunk_id": "4ce7189d64b8a7c0",
+        "doc_id": "RB-017",
+        "section": "Escalation matrix",
+        "tokens": 328,
+        "truncated": true
+      }
+    ]
+  }
+}
