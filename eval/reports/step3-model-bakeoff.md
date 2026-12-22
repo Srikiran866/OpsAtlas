@@ -100,3 +100,19 @@ Leaks: every row-returning prediction re-checked (executed SQL re-validated by t
   the diagnostic column-subset accuracy keeps the same ranking (0.431 / 0.373 / 0.304). Review note N2.
 - Leak checker: one false positive (SQL-067, interval serialisation) was found and fixed before these numbers;
   review note N3.
+
+## Addendum after review fixes (test-step3-r2, 2026-12-22)
+
+The bake-off table above is unchanged: all three models were measured with the OLD prompt and code. The
+winner was re-run after the F1-F4 fixes as `qwen3.5:4b-text` (same weights, no vision projector) with the
+NEW prompt: execution accuracy **33/102 = 0.324 [0.235, 0.422]** (was 38/102), refusal F1 0.596 (was 0.583),
+0 leaks in 97 queries, p50/p95 17.8/54.1 s, peak Ollama RSS **5,098 MB** (was 5,753). Paired after - before
+-0.049 [-0.098, -0.010], 0 vs 5 discordant, McNemar p = 0.0625. An attribution run found that the tag changes
+no reply (12/12 identical) and the drop comes from the two system-prompt lines added for F4 (details:
+eval/reports/step3-text2sql.md, "After review fixes").
+
+Effect on the decision: the coder and phi4 runs were not repeated with the new prompt, so the rule cannot be
+re-applied as-is. Against the recorded coder run (old prompt), the new qwen3.5 run is +0.039 (33 vs 29); the
+pairwise test was not run because the prompts differ. If the prompt lines are kept, the bake-off should be
+re-run for all three models with the same prompt before G3. If they are reverted, the original numbers stand.
+Laptop VRAM/RAM check: pending from kiran.

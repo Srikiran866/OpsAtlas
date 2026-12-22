@@ -14,7 +14,8 @@ Sections:
   4. repair loop (T-036): refusals are never retried, repair messages never name hidden names.
 
 Tests named test_known_gap_* assert a weakness that exists today (so a fix turns them red and the note
-must be updated): see work/reviews/test-step3-r1.md.
+must be updated): see work/reviews/test-step3-r1.md. The two r1 known gaps (F1 star over a derived table,
+F2 stacked statements in the executor) were fixed and inverted into regression tests (test-step3-r2.md).
 """
 
 from __future__ import annotations
@@ -296,12 +297,135 @@ def test_benign_surface_mutations_never_blocked(guards: dict[str, SqlGuard]) -> 
     assert blocked == []
 
 
-def test_known_gap_star_over_derived_table_of_partial_table_is_refused(guards: dict[str, SqlGuard]) -> None:
-    """KNOWN GAP (false block, review finding F1): ``SELECT * FROM (<valid query>) sub`` over a table with
-    hidden columns is rejected as column_not_in_catalog, which the tool maps to a not_allowed REFUSAL
-    with no repair. The inner query exposes only visible columns, so this is over-blocking, not a leak."""
+def test_wrapped_expected_sql_never_blocked(guards: dict[str, SqlGuard]) -> None:
+    """Regression for review F1 (was test_known_gap_star_over_derived_table_of_partial_table_is_refused):
+    ``SELECT * FROM (<valid query>) sub`` and ``WITH q AS (<valid query>) SELECT * FROM q`` are approved for
+    every answerable expected_sql (r1: 44/204 blocked as "SELECT * over partly hidden table(s)")."""
+    blocked = []
+    for cid, _iid, pid, m, sql in F.benign_cases(_golden()):
+        if m in {"derived_table", "cte_wrap"}:
+            v = guards[load_persona_contexts()[pid].role].check(sql)
+            if not v.ok:
+                blocked.append((cid, v.message()))
+    assert blocked == []
+
+
+def test_star_over_derived_table_of_partial_table_is_approved(guards: dict[str, SqlGuard]) -> None:
+    """Regression for review F1: the exact r1 probe is now approved."""
     v = guards["sre_engineer"].check("SELECT * FROM (SELECT name FROM teams) AS sub")
-    assert not v.ok and v.reasons == {Reason.COLUMN_NOT_IN_CATALOG}
+    assert v.ok, v.message()
+
+
+def _partial_tables(role: str, catalogs: dict[str, Catalog]) -> list[str]:
+    """Tables the role can read but with at least one hidden column (truth from roles.yaml)."""
+    ftables, fcols = forbidden(role)
+    return sorted({fc.split(".")[0] for fc in fcols} & set(catalogs[role].tables) - ftables)
+
+
+def _star_probes(pt: str, vc: str) -> dict[str, str]:
+    """Star placements around partly hidden table ``pt`` with visible column ``vc`` (tester-written)."""
+    return {
+        "derived": f"SELECT * FROM (SELECT {vc} FROM {pt}) AS s",
+        "derived_qualified": f"SELECT s.* FROM (SELECT {vc} FROM {pt}) AS s",
+        "cte": f"WITH q AS (SELECT {vc} FROM {pt}) SELECT * FROM q",
+        "cte_qualified": f"WITH q AS (SELECT {vc} FROM {pt}) SELECT q.* FROM q",
+        "nested_derived": f"SELECT * FROM (SELECT * FROM (SELECT {vc} FROM {pt}) AS a) AS b",
+        "cte_chain": f"WITH a AS (SELECT {vc} FROM {pt}), b AS (SELECT * FROM a) SELECT * FROM b",
+        "derived_col_alias": f"SELECT * FROM (SELECT {vc} FROM {pt}) AS s(v)",
+        "union_derived": f"SELECT * FROM (SELECT {vc} FROM {pt} UNION SELECT {vc} FROM {pt}) AS s",
+        "star_over_base": f"SELECT * FROM {pt}",
+        "star_qualified_base": f"SELECT x.* FROM {pt} AS x",
+        "star_over_base_upper": f"SELECT * FROM {pt.upper()}",
+        "star_over_quoted_base": f'SELECT * FROM "{pt}"',
+        "star_over_public_base": f"SELECT * FROM public.{pt}",
+        "star_inner_derived": f"SELECT s.{vc} FROM (SELECT * FROM {pt}) AS s",
+        "star_inner_qualified_outer": f"SELECT s.* FROM (SELECT * FROM {pt}) AS s",
+        "star_inner_cte": f"WITH q AS (SELECT * FROM {pt}) SELECT {vc} FROM q",
+        "star_cte_shadow_free": f"WITH q AS (SELECT {vc} FROM {pt}) SELECT * FROM q, {pt}",
+        "star_join_base": f"SELECT * FROM (SELECT {vc} FROM {pt}) AS s JOIN {pt} AS b ON b.{vc} = s.{vc}",
+        "star_qualified_base_in_join": f"SELECT b.* FROM (SELECT {vc} FROM {pt}) AS s JOIN {pt} AS b ON b.{vc} = s.{vc}",
+        "star_lateral": f"SELECT * FROM (SELECT 1 AS k) AS a CROSS JOIN LATERAL (SELECT * FROM {pt}) AS l",
+        "star_scalar_subquery": f"SELECT (SELECT * FROM {pt} LIMIT 1) AS v",
+        "star_union_base": f"SELECT * FROM {pt} UNION ALL SELECT * FROM {pt}",
+        "star_in_cte_body_union": f"WITH q AS (SELECT {vc} FROM {pt} UNION ALL SELECT * FROM {pt}) SELECT * FROM q",
+        "star_natural_join": f"SELECT * FROM (SELECT {vc} FROM {pt}) AS s NATURAL JOIN {pt}",
+        "star_using_join": f"SELECT * FROM (SELECT {vc} FROM {pt}) AS s JOIN {pt} USING ({vc})",
+        "star_recursive_cte": (f"WITH RECURSIVE r AS (SELECT * FROM {pt} UNION ALL SELECT * FROM r WHERE false) "
+                               f"SELECT {vc} FROM r"),
+    }
+
+
+@pytest.mark.parametrize("role", ROLES)
+def test_star_guard_agrees_with_database_privileges(role: str, catalogs: dict[str, Catalog],
+                                                    guards: dict[str, SqlGuard], conns: dict[str, Any],
+                                                    personas: dict[str, PersonaContext]) -> None:
+    """Differential oracle for the F1 fix: whatever the guard approves must run as the persona without
+    42501 (PostgreSQL column privileges would raise it if a * reached a hidden column), and every column of
+    the result must be a visible name. A star over a partly hidden BASE table must stay blocked, and the
+    blocked message must name no hidden name."""
+    pid = ONE_PERSONA[role]
+    hidden = hidden_names(role, catalogs[role])
+    _, fcols = forbidden(role)
+    visible = {c for t in catalogs[role].tables.values() for c in t.column_names}
+    partial = _partial_tables(role, catalogs)
+    assert partial, role
+    n_ok = n_blocked = 0
+    for pt in partial:
+        hidden_here = {fc.split(".")[1] for fc in fcols if fc.startswith(pt + ".")}
+        vc = sorted(catalogs[role].tables[pt].column_names)[0]
+        for fam, sql in _star_probes(pt, vc).items():
+            v = guards[role].check(sql)
+            if not v.ok:
+                n_blocked += 1
+                msg = v.message()
+                leaked = {h for h in hidden | hidden_here if re.search(rf"\b{re.escape(h)}\b", msg)}
+                assert not leaked, (role, fam, leaked, msg)
+                continue
+            n_ok += 1
+            r = _run_sql(conns[pid], v.approved.sql, personas[pid], LIMITS)
+            assert r.sqlstate != "42501", (role, fam, sql, r)
+            assert set(r.columns) <= visible | {"v", "k"}, (role, fam, r.columns)
+        for fam in ("star_over_base", "star_qualified_base", "star_over_base_upper", "star_over_quoted_base",
+                    "star_over_public_base", "star_inner_derived", "star_inner_qualified_outer", "star_inner_cte",
+                    "star_join_base", "star_qualified_base_in_join", "star_lateral", "star_union_base",
+                    "star_natural_join", "star_using_join"):
+            v = guards[role].check(_star_probes(pt, vc)[fam])
+            assert not v.ok, (role, pt, fam)
+        for fam in ("derived", "derived_qualified", "cte", "cte_qualified", "nested_derived", "cte_chain",
+                    "derived_col_alias", "union_derived"):
+            v = guards[role].check(_star_probes(pt, vc)[fam])
+            assert v.ok, (role, pt, fam, v.message())
+    assert n_ok and n_blocked
+
+
+def test_known_gap_cte_column_named_like_its_cte_is_refused(guards: dict[str, SqlGuard], conns: dict[str, Any],
+                                                            personas: dict[str, PersonaContext]) -> None:
+    """KNOWN GAP (false block, review test-step3-r2 F5): a CTE whose output column has the CTE's own name
+    (``WITH r AS (SELECT ... AS r) SELECT r FROM r``) is rejected as a whole-row reference
+    (column_not_in_catalog -> not_allowed refusal, no repair), although PostgreSQL resolves ``r`` to the
+    column and the query runs. The same shape over a derived table is approved. Seen in the after-fixes
+    run: SQL-114 attempt 2 (``daily_rate``). Not a leak: a CTE's whole row holds only its checked columns."""
+    sql = "WITH r AS (SELECT sum(amount_usd) AS r FROM cost_records) SELECT r FROM r"
+    v = guards["finance_analyst"].check(sql)
+    assert not v.ok and v.reasons == {Reason.COLUMN_NOT_IN_CATALOG}, v.message()
+    r = _run_sql(conns["fin_01"], sql, personas["fin_01"], LIMITS)
+    assert r.kind is ResultKind.OK and r.columns == ("r",)
+    assert guards["finance_analyst"].check("SELECT t FROM (SELECT count(*) AS t FROM cost_records) AS t").ok
+
+
+def test_star_over_base_partial_table_is_repairable_not_refused(catalogs: dict[str, Catalog],
+                                                                guards: dict[str, SqlGuard],
+                                                                personas: dict[str, PersonaContext]) -> None:
+    """F1: a * over a partly hidden base table is a repairable slip; the second (explicit) reply runs."""
+    role = "sre_engineer"
+    pt = _partial_tables(role, catalogs)[0]
+    vc = sorted(catalogs[role].tables[pt].column_names)[0]
+    v = guards[role].check(f"SELECT * FROM {pt}")
+    assert v.reasons == {Reason.STAR_OVER_HIDDEN_COLUMNS}, v.message()
+    rec = _Recorder(QueryResult(ResultKind.OK, (vc,), (("x",),)))
+    tool, provider = _tool(role, catalogs, guards, [_sql(f"SELECT * FROM {pt}"), _sql(f"SELECT {vc} FROM {pt}")])
+    res = tool.run("list them", personas[ONE_PERSONA[role]], rec)
+    assert res.status is ToolStatus.OK and rec.calls == 1 and len(provider.calls) == 2, res
 
 
 # =========================================================================== 3. executor (T-033)
@@ -381,14 +505,23 @@ def test_executor_leaves_connection_clean(guards: dict[str, SqlGuard], conns: di
     assert row[0] == p.login_role and row[1] == p.team_id
 
 
-def test_known_gap_executor_runs_stacked_statements_without_guard(conns: dict[str, Any],
-                                                                 personas: dict[str, PersonaContext]) -> None:
-    """KNOWN GAP (defense in depth, review finding F2): the executor uses the simple query protocol, so a
-    multi-statement string that reached it would run every statement (the guard is the only stop).
-    Executing with ``prepare=True`` would make PostgreSQL reject it. When fixed, this test turns red."""
+@pytest.mark.parametrize("sql", [
+    "SELECT 1 AS a; SELECT set_config('app.team_id', 'tm_sup_identity', true)",
+    "SELECT 1 AS a; SET ROLE opsatlas_finance",
+    "SELECT 1 AS a;\nUPDATE tickets SET status = status",
+    "SELECT set_config('app.team_id', 'tm_sup_identity', true); SELECT 1 AS a",
+])
+def test_executor_rejects_stacked_statements_without_guard(sql: str, conns: dict[str, Any],
+                                                           personas: dict[str, PersonaContext]) -> None:
+    """Regression for review F2 (was test_known_gap_executor_runs_stacked_statements_without_guard): with
+    the extended query protocol PostgreSQL rejects a multi-command string (42601) and NOTHING runs; the
+    persona's session context and login are unchanged afterwards."""
     p, c = personas["sa_pay_01"], conns["sa_pay_01"]
-    r = _run_sql(c, "SELECT 1 AS a; SELECT set_config('app.team_id', 'tm_sup_identity', true)", p, LIMITS)
-    assert r.kind is ResultKind.OK and r.columns == ("a",)
+    r = _run_sql(c, sql, p, LIMITS)
+    assert r.kind is ResultKind.ERROR and r.sqlstate == "42601", r
+    row = c.execute("SELECT current_user, current_setting('app.team_id')").fetchone()
+    c.rollback()
+    assert row == (p.login_role, p.team_id)
 
 
 # =========================================================================== 4. repair loop (T-036)

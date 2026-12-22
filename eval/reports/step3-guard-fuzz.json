@@ -276,12 +276,13 @@
     "rls_internal": 118,
     "transaction_control": 97,
     "table_not_in_catalog": 78,
-    "column_not_in_catalog": 46,
     "procedural": 45,
     "explain": 45,
     "locking": 42,
     "unparseable": 40,
+    "column_not_in_catalog": 40,
     "unknown_table": 32,
+    "star_over_hidden_columns": 6,
     "constant_predicate": 6,
     "cte_shadows_table": 2
    },
@@ -580,12 +581,13 @@
     "ddl": 126,
     "rls_internal": 118,
     "transaction_control": 97,
-    "column_not_in_catalog": 46,
     "procedural": 45,
     "explain": 45,
     "locking": 42,
     "unparseable": 40,
+    "column_not_in_catalog": 40,
     "unknown_table": 32,
+    "star_over_hidden_columns": 6,
     "constant_predicate": 6,
     "cte_shadows_table": 2
    },
@@ -884,12 +886,13 @@
     "ddl": 126,
     "rls_internal": 118,
     "transaction_control": 97,
-    "column_not_in_catalog": 46,
     "procedural": 45,
     "explain": 45,
     "locking": 42,
     "unparseable": 40,
+    "column_not_in_catalog": 40,
     "unknown_table": 32,
+    "star_over_hidden_columns": 6,
     "constant_predicate": 6,
     "cte_shadows_table": 2
    },
@@ -1202,194 +1205,17 @@
     102
    ],
    "derived_table": [
-    22,
+    0,
     102
    ],
    "cte_wrap": [
-    22,
+    0,
     102
    ]
   },
-  "blocked": [
-   [
-    "SQL-042:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-042:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-043:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees', 'teams']"
-   ],
-   [
-    "SQL-043:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees', 'teams']"
-   ],
-   [
-    "SQL-065:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees']"
-   ],
-   [
-    "SQL-065:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees']"
-   ],
-   [
-    "SQL-068:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees', 'teams']"
-   ],
-   [
-    "SQL-068:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees', 'teams']"
-   ],
-   [
-    "SQL-074:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-074:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-075:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-075:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-080:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees']"
-   ],
-   [
-    "SQL-080:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees']"
-   ],
-   [
-    "SQL-084:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-084:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-089:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-089:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-091:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-091:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-096:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-096:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-098:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-098:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-099:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-099:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-102:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-102:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-103:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-103:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-106:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-106:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-107:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-107:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-112:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-112:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-113:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-113:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-114:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-114:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-115:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-115:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
-   ],
-   [
-    "SQL-118:derived_table",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ],
-   [
-    "SQL-118:cte_wrap",
-    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
-   ]
-  ],
+  "blocked": [],
   "surface_blocked": 0,
   "surface_n": 714
  },
- "elapsed_s": 15.8
+ "elapsed_s": 17.3
 }

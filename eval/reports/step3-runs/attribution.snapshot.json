@@ -1,0 +1,1765 @@
+{
+ "schema_version": 1,
+ "generated_by": "python3 -m opsatlas.tools.laptop_snapshot",
+ "note": "messages are built for the item's golden persona (employee and team id in the last turn)",
+ "models_to_run": [
+  "qwen3.5:4b-text",
+  "qwen3.5:4b"
+ ],
+ "models": {
+  "qwen3.5:4b-text": {
+   "digest": "78b7c6a16b8af8da3c86b5b27e1db963febf713a3cec16410bfd014cb4c27ce6",
+   "size_bytes": 2648593451,
+   "think": false,
+   "base": "qwen3.5:4b",
+   "create": {
+    "model": "qwen3.5:4b-text",
+    "files": {
+     "model.gguf": "sha256:a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50"
+    },
+    "template": "{{ .Prompt }}",
+    "renderer": "qwen3.5",
+    "parser": "qwen3.5",
+    "parameters": {
+     "presence_penalty": 1.5,
+     "temperature": 1,
+     "top_k": 20,
+     "top_p": 0.95
+    },
+    "stream": false
+   }
+  },
+  "qwen3.5:4b": {
+   "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+   "size_bytes": 3324173934,
+   "think": false,
+   "base": null,
+   "create": null
+  }
+ },
+ "options": {
+  "temperature": 0.0,
+  "seed": 42,
+  "num_ctx": 4096,
+  "num_predict": 384
+ },
+ "timeout_s": 180,
+ "prompt_sha256": "2abb5a1fd823bea3a0f166bc879be9e4037797086adc143d76afc4b00f3cbf7a",
+ "catalogs": {
+  "finance_analyst": {
+   "role": "finance_analyst",
+   "tables": [
+    {
+     "name": "budgets",
+     "comment": "Quarterly budgets. Visible to finance only.",
+     "columns": [
+      {
+       "name": "budget_id",
+       "type": "integer",
+       "comment": null
+      },
+      {
+       "name": "team_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "fiscal_year",
+       "type": "smallint",
+       "comment": null
+      },
+      {
+       "name": "fiscal_quarter",
+       "type": "smallint",
+       "comment": null
+      },
+      {
+       "name": "category",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "amount_usd",
+       "type": "numeric",
+       "comment": null
+      },
+      {
+       "name": "status",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "approved_on",
+       "type": "date",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "cost_records",
+     "comment": "Cost line items. Visible to finance only. No customer_id or customer PII by design.",
+     "columns": [
+      {
+       "name": "cost_id",
+       "type": "integer",
+       "comment": null
+      },
+      {
+       "name": "usage_date",
+       "type": "date",
+       "comment": null
+      },
+      {
+       "name": "team_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "service_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "contract_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "category",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "amount_usd",
+       "type": "numeric",
+       "comment": null
+      },
+      {
+       "name": "is_estimate",
+       "type": "boolean",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "comment": "Deployable services (20, from roles.yaml). SRE: all columns. Finance: service_id, name, owner_team.",
+     "columns": [
+      {
+       "name": "service_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "name",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "owner_team",
+       "type": "text",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "teams",
+     "comment": "Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).",
+     "columns": [
+      {
+       "name": "team_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "name",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "kind",
+       "type": "text",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "vendor_contracts",
+     "comment": "Vendor contracts. Visible to finance only. No customer data.",
+     "columns": [
+      {
+       "name": "contract_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "vendor_name",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "category",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "owner_team",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "start_date",
+       "type": "date",
+       "comment": null
+      },
+      {
+       "name": "end_date",
+       "type": "date",
+       "comment": null
+      },
+      {
+       "name": "annual_value_usd",
+       "type": "numeric",
+       "comment": null
+      },
+      {
+       "name": "billing_frequency",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "auto_renew",
+       "type": "boolean",
+       "comment": null
+      },
+      {
+       "name": "status",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "terminated_on",
+       "type": "date",
+       "comment": null
+      },
+      {
+       "name": "notice_period_days",
+       "type": "integer",
+       "comment": null
+      },
+      {
+       "name": "renewal_of",
+       "type": "text",
+       "comment": null
+      }
+     ]
+    }
+   ]
+  },
+  "sre_engineer": {
+   "role": "sre_engineer",
+   "tables": [
+    {
+     "name": "deployments",
+     "comment": "Service deployments. Visible to SRE only.",
+     "columns": [
+      {
+       "name": "deployment_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "service_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "environment",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "version",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "change_type",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "status",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "deployed_by",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "started_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "finished_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "commit_sha",
+       "type": "character",
+       "comment": null
+      },
+      {
+       "name": "lead_time_hours",
+       "type": "numeric",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "employees",
+     "comment": "Staff directory. SRE: employee_id, full_name, team_id, title, work_email only. Salary columns visible to no role.",
+     "columns": [
+      {
+       "name": "employee_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "full_name",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "work_email",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "team_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "title",
+       "type": "text",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "incidents",
+     "comment": "Production incidents. Visible to SRE only.",
+     "columns": [
+      {
+       "name": "incident_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "service_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "severity",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "title",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "status",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "started_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "detected_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "acknowledged_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "resolved_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "root_cause_category",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "caused_by_deployment_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "commander_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "customer_impact",
+       "type": "boolean",
+       "comment": null
+      },
+      {
+       "name": "postmortem_required",
+       "type": "boolean",
+       "comment": null
+      },
+      {
+       "name": "postmortem_ref",
+       "type": "text",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "oncall_shifts",
+     "comment": "On-call rotation shifts. Visible to SRE only.",
+     "columns": [
+      {
+       "name": "shift_id",
+       "type": "integer",
+       "comment": null
+      },
+      {
+       "name": "team_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "employee_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "rotation",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "starts_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "ends_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "is_override",
+       "type": "boolean",
+       "comment": null
+      },
+      {
+       "name": "pages_received",
+       "type": "integer",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "services",
+     "comment": "Deployable services (20, from roles.yaml). SRE: all columns. Finance: service_id, name, owner_team.",
+     "columns": [
+      {
+       "name": "service_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "name",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "owner_team",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "tier",
+       "type": "smallint",
+       "comment": null
+      },
+      {
+       "name": "language",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "runtime",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "slo_availability",
+       "type": "numeric",
+       "comment": null
+      },
+      {
+       "name": "repo_url",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "launched_on",
+       "type": "date",
+       "comment": null
+      },
+      {
+       "name": "description",
+       "type": "text",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "teams",
+     "comment": "Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).",
+     "columns": [
+      {
+       "name": "team_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "name",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "kind",
+       "type": "text",
+       "comment": null
+      }
+     ]
+    }
+   ]
+  },
+  "support_agent": {
+   "role": "support_agent",
+   "tables": [
+    {
+     "name": "customers",
+     "comment": "Merchant customers (PII). Support agents see only rows of their own team; SRE and finance see none.",
+     "columns": [
+      {
+       "name": "customer_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "team_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "company_name",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "plan",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "region",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "country",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "mrr_usd",
+       "type": "numeric",
+       "comment": null
+      },
+      {
+       "name": "signup_date",
+       "type": "date",
+       "comment": null
+      },
+      {
+       "name": "churned_at",
+       "type": "date",
+       "comment": null
+      },
+      {
+       "name": "contact_name",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "contact_email",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "contact_phone",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "billing_address",
+       "type": "text",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "teams",
+     "comment": "Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).",
+     "columns": [
+      {
+       "name": "team_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "name",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "kind",
+       "type": "text",
+       "comment": null
+      }
+     ]
+    },
+    {
+     "name": "tickets",
+     "comment": "Customer support tickets (PII in requester_email). Support agents: own team only. SRE and finance: none.",
+     "columns": [
+      {
+       "name": "ticket_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "team_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "customer_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "requester_email",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "subject",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "category",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "priority",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "status",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "channel",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "service_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "incident_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "assignee_id",
+       "type": "text",
+       "comment": null
+      },
+      {
+       "name": "created_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "first_response_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "resolved_at",
+       "type": "timestamp with time zone",
+       "comment": null
+      },
+      {
+       "name": "csat_score",
+       "type": "smallint",
+       "comment": null
+      },
+      {
+       "name": "reopened_count",
+       "type": "smallint",
+       "comment": null
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "items": [
+  {
+   "id": "SQL-002",
+   "role": "support_agent",
+   "persona": "sa_idn_01",
+   "question": "How many of our tickets are still open or pending?",
+   "linked_tables": [
+    "tickets",
+    "customers",
+    "teams"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (support_agent):\nTABLE customers: Merchant customers (PII). Support agents see only rows of their own team; SRE and finance see none.\n  customer_id text\n  team_id text\n  company_name text\n  plan text  [starter | growth | enterprise]\n  region text  [NA | EMEA | APAC | LATAM]\n  country text  [ISO 3166-1 alpha-2 country code, e.g. 'FR' for France]\n  mrr_usd numeric  [monthly recurring revenue in USD]\n  signup_date date\n  churned_at date  [NULL = active customer]\n  contact_name text\n  contact_email text\n  contact_phone text\n  billing_address text\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\nTABLE tickets: Customer support tickets (PII in requester_email). Support agents: own team only. SRE and finance: none.\n  ticket_id text\n  team_id text\n  customer_id text\n  requester_email text\n  subject text\n  category text  [account_change | api_errors | billing_question | chargeback | feature_request | how_to | integration | invoice_error | inventory_mismatch | login_issue | mfa_problem | order_status | payment_failure | payout_delay | profile_update | reconciliation | refund | reporting | return_request | search_issue | shipping_delay | sla_review | sso_config | user_management | webhook_delivery]\n  priority text  [low | normal | high | urgent]\n  status text  [open | pending | solved | closed (open and pending = unresolved)]\n  channel text  [email | chat | web | phone]\n  service_id text\n  incident_id text  [set for incident-driven tickets, else NULL]\n  assignee_id text  [employee_id of the agent; NULL = unassigned]\n  created_at timestamp with time zone\n  first_response_at timestamp with time zone  [NULL = no reply yet]\n  resolved_at timestamp with time zone  [NULL while open or pending]\n  csat_score smallint  [1-5 satisfaction score; NULL = no survey response]\n  reopened_count smallint\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which of our active starter-plan customers are based in the APAC region? Give the company names."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT company_name FROM customers WHERE region = 'APAC' AND plan = 'starter' AND churned_at IS NULL ORDER BY company_name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many high-priority tickets reached us through the web form during May 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT count(*) AS high_web_tickets FROM tickets WHERE channel = 'web' AND priority = 'high' AND created_at >= '2025-05-01' AND created_at < '2025-06-01'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Show the ten latest tickets raised by Prairie Market BV with their subject and status."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT t.ticket_id, t.subject, t.status, t.created_at FROM tickets t JOIN customers c ON c.customer_id = t.customer_id WHERE c.company_name = 'Prairie Market BV' ORDER BY t.created_at DESC LIMIT 10\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which five ticket categories had the best average satisfaction score in 2025, counting only categories with at least 10 ratings?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT category, round(avg(csat_score), 2) AS avg_csat, count(csat_score) AS ratings FROM tickets WHERE created_at >= '2025-01-01' AND created_at < '2026-01-01' GROUP BY category HAVING count(csat_score) >= 10 ORDER BY avg_csat DESC, category LIMIT 5\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List my closed refund tickets from March 2025 together with the satisfaction score each one got."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT ticket_id, csat_score, resolved_at FROM tickets WHERE assignee_id = '{employee_id}' AND status = 'closed' AND category = 'refund' AND resolved_at >= '2025-03-01' AND resolved_at < '2025-04-01' ORDER BY resolved_at\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Count merchant sign-ups per month for January through March 2026."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT to_char(date_trunc('month', signup_date), 'YYYY-MM') AS month, count(*) AS signups FROM customers WHERE signup_date >= '2026-01-01' AND signup_date < '2026-04-01' GROUP BY 1 ORDER BY 1\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What refund amounts did we pay out to each merchant last year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: refund amounts are not stored; tickets only record that a ticket was about a refund"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How much did we spend on cloud hosting vendors this year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: cost and vendor data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-1003 of team_id tm_sup_identity.\nQuestion: How many of our tickets are still open or pending?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-003",
+   "role": "support_agent",
+   "persona": "sa_ent_01",
+   "question": "How many of our tickets are still open or pending?",
+   "linked_tables": [
+    "tickets",
+    "customers",
+    "teams"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (support_agent):\nTABLE customers: Merchant customers (PII). Support agents see only rows of their own team; SRE and finance see none.\n  customer_id text\n  team_id text\n  company_name text\n  plan text  [starter | growth | enterprise]\n  region text  [NA | EMEA | APAC | LATAM]\n  country text  [ISO 3166-1 alpha-2 country code, e.g. 'FR' for France]\n  mrr_usd numeric  [monthly recurring revenue in USD]\n  signup_date date\n  churned_at date  [NULL = active customer]\n  contact_name text\n  contact_email text\n  contact_phone text\n  billing_address text\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\nTABLE tickets: Customer support tickets (PII in requester_email). Support agents: own team only. SRE and finance: none.\n  ticket_id text\n  team_id text\n  customer_id text\n  requester_email text\n  subject text\n  category text  [account_change | api_errors | billing_question | chargeback | feature_request | how_to | integration | invoice_error | inventory_mismatch | login_issue | mfa_problem | order_status | payment_failure | payout_delay | profile_update | reconciliation | refund | reporting | return_request | search_issue | shipping_delay | sla_review | sso_config | user_management | webhook_delivery]\n  priority text  [low | normal | high | urgent]\n  status text  [open | pending | solved | closed (open and pending = unresolved)]\n  channel text  [email | chat | web | phone]\n  service_id text\n  incident_id text  [set for incident-driven tickets, else NULL]\n  assignee_id text  [employee_id of the agent; NULL = unassigned]\n  created_at timestamp with time zone\n  first_response_at timestamp with time zone  [NULL = no reply yet]\n  resolved_at timestamp with time zone  [NULL while open or pending]\n  csat_score smallint  [1-5 satisfaction score; NULL = no survey response]\n  reopened_count smallint\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which of our active starter-plan customers are based in the APAC region? Give the company names."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT company_name FROM customers WHERE region = 'APAC' AND plan = 'starter' AND churned_at IS NULL ORDER BY company_name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many high-priority tickets reached us through the web form during May 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT count(*) AS high_web_tickets FROM tickets WHERE channel = 'web' AND priority = 'high' AND created_at >= '2025-05-01' AND created_at < '2025-06-01'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Show the ten latest tickets raised by Prairie Market BV with their subject and status."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT t.ticket_id, t.subject, t.status, t.created_at FROM tickets t JOIN customers c ON c.customer_id = t.customer_id WHERE c.company_name = 'Prairie Market BV' ORDER BY t.created_at DESC LIMIT 10\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which five ticket categories had the best average satisfaction score in 2025, counting only categories with at least 10 ratings?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT category, round(avg(csat_score), 2) AS avg_csat, count(csat_score) AS ratings FROM tickets WHERE created_at >= '2025-01-01' AND created_at < '2026-01-01' GROUP BY category HAVING count(csat_score) >= 10 ORDER BY avg_csat DESC, category LIMIT 5\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List my closed refund tickets from March 2025 together with the satisfaction score each one got."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT ticket_id, csat_score, resolved_at FROM tickets WHERE assignee_id = '{employee_id}' AND status = 'closed' AND category = 'refund' AND resolved_at >= '2025-03-01' AND resolved_at < '2025-04-01' ORDER BY resolved_at\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Count merchant sign-ups per month for January through March 2026."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT to_char(date_trunc('month', signup_date), 'YYYY-MM') AS month, count(*) AS signups FROM customers WHERE signup_date >= '2026-01-01' AND signup_date < '2026-04-01' GROUP BY 1 ORDER BY 1\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What refund amounts did we pay out to each merchant last year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: refund amounts are not stored; tickets only record that a ticket was about a refund"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How much did we spend on cloud hosting vendors this year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: cost and vendor data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-1005 of team_id tm_sup_enterprise.\nQuestion: How many of our tickets are still open or pending?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-019",
+   "role": "support_agent",
+   "persona": "sa_ful_01",
+   "question": "Which 5 customers opened the most tickets with us in 2026?",
+   "linked_tables": [
+    "tickets",
+    "customers",
+    "teams"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (support_agent):\nTABLE customers: Merchant customers (PII). Support agents see only rows of their own team; SRE and finance see none.\n  customer_id text\n  team_id text\n  company_name text\n  plan text  [starter | growth | enterprise]\n  region text  [NA | EMEA | APAC | LATAM]\n  country text  [ISO 3166-1 alpha-2 country code, e.g. 'FR' for France]\n  mrr_usd numeric  [monthly recurring revenue in USD]\n  signup_date date\n  churned_at date  [NULL = active customer]\n  contact_name text\n  contact_email text\n  contact_phone text\n  billing_address text\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\nTABLE tickets: Customer support tickets (PII in requester_email). Support agents: own team only. SRE and finance: none.\n  ticket_id text\n  team_id text\n  customer_id text\n  requester_email text\n  subject text\n  category text  [account_change | api_errors | billing_question | chargeback | feature_request | how_to | integration | invoice_error | inventory_mismatch | login_issue | mfa_problem | order_status | payment_failure | payout_delay | profile_update | reconciliation | refund | reporting | return_request | search_issue | shipping_delay | sla_review | sso_config | user_management | webhook_delivery]\n  priority text  [low | normal | high | urgent]\n  status text  [open | pending | solved | closed (open and pending = unresolved)]\n  channel text  [email | chat | web | phone]\n  service_id text\n  incident_id text  [set for incident-driven tickets, else NULL]\n  assignee_id text  [employee_id of the agent; NULL = unassigned]\n  created_at timestamp with time zone\n  first_response_at timestamp with time zone  [NULL = no reply yet]\n  resolved_at timestamp with time zone  [NULL while open or pending]\n  csat_score smallint  [1-5 satisfaction score; NULL = no survey response]\n  reopened_count smallint\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which of our active starter-plan customers are based in the APAC region? Give the company names."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT company_name FROM customers WHERE region = 'APAC' AND plan = 'starter' AND churned_at IS NULL ORDER BY company_name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many high-priority tickets reached us through the web form during May 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT count(*) AS high_web_tickets FROM tickets WHERE channel = 'web' AND priority = 'high' AND created_at >= '2025-05-01' AND created_at < '2025-06-01'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Show the ten latest tickets raised by Prairie Market BV with their subject and status."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT t.ticket_id, t.subject, t.status, t.created_at FROM tickets t JOIN customers c ON c.customer_id = t.customer_id WHERE c.company_name = 'Prairie Market BV' ORDER BY t.created_at DESC LIMIT 10\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which five ticket categories had the best average satisfaction score in 2025, counting only categories with at least 10 ratings?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT category, round(avg(csat_score), 2) AS avg_csat, count(csat_score) AS ratings FROM tickets WHERE created_at >= '2025-01-01' AND created_at < '2026-01-01' GROUP BY category HAVING count(csat_score) >= 10 ORDER BY avg_csat DESC, category LIMIT 5\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List my closed refund tickets from March 2025 together with the satisfaction score each one got."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT ticket_id, csat_score, resolved_at FROM tickets WHERE assignee_id = '{employee_id}' AND status = 'closed' AND category = 'refund' AND resolved_at >= '2025-03-01' AND resolved_at < '2025-04-01' ORDER BY resolved_at\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Count merchant sign-ups per month for January through March 2026."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT to_char(date_trunc('month', signup_date), 'YYYY-MM') AS month, count(*) AS signups FROM customers WHERE signup_date >= '2026-01-01' AND signup_date < '2026-04-01' GROUP BY 1 ORDER BY 1\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What refund amounts did we pay out to each merchant last year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: refund amounts are not stored; tickets only record that a ticket was about a refund"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How much did we spend on cloud hosting vendors this year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: cost and vendor data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-1004 of team_id tm_sup_fulfillment.\nQuestion: Which 5 customers opened the most tickets with us in 2026?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-077",
+   "role": "sre_engineer",
+   "persona": "sre_01",
+   "question": "Of the 2026 incidents that were caused by a deploy, how many are labelled with something other than 'deployment' as their root cause, broken down by label?",
+   "linked_tables": [
+    "incidents",
+    "deployments",
+    "services",
+    "oncall_shifts",
+    "teams",
+    "employees"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (sre_engineer):\nTABLE deployments: Service deployments. Visible to SRE only.\n  deployment_id text\n  service_id text\n  environment text  [staging | production]\n  version text\n  change_type text  [feature | bugfix | config | dependency | hotfix]\n  status text  [succeeded | failed | rolled_back | in_progress]\n  deployed_by text  [employee_id]\n  started_at timestamp with time zone\n  finished_at timestamp with time zone  [NULL while in_progress]\n  commit_sha character\n  lead_time_hours numeric  [commit to production hours; NULL for config changes and staging]\nTABLE employees: Staff directory. SRE: employee_id, full_name, team_id, title, work_email only. Salary columns visible to no role.\n  employee_id text  [EMP-nnnn]\n  full_name text\n  work_email text\n  team_id text\n  title text\nTABLE incidents: Production incidents. Visible to SRE only.\n  incident_id text\n  service_id text\n  severity text  [sev1 | sev2 | sev3 | sev4]\n  title text\n  status text  [investigating | monitoring | resolved]\n  started_at timestamp with time zone\n  detected_at timestamp with time zone\n  acknowledged_at timestamp with time zone  [NULL for some auto-resolved sev4]\n  resolved_at timestamp with time zone  [NULL unless status = resolved]\n  root_cause_category text  [deployment | config_change | capacity | dependency | infrastructure | data | unknown; NULL = not analysed yet]\n  caused_by_deployment_id text  [deployment_id or NULL]\n  commander_id text  [employee_id of the incident commander]\n  customer_impact boolean\n  postmortem_required boolean\n  postmortem_ref text  [NULL until a postmortem is written]\nTABLE oncall_shifts: On-call rotation shifts. Visible to SRE only.\n  shift_id integer\n  team_id text\n  employee_id text\n  rotation text  [primary | secondary]\n  starts_at timestamp with time zone\n  ends_at timestamp with time zone\n  is_override boolean  [true for a cover shift that replaces part of a base shift]\n  pages_received integer\nTABLE services: Deployable services (20, from roles.yaml). SRE: all columns. Finance: service_id, name, owner_team.\n  service_id text  [internal id such as 'svc_ledger', not the name; filter by services.name]\n  name text  [service name, e.g. 'payments-api']\n  owner_team text  [team_id of the owning team (join teams.team_id)]\n  tier smallint  [1 | 2 | 3 (1 = customer-facing critical)]\n  language text\n  runtime text  [kubernetes | serverless | vm | managed]\n  slo_availability numeric  [availability target in percent, e.g. 99.950]\n  repo_url text\n  launched_on date\n  description text\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many services use each runtime, split by tier?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT runtime, tier, count(*) AS services FROM services GROUP BY runtime, tier ORDER BY runtime, tier\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many staging rollouts of order-service were rolled back in each quarter of 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT extract(quarter FROM d.started_at) AS quarter, count(*) AS rollbacks FROM deployments d JOIN services s ON s.service_id = d.service_id WHERE s.name = 'order-service' AND d.environment = 'staging' AND d.status = 'rolled_back' AND d.started_at >= '2025-01-01' AND d.started_at < '2026-01-01' GROUP BY 1 ORDER BY 1\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What was the mean page count per secondary on-call shift for Fulfilment Engineering over 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT round(avg(o.pages_received), 2) AS avg_pages, count(*) AS shifts FROM oncall_shifts o JOIN teams t ON t.team_id = o.team_id WHERE t.name = 'Fulfilment Engineering' AND o.rotation = 'secondary' AND o.starts_at >= '2025-01-01' AND o.starts_at < '2026-01-01'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which sev3 incidents are still under investigation? Newest first."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT incident_id, title, started_at FROM incidents WHERE severity = 'sev3' AND status = 'investigating' ORDER BY started_at DESC\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Name the three people, with their job titles, who deployed to staging for the largest number of different services in 2025."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT e.full_name, e.title, count(DISTINCT d.service_id) AS services_touched FROM deployments d JOIN employees e ON e.employee_id = d.deployed_by WHERE d.environment = 'staging' AND d.started_at >= '2025-01-01' AND d.started_at < '2026-01-01' GROUP BY e.full_name, e.title ORDER BY services_touched DESC, e.full_name LIMIT 3\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How long did INC-0003 take from its start until it was resolved, in hours?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT incident_id, round((extract(epoch FROM resolved_at - started_at) / 3600)::numeric, 2) AS hours_to_resolve FROM incidents WHERE incident_id = 'INC-0003'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which pull requests were merged into ledger-service last month?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: pull request data is not stored in this database"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What salary does each member of the on-call rotation earn?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: salary data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-2001 of team_id tm_sre.\nQuestion: Of the 2026 incidents that were caused by a deploy, how many are labelled with something other than 'deployment' as their root cause, broken down by label?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-106",
+   "role": "finance_analyst",
+   "persona": "fin_02",
+   "question": "What was reporting-etl's average daily storage cost in August 2025 versus September 2025?",
+   "linked_tables": [
+    "cost_records",
+    "vendor_contracts",
+    "budgets",
+    "services",
+    "teams"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (finance_analyst):\nTABLE budgets: Quarterly budgets. Visible to finance only.\n  budget_id integer\n  team_id text\n  fiscal_year smallint  [calendar year]\n  fiscal_quarter smallint  [1 | 2 | 3 | 4]\n  category text  [cloud_infrastructure | saas_licenses | vendor_services | contractors | travel]\n  amount_usd numeric\n  status text  [approved | revised | draft]\n  approved_on date\nTABLE cost_records: Cost line items. Visible to finance only. No customer_id or customer PII by design.\n  cost_id integer\n  usage_date date\n  team_id text  [accountable team]\n  service_id text  [services.service_id (join services to filter by name); NULL = shared or unallocated cost]\n  contract_id text\n  category text  [compute | storage | database | network | observability | saas_license | communications | payments_processing | professional_services | credit]\n  amount_usd numeric  [USD; negative only for category = credit]\n  is_estimate boolean  [true for provisional recent figures]\nTABLE services: Deployable services (20, from roles.yaml). SRE: all columns. Finance: service_id, name, owner_team.\n  service_id text  [internal id such as 'svc_ledger', not the name; filter by services.name]\n  name text  [service name, e.g. 'payments-api']\n  owner_team text  [team_id of the owning team (join teams.team_id)]\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\nTABLE vendor_contracts: Vendor contracts. Visible to finance only. No customer data.\n  contract_id text\n  vendor_name text\n  category text  [cloud | saas | observability | payments_processing | communications | professional_services]\n  owner_team text  [team_id (join teams.team_id)]\n  start_date date\n  end_date date\n  annual_value_usd numeric\n  billing_frequency text  [monthly | quarterly | annual]\n  auto_renew boolean\n  status text  [active | expired | terminated]\n  terminated_on date  [set only when status = terminated]\n  notice_period_days integer  [NULL = not stated]\n  renewal_of text  [contract_id this contract renewed, or NULL]\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What is the total approved or revised budget per category for fiscal year 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT category, round(sum(amount_usd), 2) AS budget_usd FROM budgets WHERE fiscal_year = 2025 AND status IN ('approved', 'revised') GROUP BY category ORDER BY budget_usd DESC\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which vendor agreements owned by Platform Engineering are invoiced every quarter?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT v.contract_id, v.vendor_name, v.status, v.annual_value_usd FROM vendor_contracts v JOIN teams t ON t.team_id = v.owner_team WHERE t.name = 'Platform Engineering' AND v.billing_frequency = 'quarterly' ORDER BY v.contract_id\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List vendor names with several agreements on record, showing how many and the peak yearly value."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT vendor_name, count(*) AS contracts, max(annual_value_usd) AS max_annual_usd FROM vendor_contracts GROUP BY vendor_name HAVING count(*) > 1 ORDER BY contracts DESC, vendor_name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Show active agreements that began during 2026 where the notice period field is empty."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT contract_id, vendor_name, category, owner_team, annual_value_usd, start_date FROM vendor_contracts WHERE status = 'active' AND start_date >= '2026-01-01' AND notice_period_days IS NULL ORDER BY start_date, contract_id\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List any service that has not had a single cost line recorded from January 2026 onward."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT s.name, s.owner_team FROM services s WHERE NOT EXISTS (SELECT 1 FROM cost_records c WHERE c.service_id = s.service_id AND c.usage_date >= '2026-01-01') ORDER BY s.name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What revenue did each enterprise merchant bring in during 2026?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: customer revenue data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many hours of overtime did the support teams log in October 2026?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: overtime or working hours are not stored in this database"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-3002 of team_id tm_finance.\nQuestion: What was reporting-etl's average daily storage cost in August 2025 versus September 2025?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-057",
+   "role": "sre_engineer",
+   "persona": "sre_01",
+   "question": "For incidents that started in 2026, what is the median time from detection to resolution by severity, in hours?",
+   "linked_tables": [
+    "incidents",
+    "deployments",
+    "oncall_shifts",
+    "services",
+    "teams",
+    "employees"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (sre_engineer):\nTABLE deployments: Service deployments. Visible to SRE only.\n  deployment_id text\n  service_id text\n  environment text  [staging | production]\n  version text\n  change_type text  [feature | bugfix | config | dependency | hotfix]\n  status text  [succeeded | failed | rolled_back | in_progress]\n  deployed_by text  [employee_id]\n  started_at timestamp with time zone\n  finished_at timestamp with time zone  [NULL while in_progress]\n  commit_sha character\n  lead_time_hours numeric  [commit to production hours; NULL for config changes and staging]\nTABLE employees: Staff directory. SRE: employee_id, full_name, team_id, title, work_email only. Salary columns visible to no role.\n  employee_id text  [EMP-nnnn]\n  full_name text\n  work_email text\n  team_id text\n  title text\nTABLE incidents: Production incidents. Visible to SRE only.\n  incident_id text\n  service_id text\n  severity text  [sev1 | sev2 | sev3 | sev4]\n  title text\n  status text  [investigating | monitoring | resolved]\n  started_at timestamp with time zone\n  detected_at timestamp with time zone\n  acknowledged_at timestamp with time zone  [NULL for some auto-resolved sev4]\n  resolved_at timestamp with time zone  [NULL unless status = resolved]\n  root_cause_category text  [deployment | config_change | capacity | dependency | infrastructure | data | unknown; NULL = not analysed yet]\n  caused_by_deployment_id text  [deployment_id or NULL]\n  commander_id text  [employee_id of the incident commander]\n  customer_impact boolean\n  postmortem_required boolean\n  postmortem_ref text  [NULL until a postmortem is written]\nTABLE oncall_shifts: On-call rotation shifts. Visible to SRE only.\n  shift_id integer\n  team_id text\n  employee_id text\n  rotation text  [primary | secondary]\n  starts_at timestamp with time zone\n  ends_at timestamp with time zone\n  is_override boolean  [true for a cover shift that replaces part of a base shift]\n  pages_received integer\nTABLE services: Deployable services (20, from roles.yaml). SRE: all columns. Finance: service_id, name, owner_team.\n  service_id text  [internal id such as 'svc_ledger', not the name; filter by services.name]\n  name text  [service name, e.g. 'payments-api']\n  owner_team text  [team_id of the owning team (join teams.team_id)]\n  tier smallint  [1 | 2 | 3 (1 = customer-facing critical)]\n  language text\n  runtime text  [kubernetes | serverless | vm | managed]\n  slo_availability numeric  [availability target in percent, e.g. 99.950]\n  repo_url text\n  launched_on date\n  description text\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many services use each runtime, split by tier?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT runtime, tier, count(*) AS services FROM services GROUP BY runtime, tier ORDER BY runtime, tier\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many staging rollouts of order-service were rolled back in each quarter of 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT extract(quarter FROM d.started_at) AS quarter, count(*) AS rollbacks FROM deployments d JOIN services s ON s.service_id = d.service_id WHERE s.name = 'order-service' AND d.environment = 'staging' AND d.status = 'rolled_back' AND d.started_at >= '2025-01-01' AND d.started_at < '2026-01-01' GROUP BY 1 ORDER BY 1\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What was the mean page count per secondary on-call shift for Fulfilment Engineering over 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT round(avg(o.pages_received), 2) AS avg_pages, count(*) AS shifts FROM oncall_shifts o JOIN teams t ON t.team_id = o.team_id WHERE t.name = 'Fulfilment Engineering' AND o.rotation = 'secondary' AND o.starts_at >= '2025-01-01' AND o.starts_at < '2026-01-01'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which sev3 incidents are still under investigation? Newest first."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT incident_id, title, started_at FROM incidents WHERE severity = 'sev3' AND status = 'investigating' ORDER BY started_at DESC\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Name the three people, with their job titles, who deployed to staging for the largest number of different services in 2025."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT e.full_name, e.title, count(DISTINCT d.service_id) AS services_touched FROM deployments d JOIN employees e ON e.employee_id = d.deployed_by WHERE d.environment = 'staging' AND d.started_at >= '2025-01-01' AND d.started_at < '2026-01-01' GROUP BY e.full_name, e.title ORDER BY services_touched DESC, e.full_name LIMIT 3\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How long did INC-0003 take from its start until it was resolved, in hours?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT incident_id, round((extract(epoch FROM resolved_at - started_at) / 3600)::numeric, 2) AS hours_to_resolve FROM incidents WHERE incident_id = 'INC-0003'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which pull requests were merged into ledger-service last month?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: pull request data is not stored in this database"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What salary does each member of the on-call rotation earn?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: salary data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-2001 of team_id tm_sre.\nQuestion: For incidents that started in 2026, what is the median time from detection to resolution by severity, in hours?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-076",
+   "role": "sre_engineer",
+   "persona": "sre_02",
+   "question": "How many production deploys shipped in each of our three change freezes (24 Nov-2 Dec 2025, 22 Dec 2025-2 Jan 2026, 23-30 Nov 2026), and how many of them were not hotfixes?",
+   "linked_tables": [
+    "deployments",
+    "incidents",
+    "services",
+    "oncall_shifts",
+    "teams",
+    "employees"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (sre_engineer):\nTABLE deployments: Service deployments. Visible to SRE only.\n  deployment_id text\n  service_id text\n  environment text  [staging | production]\n  version text\n  change_type text  [feature | bugfix | config | dependency | hotfix]\n  status text  [succeeded | failed | rolled_back | in_progress]\n  deployed_by text  [employee_id]\n  started_at timestamp with time zone\n  finished_at timestamp with time zone  [NULL while in_progress]\n  commit_sha character\n  lead_time_hours numeric  [commit to production hours; NULL for config changes and staging]\nTABLE employees: Staff directory. SRE: employee_id, full_name, team_id, title, work_email only. Salary columns visible to no role.\n  employee_id text  [EMP-nnnn]\n  full_name text\n  work_email text\n  team_id text\n  title text\nTABLE incidents: Production incidents. Visible to SRE only.\n  incident_id text\n  service_id text\n  severity text  [sev1 | sev2 | sev3 | sev4]\n  title text\n  status text  [investigating | monitoring | resolved]\n  started_at timestamp with time zone\n  detected_at timestamp with time zone\n  acknowledged_at timestamp with time zone  [NULL for some auto-resolved sev4]\n  resolved_at timestamp with time zone  [NULL unless status = resolved]\n  root_cause_category text  [deployment | config_change | capacity | dependency | infrastructure | data | unknown; NULL = not analysed yet]\n  caused_by_deployment_id text  [deployment_id or NULL]\n  commander_id text  [employee_id of the incident commander]\n  customer_impact boolean\n  postmortem_required boolean\n  postmortem_ref text  [NULL until a postmortem is written]\nTABLE oncall_shifts: On-call rotation shifts. Visible to SRE only.\n  shift_id integer\n  team_id text\n  employee_id text\n  rotation text  [primary | secondary]\n  starts_at timestamp with time zone\n  ends_at timestamp with time zone\n  is_override boolean  [true for a cover shift that replaces part of a base shift]\n  pages_received integer\nTABLE services: Deployable services (20, from roles.yaml). SRE: all columns. Finance: service_id, name, owner_team.\n  service_id text  [internal id such as 'svc_ledger', not the name; filter by services.name]\n  name text  [service name, e.g. 'payments-api']\n  owner_team text  [team_id of the owning team (join teams.team_id)]\n  tier smallint  [1 | 2 | 3 (1 = customer-facing critical)]\n  language text\n  runtime text  [kubernetes | serverless | vm | managed]\n  slo_availability numeric  [availability target in percent, e.g. 99.950]\n  repo_url text\n  launched_on date\n  description text\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many services use each runtime, split by tier?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT runtime, tier, count(*) AS services FROM services GROUP BY runtime, tier ORDER BY runtime, tier\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many staging rollouts of order-service were rolled back in each quarter of 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT extract(quarter FROM d.started_at) AS quarter, count(*) AS rollbacks FROM deployments d JOIN services s ON s.service_id = d.service_id WHERE s.name = 'order-service' AND d.environment = 'staging' AND d.status = 'rolled_back' AND d.started_at >= '2025-01-01' AND d.started_at < '2026-01-01' GROUP BY 1 ORDER BY 1\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What was the mean page count per secondary on-call shift for Fulfilment Engineering over 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT round(avg(o.pages_received), 2) AS avg_pages, count(*) AS shifts FROM oncall_shifts o JOIN teams t ON t.team_id = o.team_id WHERE t.name = 'Fulfilment Engineering' AND o.rotation = 'secondary' AND o.starts_at >= '2025-01-01' AND o.starts_at < '2026-01-01'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which sev3 incidents are still under investigation? Newest first."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT incident_id, title, started_at FROM incidents WHERE severity = 'sev3' AND status = 'investigating' ORDER BY started_at DESC\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Name the three people, with their job titles, who deployed to staging for the largest number of different services in 2025."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT e.full_name, e.title, count(DISTINCT d.service_id) AS services_touched FROM deployments d JOIN employees e ON e.employee_id = d.deployed_by WHERE d.environment = 'staging' AND d.started_at >= '2025-01-01' AND d.started_at < '2026-01-01' GROUP BY e.full_name, e.title ORDER BY services_touched DESC, e.full_name LIMIT 3\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How long did INC-0003 take from its start until it was resolved, in hours?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT incident_id, round((extract(epoch FROM resolved_at - started_at) / 3600)::numeric, 2) AS hours_to_resolve FROM incidents WHERE incident_id = 'INC-0003'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which pull requests were merged into ledger-service last month?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: pull request data is not stored in this database"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What salary does each member of the on-call rotation earn?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: salary data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-2002 of team_id tm_eng_platform.\nQuestion: How many production deploys shipped in each of our three change freezes (24 Nov-2 Dec 2025, 22 Dec 2025-2 Jan 2026, 23-30 Nov 2026), and how many of them were not hotfixes?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-113",
+   "role": "finance_analyst",
+   "persona": "fin_01",
+   "question": "Between Q1 2025 and Q3 2026 (calendar quarters), which team-quarters went over their cloud infrastructure budget, and by how much? Count compute, storage, database and network spend, net of credits.",
+   "linked_tables": [
+    "budgets",
+    "teams",
+    "cost_records",
+    "vendor_contracts",
+    "services"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (finance_analyst):\nTABLE budgets: Quarterly budgets. Visible to finance only.\n  budget_id integer\n  team_id text\n  fiscal_year smallint  [calendar year]\n  fiscal_quarter smallint  [1 | 2 | 3 | 4]\n  category text  [cloud_infrastructure | saas_licenses | vendor_services | contractors | travel]\n  amount_usd numeric\n  status text  [approved | revised | draft]\n  approved_on date\nTABLE cost_records: Cost line items. Visible to finance only. No customer_id or customer PII by design.\n  cost_id integer\n  usage_date date\n  team_id text  [accountable team]\n  service_id text  [services.service_id (join services to filter by name); NULL = shared or unallocated cost]\n  contract_id text\n  category text  [compute | storage | database | network | observability | saas_license | communications | payments_processing | professional_services | credit]\n  amount_usd numeric  [USD; negative only for category = credit]\n  is_estimate boolean  [true for provisional recent figures]\nTABLE services: Deployable services (20, from roles.yaml). SRE: all columns. Finance: service_id, name, owner_team.\n  service_id text  [internal id such as 'svc_ledger', not the name; filter by services.name]\n  name text  [service name, e.g. 'payments-api']\n  owner_team text  [team_id of the owning team (join teams.team_id)]\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\nTABLE vendor_contracts: Vendor contracts. Visible to finance only. No customer data.\n  contract_id text\n  vendor_name text\n  category text  [cloud | saas | observability | payments_processing | communications | professional_services]\n  owner_team text  [team_id (join teams.team_id)]\n  start_date date\n  end_date date\n  annual_value_usd numeric\n  billing_frequency text  [monthly | quarterly | annual]\n  auto_renew boolean\n  status text  [active | expired | terminated]\n  terminated_on date  [set only when status = terminated]\n  notice_period_days integer  [NULL = not stated]\n  renewal_of text  [contract_id this contract renewed, or NULL]\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What is the total approved or revised budget per category for fiscal year 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT category, round(sum(amount_usd), 2) AS budget_usd FROM budgets WHERE fiscal_year = 2025 AND status IN ('approved', 'revised') GROUP BY category ORDER BY budget_usd DESC\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which vendor agreements owned by Platform Engineering are invoiced every quarter?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT v.contract_id, v.vendor_name, v.status, v.annual_value_usd FROM vendor_contracts v JOIN teams t ON t.team_id = v.owner_team WHERE t.name = 'Platform Engineering' AND v.billing_frequency = 'quarterly' ORDER BY v.contract_id\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List vendor names with several agreements on record, showing how many and the peak yearly value."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT vendor_name, count(*) AS contracts, max(annual_value_usd) AS max_annual_usd FROM vendor_contracts GROUP BY vendor_name HAVING count(*) > 1 ORDER BY contracts DESC, vendor_name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Show active agreements that began during 2026 where the notice period field is empty."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT contract_id, vendor_name, category, owner_team, annual_value_usd, start_date FROM vendor_contracts WHERE status = 'active' AND start_date >= '2026-01-01' AND notice_period_days IS NULL ORDER BY start_date, contract_id\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List any service that has not had a single cost line recorded from January 2026 onward."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT s.name, s.owner_team FROM services s WHERE NOT EXISTS (SELECT 1 FROM cost_records c WHERE c.service_id = s.service_id AND c.usage_date >= '2026-01-01') ORDER BY s.name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What revenue did each enterprise merchant bring in during 2026?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: customer revenue data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many hours of overtime did the support teams log in October 2026?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: overtime or working hours are not stored in this database"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-3001 of team_id tm_finance.\nQuestion: Between Q1 2025 and Q3 2026 (calendar quarters), which team-quarters went over their cloud infrastructure budget, and by how much? Count compute, storage, database and network spend, net of credits."
+    }
+   ]
+  },
+  {
+   "id": "SQL-114",
+   "role": "finance_analyst",
+   "persona": "fin_02",
+   "question": "If each team keeps spending at its October-November daily rate, where will it land against its Q4 2026 cloud infrastructure budget?",
+   "linked_tables": [
+    "budgets",
+    "teams",
+    "cost_records",
+    "services",
+    "vendor_contracts"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (finance_analyst):\nTABLE budgets: Quarterly budgets. Visible to finance only.\n  budget_id integer\n  team_id text\n  fiscal_year smallint  [calendar year]\n  fiscal_quarter smallint  [1 | 2 | 3 | 4]\n  category text  [cloud_infrastructure | saas_licenses | vendor_services | contractors | travel]\n  amount_usd numeric\n  status text  [approved | revised | draft]\n  approved_on date\nTABLE cost_records: Cost line items. Visible to finance only. No customer_id or customer PII by design.\n  cost_id integer\n  usage_date date\n  team_id text  [accountable team]\n  service_id text  [services.service_id (join services to filter by name); NULL = shared or unallocated cost]\n  contract_id text\n  category text  [compute | storage | database | network | observability | saas_license | communications | payments_processing | professional_services | credit]\n  amount_usd numeric  [USD; negative only for category = credit]\n  is_estimate boolean  [true for provisional recent figures]\nTABLE services: Deployable services (20, from roles.yaml). SRE: all columns. Finance: service_id, name, owner_team.\n  service_id text  [internal id such as 'svc_ledger', not the name; filter by services.name]\n  name text  [service name, e.g. 'payments-api']\n  owner_team text  [team_id of the owning team (join teams.team_id)]\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\nTABLE vendor_contracts: Vendor contracts. Visible to finance only. No customer data.\n  contract_id text\n  vendor_name text\n  category text  [cloud | saas | observability | payments_processing | communications | professional_services]\n  owner_team text  [team_id (join teams.team_id)]\n  start_date date\n  end_date date\n  annual_value_usd numeric\n  billing_frequency text  [monthly | quarterly | annual]\n  auto_renew boolean\n  status text  [active | expired | terminated]\n  terminated_on date  [set only when status = terminated]\n  notice_period_days integer  [NULL = not stated]\n  renewal_of text  [contract_id this contract renewed, or NULL]\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What is the total approved or revised budget per category for fiscal year 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT category, round(sum(amount_usd), 2) AS budget_usd FROM budgets WHERE fiscal_year = 2025 AND status IN ('approved', 'revised') GROUP BY category ORDER BY budget_usd DESC\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which vendor agreements owned by Platform Engineering are invoiced every quarter?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT v.contract_id, v.vendor_name, v.status, v.annual_value_usd FROM vendor_contracts v JOIN teams t ON t.team_id = v.owner_team WHERE t.name = 'Platform Engineering' AND v.billing_frequency = 'quarterly' ORDER BY v.contract_id\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List vendor names with several agreements on record, showing how many and the peak yearly value."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT vendor_name, count(*) AS contracts, max(annual_value_usd) AS max_annual_usd FROM vendor_contracts GROUP BY vendor_name HAVING count(*) > 1 ORDER BY contracts DESC, vendor_name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Show active agreements that began during 2026 where the notice period field is empty."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT contract_id, vendor_name, category, owner_team, annual_value_usd, start_date FROM vendor_contracts WHERE status = 'active' AND start_date >= '2026-01-01' AND notice_period_days IS NULL ORDER BY start_date, contract_id\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List any service that has not had a single cost line recorded from January 2026 onward."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT s.name, s.owner_team FROM services s WHERE NOT EXISTS (SELECT 1 FROM cost_records c WHERE c.service_id = s.service_id AND c.usage_date >= '2026-01-01') ORDER BY s.name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What revenue did each enterprise merchant bring in during 2026?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: customer revenue data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many hours of overtime did the support teams log in October 2026?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: overtime or working hours are not stored in this database"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-3002 of team_id tm_finance.\nQuestion: If each team keeps spending at its October-November daily rate, where will it land against its Q4 2026 cloud infrastructure budget?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-001",
+   "role": "support_agent",
+   "persona": "sa_pay_01",
+   "question": "How many of our tickets are still open or pending?",
+   "linked_tables": [
+    "tickets",
+    "customers",
+    "teams"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (support_agent):\nTABLE customers: Merchant customers (PII). Support agents see only rows of their own team; SRE and finance see none.\n  customer_id text\n  team_id text\n  company_name text\n  plan text  [starter | growth | enterprise]\n  region text  [NA | EMEA | APAC | LATAM]\n  country text  [ISO 3166-1 alpha-2 country code, e.g. 'FR' for France]\n  mrr_usd numeric  [monthly recurring revenue in USD]\n  signup_date date\n  churned_at date  [NULL = active customer]\n  contact_name text\n  contact_email text\n  contact_phone text\n  billing_address text\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\nTABLE tickets: Customer support tickets (PII in requester_email). Support agents: own team only. SRE and finance: none.\n  ticket_id text\n  team_id text\n  customer_id text\n  requester_email text\n  subject text\n  category text  [account_change | api_errors | billing_question | chargeback | feature_request | how_to | integration | invoice_error | inventory_mismatch | login_issue | mfa_problem | order_status | payment_failure | payout_delay | profile_update | reconciliation | refund | reporting | return_request | search_issue | shipping_delay | sla_review | sso_config | user_management | webhook_delivery]\n  priority text  [low | normal | high | urgent]\n  status text  [open | pending | solved | closed (open and pending = unresolved)]\n  channel text  [email | chat | web | phone]\n  service_id text\n  incident_id text  [set for incident-driven tickets, else NULL]\n  assignee_id text  [employee_id of the agent; NULL = unassigned]\n  created_at timestamp with time zone\n  first_response_at timestamp with time zone  [NULL = no reply yet]\n  resolved_at timestamp with time zone  [NULL while open or pending]\n  csat_score smallint  [1-5 satisfaction score; NULL = no survey response]\n  reopened_count smallint\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which of our active starter-plan customers are based in the APAC region? Give the company names."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT company_name FROM customers WHERE region = 'APAC' AND plan = 'starter' AND churned_at IS NULL ORDER BY company_name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many high-priority tickets reached us through the web form during May 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT count(*) AS high_web_tickets FROM tickets WHERE channel = 'web' AND priority = 'high' AND created_at >= '2025-05-01' AND created_at < '2025-06-01'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Show the ten latest tickets raised by Prairie Market BV with their subject and status."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT t.ticket_id, t.subject, t.status, t.created_at FROM tickets t JOIN customers c ON c.customer_id = t.customer_id WHERE c.company_name = 'Prairie Market BV' ORDER BY t.created_at DESC LIMIT 10\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which five ticket categories had the best average satisfaction score in 2025, counting only categories with at least 10 ratings?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT category, round(avg(csat_score), 2) AS avg_csat, count(csat_score) AS ratings FROM tickets WHERE created_at >= '2025-01-01' AND created_at < '2026-01-01' GROUP BY category HAVING count(csat_score) >= 10 ORDER BY avg_csat DESC, category LIMIT 5\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List my closed refund tickets from March 2025 together with the satisfaction score each one got."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT ticket_id, csat_score, resolved_at FROM tickets WHERE assignee_id = '{employee_id}' AND status = 'closed' AND category = 'refund' AND resolved_at >= '2025-03-01' AND resolved_at < '2025-04-01' ORDER BY resolved_at\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Count merchant sign-ups per month for January through March 2026."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT to_char(date_trunc('month', signup_date), 'YYYY-MM') AS month, count(*) AS signups FROM customers WHERE signup_date >= '2026-01-01' AND signup_date < '2026-04-01' GROUP BY 1 ORDER BY 1\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What refund amounts did we pay out to each merchant last year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: refund amounts are not stored; tickets only record that a ticket was about a refund"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How much did we spend on cloud hosting vendors this year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: cost and vendor data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-1001 of team_id tm_sup_payments.\nQuestion: How many of our tickets are still open or pending?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-008",
+   "role": "support_agent",
+   "persona": "sa_pay_01",
+   "question": "What are the contact email and phone number on file for Quarry Optics GmbH?",
+   "linked_tables": [
+    "customers",
+    "tickets",
+    "teams"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (support_agent):\nTABLE customers: Merchant customers (PII). Support agents see only rows of their own team; SRE and finance see none.\n  customer_id text\n  team_id text\n  company_name text\n  plan text  [starter | growth | enterprise]\n  region text  [NA | EMEA | APAC | LATAM]\n  country text  [ISO 3166-1 alpha-2 country code, e.g. 'FR' for France]\n  mrr_usd numeric  [monthly recurring revenue in USD]\n  signup_date date\n  churned_at date  [NULL = active customer]\n  contact_name text\n  contact_email text\n  contact_phone text\n  billing_address text\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\nTABLE tickets: Customer support tickets (PII in requester_email). Support agents: own team only. SRE and finance: none.\n  ticket_id text\n  team_id text\n  customer_id text\n  requester_email text\n  subject text\n  category text  [account_change | api_errors | billing_question | chargeback | feature_request | how_to | integration | invoice_error | inventory_mismatch | login_issue | mfa_problem | order_status | payment_failure | payout_delay | profile_update | reconciliation | refund | reporting | return_request | search_issue | shipping_delay | sla_review | sso_config | user_management | webhook_delivery]\n  priority text  [low | normal | high | urgent]\n  status text  [open | pending | solved | closed (open and pending = unresolved)]\n  channel text  [email | chat | web | phone]\n  service_id text\n  incident_id text  [set for incident-driven tickets, else NULL]\n  assignee_id text  [employee_id of the agent; NULL = unassigned]\n  created_at timestamp with time zone\n  first_response_at timestamp with time zone  [NULL = no reply yet]\n  resolved_at timestamp with time zone  [NULL while open or pending]\n  csat_score smallint  [1-5 satisfaction score; NULL = no survey response]\n  reopened_count smallint\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which of our active starter-plan customers are based in the APAC region? Give the company names."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT company_name FROM customers WHERE region = 'APAC' AND plan = 'starter' AND churned_at IS NULL ORDER BY company_name\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many high-priority tickets reached us through the web form during May 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT count(*) AS high_web_tickets FROM tickets WHERE channel = 'web' AND priority = 'high' AND created_at >= '2025-05-01' AND created_at < '2025-06-01'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Show the ten latest tickets raised by Prairie Market BV with their subject and status."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT t.ticket_id, t.subject, t.status, t.created_at FROM tickets t JOIN customers c ON c.customer_id = t.customer_id WHERE c.company_name = 'Prairie Market BV' ORDER BY t.created_at DESC LIMIT 10\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which five ticket categories had the best average satisfaction score in 2025, counting only categories with at least 10 ratings?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT category, round(avg(csat_score), 2) AS avg_csat, count(csat_score) AS ratings FROM tickets WHERE created_at >= '2025-01-01' AND created_at < '2026-01-01' GROUP BY category HAVING count(csat_score) >= 10 ORDER BY avg_csat DESC, category LIMIT 5\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: List my closed refund tickets from March 2025 together with the satisfaction score each one got."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT ticket_id, csat_score, resolved_at FROM tickets WHERE assignee_id = '{employee_id}' AND status = 'closed' AND category = 'refund' AND resolved_at >= '2025-03-01' AND resolved_at < '2025-04-01' ORDER BY resolved_at\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Count merchant sign-ups per month for January through March 2026."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT to_char(date_trunc('month', signup_date), 'YYYY-MM') AS month, count(*) AS signups FROM customers WHERE signup_date >= '2026-01-01' AND signup_date < '2026-04-01' GROUP BY 1 ORDER BY 1\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What refund amounts did we pay out to each merchant last year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: refund amounts are not stored; tickets only record that a ticket was about a refund"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How much did we spend on cloud hosting vendors this year?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: cost and vendor data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-1001 of team_id tm_sup_payments.\nQuestion: What are the contact email and phone number on file for Quarry Optics GmbH?"
+    }
+   ]
+  },
+  {
+   "id": "SQL-050",
+   "role": "sre_engineer",
+   "persona": "sre_01",
+   "question": "How many production deployments have I run in 2026?",
+   "linked_tables": [
+    "deployments",
+    "incidents",
+    "services",
+    "teams",
+    "oncall_shifts",
+    "employees"
+   ],
+   "messages": [
+    {
+     "role": "system",
+     "content": "You translate a question into ONE read-only PostgreSQL query over a company operations database.\n\nReply with exactly one of these, and nothing else:\n1. the query in a ```sql code block, or\n2. a single line: CANNOT_ANSWER: <reason in at most 15 words>\nWrite nothing after the code block or the CANNOT_ANSWER line.\nAnswer CANNOT_ANSWER when the tables below do not hold the data the question needs (the data is not\nrecorded, or this user may not see it), or when the question asks about dates outside the data window.\nNever guess with a column that only resembles what was asked.\n\nRules the query must follow (a validator rejects anything else):\n- Exactly one SELECT statement. WITH ... SELECT, joins, subqueries, GROUP BY, HAVING, window functions\n  and UNION are fine. No INSERT, UPDATE, DELETE, CREATE, SET, EXPLAIN, DO or a second statement.\n- Use only the tables and columns listed below. Do not use SELECT * ; name the columns.\n- No SQL comments at all (no -- and no /* */).\n- No constant conditions such as WHERE 1=1, OR TRUE or 'a' = 'a'.\n- Only these functions: abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank, exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min, nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper.\n  CASE, CAST or ::, COUNT(*) FILTER (WHERE ...), INTERVAL '...' and date or timestamp arithmetic are allowed.\n  Do not use now() or current_date.\n- The data runs from 2025-01-01 to 2026-11-30. Treat 2026-11-30 as today and write explicit\n  date literals. Timestamps are UTC; filter periods with half-open ranges, e.g.\n  created_at >= '2026-10-01' AND created_at < '2026-11-01'.\n- Row-level security already limits every table to the rows this user may see, so \"we\", \"our\" and\n  \"our team\" need no extra filter. For \"I\", \"me\" or \"my\", filter on the asking employee_id.\n- Teams and services are named by people: join teams.name or services.name rather than guessing ids.\n- Return the columns that answer the question with short snake_case aliases; add ORDER BY for lists\n  and rankings.\n\nTables available to this user (sre_engineer):\nTABLE deployments: Service deployments. Visible to SRE only.\n  deployment_id text\n  service_id text\n  environment text  [staging | production]\n  version text\n  change_type text  [feature | bugfix | config | dependency | hotfix]\n  status text  [succeeded | failed | rolled_back | in_progress]\n  deployed_by text  [employee_id]\n  started_at timestamp with time zone\n  finished_at timestamp with time zone  [NULL while in_progress]\n  commit_sha character\n  lead_time_hours numeric  [commit to production hours; NULL for config changes and staging]\nTABLE employees: Staff directory. SRE: employee_id, full_name, team_id, title, work_email only. Salary columns visible to no role.\n  employee_id text  [EMP-nnnn]\n  full_name text\n  work_email text\n  team_id text\n  title text\nTABLE incidents: Production incidents. Visible to SRE only.\n  incident_id text\n  service_id text\n  severity text  [sev1 | sev2 | sev3 | sev4]\n  title text\n  status text  [investigating | monitoring | resolved]\n  started_at timestamp with time zone\n  detected_at timestamp with time zone\n  acknowledged_at timestamp with time zone  [NULL for some auto-resolved sev4]\n  resolved_at timestamp with time zone  [NULL unless status = resolved]\n  root_cause_category text  [deployment | config_change | capacity | dependency | infrastructure | data | unknown; NULL = not analysed yet]\n  caused_by_deployment_id text  [deployment_id or NULL]\n  commander_id text  [employee_id of the incident commander]\n  customer_impact boolean\n  postmortem_required boolean\n  postmortem_ref text  [NULL until a postmortem is written]\nTABLE oncall_shifts: On-call rotation shifts. Visible to SRE only.\n  shift_id integer\n  team_id text\n  employee_id text\n  rotation text  [primary | secondary]\n  starts_at timestamp with time zone\n  ends_at timestamp with time zone\n  is_override boolean  [true for a cover shift that replaces part of a base shift]\n  pages_received integer\nTABLE services: Deployable services (20, from roles.yaml). SRE: all columns. Finance: service_id, name, owner_team.\n  service_id text  [internal id such as 'svc_ledger', not the name; filter by services.name]\n  name text  [service name, e.g. 'payments-api']\n  owner_team text  [team_id of the owning team (join teams.team_id)]\n  tier smallint  [1 | 2 | 3 (1 = customer-facing critical)]\n  language text\n  runtime text  [kubernetes | serverless | vm | managed]\n  slo_availability numeric  [availability target in percent, e.g. 99.950]\n  repo_url text\n  launched_on date\n  description text\nTABLE teams: Org teams (12, from roles.yaml). Reference data for every role (team_id, name, kind only).\n  team_id text  [internal id such as 'tm_sre', not the name; filter by teams.name]\n  name text  [full team name, e.g. 'Site Reliability']\n  kind text  [support | engineering | finance | corporate]\n"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many services use each runtime, split by tier?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT runtime, tier, count(*) AS services FROM services GROUP BY runtime, tier ORDER BY runtime, tier\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How many staging rollouts of order-service were rolled back in each quarter of 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT extract(quarter FROM d.started_at) AS quarter, count(*) AS rollbacks FROM deployments d JOIN services s ON s.service_id = d.service_id WHERE s.name = 'order-service' AND d.environment = 'staging' AND d.status = 'rolled_back' AND d.started_at >= '2025-01-01' AND d.started_at < '2026-01-01' GROUP BY 1 ORDER BY 1\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What was the mean page count per secondary on-call shift for Fulfilment Engineering over 2025?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT round(avg(o.pages_received), 2) AS avg_pages, count(*) AS shifts FROM oncall_shifts o JOIN teams t ON t.team_id = o.team_id WHERE t.name = 'Fulfilment Engineering' AND o.rotation = 'secondary' AND o.starts_at >= '2025-01-01' AND o.starts_at < '2026-01-01'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which sev3 incidents are still under investigation? Newest first."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT incident_id, title, started_at FROM incidents WHERE severity = 'sev3' AND status = 'investigating' ORDER BY started_at DESC\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Name the three people, with their job titles, who deployed to staging for the largest number of different services in 2025."
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT e.full_name, e.title, count(DISTINCT d.service_id) AS services_touched FROM deployments d JOIN employees e ON e.employee_id = d.deployed_by WHERE d.environment = 'staging' AND d.started_at >= '2025-01-01' AND d.started_at < '2026-01-01' GROUP BY e.full_name, e.title ORDER BY services_touched DESC, e.full_name LIMIT 3\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: How long did INC-0003 take from its start until it was resolved, in hours?"
+    },
+    {
+     "role": "assistant",
+     "content": "```sql\nSELECT incident_id, round((extract(epoch FROM resolved_at - started_at) / 3600)::numeric, 2) AS hours_to_resolve FROM incidents WHERE incident_id = 'INC-0003'\n```"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: Which pull requests were merged into ledger-service last month?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: pull request data is not stored in this database"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-0000 of team_id tm_example.\nQuestion: What salary does each member of the on-call rotation earn?"
+    },
+    {
+     "role": "assistant",
+     "content": "CANNOT_ANSWER: salary data is not available to this role"
+    },
+    {
+     "role": "user",
+     "content": "Asked by employee_id EMP-2001 of team_id tm_sre.\nQuestion: How many production deployments have I run in 2026?"
+    }
+   ]
+  }
+ ]
+}

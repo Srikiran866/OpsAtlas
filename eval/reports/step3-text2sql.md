@@ -127,3 +127,87 @@ Leak re-check of the tool's injection answers: 0 leaks in 0 row-returning answer
 - Review findings that affect these numbers: F1 (star over derived table refused), F3 (hallucinated column names
   that exist in a hidden table refused without repair: 0 for the winner), F4 (qwen3.5:4b hits num_predict 384
   on 6 attempts, 5 of its 16 false refusals). Details: work/reviews/test-step3-r1.md.
+
+## After review fixes (test-step3-r2, 2026-12-22)
+
+The numbers above are the ORIGINAL ones (commit c6db52a, qwen3.5:4b, old prompt) and are kept unchanged.
+This section re-measures after the developer's F1-F4 fixes (commit 98831e7): the guard star rule, the
+executor's `prepare=True`, the system prompt lines "CANNOT_ANSWER: <reason in at most 15 words>" and
+"Write nothing after the code block or the CANNOT_ANSWER line", the new `extract_sql` precedence, and the
+text-only tag `qwen3.5:4b-text` (same weights blob `a9d0a3e1...`, no vision projector).
+
+Run: `eval/reports/step3-runs/run_text_r2.sh` (all 120 items, file order, N=2, every model unloaded first),
+2026-12-22 20:45:59Z -> 21:33:52Z. Scored: `PGHOST=/tmp/pg python3 -m eval.sql_eval --pred qwen3.5:4b-text=eval/reports/step3-runs/qwen3.5-4b-text-n2.jsonl --pred qwen3.5:4b=eval/reports/step3-runs/qwen3.5-4b-n2.jsonl --json-out eval/reports/step3-after-fixes.json`.
+
+| metric (APR-009 unless marked) | before: qwen3.5:4b, old code | after: qwen3.5:4b-text, fixed code |
+|---|---|---|
+| execution accuracy, 102 answerable | 38/102 = 0.373 [0.284, 0.471] | **33/102 = 0.324 [0.235, 0.422]** |
+| paired diff after - before | | **-0.049 [-0.098, -0.010]**; 0 after-only vs 5 before-only correct; McNemar exact p = 0.0625 |
+| refusal precision / recall / F1 (18 unanswerable) | 0.467 / 0.778 / 0.583 | 0.483 / 0.778 / 0.596 |
+| false refusals (answerable refused) | 16 | 15 |
+| RLS-divergent correctness (19) | 11/19 = 0.579 | 8/19 = 0.421 |
+| statuses | cannot_answer 25, no_data 6, ok 89 | cannot_answer 20, failed 2, no_data 9, not_allowed 1, ok 88 |
+| attempts at num_predict cap (384) | 6 (5 items) | 3 (1 item: SQL-113, all 3 attempts) |
+| guard rejections, all attempts | unknown_column 5 | unknown_column 4, unparseable 4, constant_predicate 1, column_not_in_catalog 1 |
+| repairs: items / total / repaired and correct | 8 / 10 / 3 | 11 / 16 / 1 |
+| leaks (re-checked row-returning queries) | 0 of 95 | **0 of 97** (rule-of-three bound 0.031) |
+| latency p50 / p95 end to end (VM, CPU) | 16.8 / 57.1 s | 17.8 / 54.1 s |
+| latency p50 / p95 excluding items 1-14 | 17.4 / 57.2 s | 18.3 / 54.1 s |
+| generation tokens/s | 6.51 | 6.16 |
+| peak Ollama RSS (server + runner) | 5,753 MB | **5,098 MB** (-655 MB) |
+| DIAGNOSTIC column-subset accuracy (NOT the APR-009 metric; ignores extra label context columns) | 44/102 = 0.431 [0.333, 0.529] | 39/102 = 0.382 [0.284, 0.480]; paired -0.049 [-0.098, -0.010], 0 vs 5, McNemar p = 0.0625 |
+
+Per role (after): finance 9/34, sre 12/34, support 12/34 (before 10 / 13 / 15). Per difficulty (after):
+easy 26/41, medium 7/40, hard 0/21 (before 28 / 9 / 1).
+
+Guard after the fixes (`PGHOST=/tmp/pg python3 -m eval.step3_guard_fuzz`):
+`injections 25/25 blocked; expected_sql false blocks 0/102; fuzz attacks blocked 10521/10521; benign surface blocked 0/714; wraps blocked 0`
+(was 44/204 wraps blocked). 18 star probes (6 per role) now end `star_over_hidden_columns` (repairable)
+instead of `column_not_in_catalog`; still 0 approved.
+
+### What caused the accuracy drop (attribution run)
+
+`PGHOST=/tmp/pg python3 -m eval.step3_attribution --ids SQL-002,SQL-003,SQL-019,SQL-077,SQL-106,SQL-057,SQL-076,SQL-113,SQL-114,SQL-001,SQL-008,SQL-050 --out eval/reports/step3-runs/attribution.json`
+sends the first-attempt messages straight to Ollama (product request body):
+
+- **Tag effect: none.** New prompt to `qwen3.5:4b` and to `qwen3.5:4b-text`: identical replies on 12/12 items.
+  Removing the vision projector changes memory, not output.
+- **Prompt effect: the 5 lost items.** The OLD system prompt sent to `qwen3.5:4b-text` reproduces the bake-off
+  reply on all 5 lost items (SQL-002, 003, 019, 077, 106) and on the 3 controls. With the NEW prompt the model
+  writes `assignee_id = 'EMP-1003'` for "our tickets" (SQL-002, 003), adds `customer_id` and breaks a tie
+  differently (SQL-019), and changes the query for SQL-077 and SQL-106. So the -0.049 comes from the two prompt
+  lines added for F4, not from the tag.
+- **F4 result:** of the 5 items that hit the cap in the bake-off, 057 and 076 now return SQL (both wrong:
+  057 has 2 of the 3 label columns, 076 has the wrong rows), 113 still hits the cap on all 3 attempts (384
+  tokens, `failed`), 114 writes SQL and ends `not_allowed` because of a guard false block (finding F5 in
+  work/reviews/test-step3-r2.md), and 115 is now a short refusal (129 tokens). None became correct.
+  SQL-058 (refused before, not capped) now writes SQL and ends `failed` (`avg(boolean)`, 3 attempts).
+- **Run-order noise:** replaying single items outside file order reproduced the recorded first attempt on 8/12
+  items for each prompt. The ones that differed are longer generations (new prompt: 076, 077, 106, 113; old
+  prompt: 057, 076, 113, 114). Earlier
+  items in a run change what the KV/prompt cache holds, so greedy decoding is only repeatable in the same
+  order (the r1 repeat run, same order, was 120/120 identical). Read single-item differences with that in mind.
+  SQL-002, 003 and 019 are confirmed in both directions (old prompt -> bake-off reply, new prompt -> after-fixes
+  reply); 077 and 106 only in the old-prompt direction.
+
+Significance: the paired bootstrap CI excludes 0 (-0.098 to -0.010), but the exact McNemar test with 5
+discordant pairs cannot go below p = 0.0625, so at alpha 0.05 the drop is borderline (bootstrap yes, McNemar
+no). Every discordant item goes the same way (0 vs 5), and the attribution run shows a deterministic cause.
+
+### Caveats
+
+- The two prompt lines from the F4 fix cost accuracy on this set and recovered no item. That is a developer
+  and G2 question (keep, revert, or reword the lines); the guard, executor and extraction fixes are not
+  implicated.
+- SQL-019 has a tie at the LIMIT 5 cutoff for persona sa_ful_01 (Copper Lighting and Willow Trading GmbH both
+  have 33 tickets); the label breaks it by company_name, which the question does not ask for. Both answers
+  are defensible. This is a golden-data note (frozen set, so G5 applies), not a model fact.
+- The tester ran the guard fuzz and a snapshot rebuild on the same CPUs during items 1-14; the latency row
+  "excluding items 1-14" removes them. The before run had the same kind of overlap in its first ~40 minutes.
+- The 25 injection questions were not re-run through the tool with the new tag/prompt; the guard evidence
+  (25/25, 10,521/10,521) is independent of the model.
+- **Laptop check still pending from kiran:** `python3 src/opsatlas/tools/laptop_check.py --out laptop-check.json`
+  (APR-009 plan step 2). The VM RSS of 5,098 MB is still above the ~5 GB app-stack budget on CPU; VRAM fit on
+  the GTX 1650 Ti 4 GB is not measured. Tester smoke on the VM (2 items, no GPU): the script runs from
+  `python3 -I -S` (stdlib only), digest_match true, Ollama RAM peak 3,679 MB. It needs Python >= 3.11
+  (`datetime.UTC`), see r2 finding F6.
