@@ -3,7 +3,7 @@ id: T-014
 title: "Eval harness - metrics, runner, reports"
 owner: tester
 step: 2
-status: review
+status: done
 depends_on: ['T-013']
 needs_approval: null
 review_round: 0
