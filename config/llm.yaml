@@ -1,0 +1,29 @@
+# Local LLM model pins (T-034, ADR 0008). Not thresholds: identities of the artefacts we run.
+# A model is used only if Ollama reports exactly this digest for the tag (opsatlas.llm.client refuses
+# otherwise), so a re-pushed tag can never silently change the model under an eval or the product.
+# Digests and sizes read from GET /api/tags on Ollama 0.40.25, 2026-12-22 (bake-off VM).
+provider: ollama
+base_url: http://127.0.0.1:11434
+# The product model. PROVISIONAL until the T-037 bake-off applies the APR-009 decision rule.
+active: qwen2.5-coder:3b
+models:
+  qwen3.5:4b:
+    digest: d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04
+    size_bytes: 3324173934
+    parameters: 4.2B
+    quantization: Q4_K_M
+    # Thinking-capable model: thinking is DISABLED (request field think=false) so the reply is SQL only
+    # and latency stays bounded. Recorded per APR-009 / T-034.
+    think: false
+  qwen2.5-coder:3b:
+    digest: f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225
+    size_bytes: 1929912626
+    parameters: 3.1B
+    quantization: Q4_K_M
+    think: null   # no thinking mode; the field is not sent
+  phi4-mini:3.8b:
+    digest: 78fad5d182a7c33065e153a5f8ba210754207ba9d91973f57dffa7f487363753
+    size_bytes: 2491876774
+    parameters: 3.8B
+    quantization: Q4_K_M
+    think: null

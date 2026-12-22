@@ -258,3 +258,53 @@ def load_sql_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> SqlConfig:
         row_cap=_entry_int(section, "row_cap", "sql"),
         allowed_functions=frozenset(_entry_str_list(section, "allowed_functions", "sql")),
     )
+
+
+MAX_REPAIR_RETRIES = 5
+
+
+def load_repair_max_retries(path: Path = DEFAULT_THRESHOLDS_PATH) -> int:
+    """``sql.repair_max_retries``: extra generator calls the SQL tool may spend on repairable failures (T-036)."""
+    value = _entry_int(_load_section(path, "sql"), "repair_max_retries", "sql")
+    if not 0 <= value <= MAX_REPAIR_RETRIES:
+        raise ConfigError(f"sql.repair_max_retries must be in 0..{MAX_REPAIR_RETRIES}, got {value}")
+    return value
+
+
+@dataclass(frozen=True)
+class LlmConfig:
+    """Generation settings sent with every local-model request (T-034)."""
+
+    temperature: float
+    seed: int
+    num_ctx: int
+    num_predict: int
+    timeout_s: int
+    retries: int
+
+    def __post_init__(self) -> None:
+        if not 0.0 <= self.temperature <= 2.0:
+            raise ConfigError(f"llm.temperature must be in 0..2, got {self.temperature}")
+        if self.seed < 0:
+            raise ConfigError(f"llm.seed must be >= 0, got {self.seed}")
+        if not 512 <= self.num_ctx <= 131_072:
+            raise ConfigError(f"llm.num_ctx must be in 512..131072, got {self.num_ctx}")
+        if not 1 <= self.num_predict < self.num_ctx:
+            raise ConfigError(f"llm.num_predict must be in 1..num_ctx-1, got {self.num_predict}")
+        if not 1 <= self.timeout_s <= 3600:
+            raise ConfigError(f"llm.timeout_s must be in 1..3600, got {self.timeout_s}")
+        if not 0 <= self.retries <= 10:
+            raise ConfigError(f"llm.retries must be in 0..10, got {self.retries}")
+
+
+def load_llm_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> LlmConfig:
+    """Read the ``llm`` section of the thresholds file."""
+    section = _load_section(path, "llm")
+    return LlmConfig(
+        temperature=_entry_float(section, "temperature", "llm"),
+        seed=_entry_int(section, "seed", "llm"),
+        num_ctx=_entry_int(section, "num_ctx", "llm"),
+        num_predict=_entry_int(section, "num_predict", "llm"),
+        timeout_s=_entry_int(section, "timeout_s", "llm"),
+        retries=_entry_int(section, "retries", "llm"),
+    )

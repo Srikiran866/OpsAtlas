@@ -1,0 +1,70 @@
+# Column value domains for the generator prompt (T-035). Taken from the CHECK constraints and column
+# notes of data/sql/schema.sql (schema metadata, not data values or golden answers). A hint is shown
+# only when its table AND column are in the asking role's catalog, so it never reveals a hidden column.
+teams:
+  team_id: "internal id such as 'tm_sre', not the name; filter by teams.name"
+  kind: "support | engineering | finance | corporate"
+  name: "full team name, e.g. 'Site Reliability'"
+services:
+  service_id: "internal id such as 'svc_ledger', not the name; filter by services.name"
+  name: "service name, e.g. 'payments-api'"
+  owner_team: "team_id of the owning team (join teams.team_id)"
+  tier: "1 | 2 | 3 (1 = customer-facing critical)"
+  runtime: "kubernetes | serverless | vm | managed"
+  slo_availability: "availability target in percent, e.g. 99.950"
+employees:
+  employee_id: "EMP-nnnn"
+customers:
+  plan: "starter | growth | enterprise"
+  region: "NA | EMEA | APAC | LATAM"
+  country: "ISO 3166-1 alpha-2 country code, e.g. 'FR' for France"
+  mrr_usd: "monthly recurring revenue in USD"
+  churned_at: "NULL = active customer"
+tickets:
+  priority: "low | normal | high | urgent"
+  status: "open | pending | solved | closed (open and pending = unresolved)"
+  channel: "email | chat | web | phone"
+  category: "account_change | api_errors | billing_question | chargeback | feature_request | how_to | integration | invoice_error | inventory_mismatch | login_issue | mfa_problem | order_status | payment_failure | payout_delay | profile_update | reconciliation | refund | reporting | return_request | search_issue | shipping_delay | sla_review | sso_config | user_management | webhook_delivery"
+  assignee_id: "employee_id of the agent; NULL = unassigned"
+  first_response_at: "NULL = no reply yet"
+  resolved_at: "NULL while open or pending"
+  csat_score: "1-5 satisfaction score; NULL = no survey response"
+  incident_id: "set for incident-driven tickets, else NULL"
+deployments:
+  environment: "staging | production"
+  change_type: "feature | bugfix | config | dependency | hotfix"
+  status: "succeeded | failed | rolled_back | in_progress"
+  deployed_by: "employee_id"
+  finished_at: "NULL while in_progress"
+  lead_time_hours: "commit to production hours; NULL for config changes and staging"
+incidents:
+  severity: "sev1 | sev2 | sev3 | sev4"
+  status: "investigating | monitoring | resolved"
+  root_cause_category: "deployment | config_change | capacity | dependency | infrastructure | data | unknown; NULL = not analysed yet"
+  caused_by_deployment_id: "deployment_id or NULL"
+  commander_id: "employee_id of the incident commander"
+  acknowledged_at: "NULL for some auto-resolved sev4"
+  resolved_at: "NULL unless status = resolved"
+  postmortem_ref: "NULL until a postmortem is written"
+oncall_shifts:
+  rotation: "primary | secondary"
+  is_override: "true for a cover shift that replaces part of a base shift"
+vendor_contracts:
+  category: "cloud | saas | observability | payments_processing | communications | professional_services"
+  owner_team: "team_id (join teams.team_id)"
+  billing_frequency: "monthly | quarterly | annual"
+  status: "active | expired | terminated"
+  terminated_on: "set only when status = terminated"
+  notice_period_days: "NULL = not stated"
+  renewal_of: "contract_id this contract renewed, or NULL"
+cost_records:
+  category: "compute | storage | database | network | observability | saas_license | communications | payments_processing | professional_services | credit"
+  amount_usd: "USD; negative only for category = credit"
+  service_id: "services.service_id (join services to filter by name); NULL = shared or unallocated cost"
+  team_id: "accountable team"
+  is_estimate: "true for provisional recent figures"
+budgets:
+  fiscal_year: "calendar year"
+  fiscal_quarter: "1 | 2 | 3 | 4"
+  category: "cloud_infrastructure | saas_licenses | vendor_services | contractors | travel"
+  status: "approved | revised | draft"

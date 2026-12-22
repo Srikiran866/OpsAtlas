@@ -366,3 +366,93 @@ sql:
       current_user, query_to_xml and every other function that reads or changes server/session state.
       Golden false-block count with this list is in the T-032 handoff; widen only with a tested reason.
     evidence: null
+  repair_max_retries:
+    value: 2
+    unit: extra generator calls after the first, per question (opsatlas.sql.tool); 0 disables repair
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-036, APR-009 default). A retry is spent only on a repairable failure: a guard rejection
+      that is not a catalog/permission/security reason, model output with no SQL, or a Postgres error in
+      SQLSTATE class 42 (syntax, undefined column/function, grouping) or 22 (data exception), never on
+      42501 or table/column_not_in_catalog. Each retry costs one more LLM call (CPU smoke: see the T-036
+      handoff for per-call latency), so N bounds worst-case latency at (N+1) calls. The repair ablation
+      N=0/1/2 in T-037 decides the value at G2 (T-038).
+    evidence: null
+
+llm:
+  temperature:
+    value: 0
+    unit: sampling temperature sent to the local model (opsatlas.llm.client)
+    provisional: false
+    rationale: >
+      FIXED BY SPEC (APR-009, approved): greedy decoding so the same question, schema and model give the
+      same SQL (generator acceptance "deterministic"). Not a tuning knob; changing it needs a new G1.
+    evidence: work/approvals/APR-009-step-3-spec.md
+  seed:
+    value: 42
+    unit: sampler seed sent with every request
+    provisional: false
+    rationale: >
+      FIXED BY SPEC (APR-009): a fixed seed with temperature 0 removes the remaining sampler randomness
+      in llama.cpp. The value itself is arbitrary; only that it is constant matters.
+    evidence: work/approvals/APR-009-step-3-spec.md
+  num_ctx:
+    value: 4096
+    unit: context window in tokens requested from Ollama per call
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-034). Developer smoke 2026-12-22 (13 golden items x 3 models, 40 generator calls incl.
+      1 repair turn): prompt tokens mean 1.79-1.99k per model, max 2,178 (qwen3.5:4b, sre schema + 8
+      examples), so 4096 leaves ~1.9k for completion and two repair turns (~250 tokens each). KV cache grows linearly with num_ctx; 4096 keeps a 3-4B Q4_K_M
+      model plus cache inside 4 GB VRAM on the laptop (to be measured on the laptop, APR-009 runtime plan).
+    evidence: null
+  num_predict:
+    value: 384
+    unit: maximum generated tokens per call
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-034). Caps a runaway generation. Developer smoke 2026-12-22: longest reply 202
+      tokens (qwen3.5:4b), so 384 is ~1.9x headroom; at the CPU speed measured (6-9 tokens/s) the cap
+      also bounds one call's generation time to about a minute. A truncated reply fails the guard (unparseable) and enters the repair loop.
+    evidence: null
+  timeout_s:
+    value: 180
+    unit: seconds per HTTP request to Ollama (connect + generate)
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-034). Sized for the CPU-only bake-off VM (4 vCPU), where a cold model load plus a
+      ~1.5k-token prompt and 384 generated tokens can take over a minute. On the laptop GPU a call should
+      take a few seconds; the product budget is the SQL p95 threshold set at G2 (T-038), not this value.
+    evidence: null
+  retries:
+    value: 2
+    unit: extra attempts per request on transport errors (connection refused, timeout, HTTP 5xx)
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-034). Covers an Ollama restart or a model swap race; 4xx (bad request, unknown model)
+      is never retried. Backoff 1 s, 2 s.
+    evidence: null
+
+fewshot:
+  max_question_cosine:
+    value: 0.78
+    unit: arctic-embed-s cosine (query side, L2-normalised) between any few-shot example question and any golden_sql question
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-035). Guards against the few-shot pool leaking golden items (APR-009: "0 overlap with
+      golden"). Rule: no example may be closer to a golden question than 99% of DISTINCT golden question
+      pairs are to each other. Measured 2026-12-22 over the 109 distinct golden questions (5,886 pairs incl.
+      unanswerables): p99 0.783, max 0.909; threshold = p99 rounded down. Actual example max 0.777
+      (EX-23 vs SQL-101; two drafts of EX-23 at 0.785 and 0.794 were rejected by the test and rewritten). Enforced by tests/unit/test_sql_generator.py (skipped only if arctic-embed-s is
+      not downloaded; the token-Jaccard checks always run).
+    evidence: null
+  max_sql_jaccard:
+    value: 0.56
+    unit: token Jaccard ([a-z0-9_]+, lower-cased) between any example SQL and any golden expected_sql
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-035). Same rule on the SQL side, so an example cannot be a golden query with one
+      literal changed: distinct golden expected_sql pairs have p99 0.565 (max 0.906); threshold = p99
+      rounded down. Actual example max 0.552 (EX-06 vs SQL-097). Drafts above it (0.58-0.76) were rewritten
+      before the pool was fixed.
+    evidence: null
