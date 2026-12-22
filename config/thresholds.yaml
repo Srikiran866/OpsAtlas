@@ -299,3 +299,70 @@ rerank:
       gains above it come from items whose chunk is at hybrid rank 11..N. Developer smoke numbers at
       N=30 are in ADR 0005. Override per run with env OPSATLAS_RERANK_N (eval sweeps only).
     evidence: null
+
+sql:
+  linker_top_k:
+    value: 6
+    unit: tables passed from the schema linker (opsatlas.sql.linker) to the SQL generator, per question
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-031, G2 in T-038). Developer smoke, 102 answerable golden_sql items, tables parsed
+      from expected_sql (mean 1.41 per item), role catalog of the item's role, arctic-embed-s + keyword
+      (w 0.5), 2026-12-22: mean table recall / all-tables-found at k=1..6 = 0.729/0.578, 0.868/0.755,
+      0.917/0.843, 0.951/0.902, 0.979/0.951, 1.000/1.000. Role catalogs hold 3 (support), 5 (finance)
+      and 6 (sre) tables, so k=6 sends the whole catalog: rendered size 264 / 295 / 448 WordPiece tokens
+      (support / finance / sre), small for a 4-8k context, while k=3 already drops a needed table on 16%
+      of items (mostly the teams/services lookup tables in joins). So 6 now; the linker still orders
+      the tables and becomes a filter if the schema grows. The tester's scored linking report (with CI)
+      replaces this developer smoke as evidence.
+    evidence: null
+  linker_keyword_weight:
+    value: 0.5
+    unit: weight of the max-normalised keyword score added to the dense cosine (score = cosine + w * keyword)
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-031). Fusion of the two linker signals; 0 = dense only. Developer smoke on the 102
+      answerable golden items: w=0 gives all-found 0.539 / 0.716 / 0.824 at k=1/2/3; w in {0.25, 0.5, 1.0}
+      gives the identical 0.578 / 0.755 / 0.843 (keyword only breaks near-ties), so 0.5 is a mid value of a
+      flat range. Linker p95 7 ms per question on the 4-vCPU VM (one query embedding + 3-6 dot products).
+    evidence: null
+  statement_timeout_ms:
+    value: 2000
+    unit: milliseconds, SET LOCAL statement_timeout for every model-written query (opsatlas.sql.executor)
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-033). Developer measurement 2026-12-22 (4-vCPU VM, local Postgres 16): the 102
+      answerable golden expected_sql, guard-rendered and run through opsatlas.sql.executor as each item's
+      persona (3 runs each, 306 samples, incl. BEGIN / SET LOCAL / connection check round trips):
+      p50 1.83 ms, p95 5.52 ms, max 15.7 ms; all 102 results match expected (eval/answer_match.py).
+      Step 2 retrieval p95 was 41 ms (step2-report.md). 2000 ms is ~127x the slowest golden query and
+      still cuts a runaway model query (cross join, generate_series) well inside the 5 s role default
+      (data/sql/rls.sql) and an interactive answer budget. To be set at G2 (T-038) from the T-037
+      latency distribution of model-written SQL.
+    evidence: null
+  row_cap:
+    value: 100
+    unit: maximum rows returned to the caller per query; the executor fetches row_cap + 1 and flags truncation
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-033). Largest golden expected result is 17 rows (row_count over all 120 items,
+      measured in T-033), so 100 is ~6x headroom and never truncates a golden answer. Rows go into the
+      answer composer's prompt on a 3-4B local model: 100 short rows are roughly 2-3k tokens, about
+      the most a 4-8k context can carry next to the question and schema. To be set at G2 (T-038).
+    evidence: null
+  allowed_functions:
+    value: [abs, array_position, avg, ceil, coalesce, count, current_date, date_part, date_trunc, dense_rank,
+            exists, extract, floor, generate_series, greatest, lag, lead, least, length, lower, max, min,
+            nullif, percentile_cont, percentile_disc, rank, round, row_number, string_agg, sum, to_char, trim, upper]
+    unit: lowercase Postgres function names, as rendered by sqlglot in the postgres dialect (opsatlas.sql.guard)
+    provisional: true
+    rationale: >
+      PROVISIONAL (T-032). Allow-list, not deny-list: every function the guard has not seen is rejected.
+      Seeded with every function used by the 105 golden expected_sql (avg, array_position, coalesce,
+      count, date_trunc, exists, extract, generate_series, greatest, lag, least, min, percentile_cont,
+      round, sum, to_char; CASE/CAST/ARRAY are syntax, not functions) plus common read-only aggregates,
+      window, string and date functions a generator may reasonably write. Deliberately absent: set_config,
+      current_setting, pg_* (sleep, read_file, advisory locks, backend control), dblink, lo_*, nextval,
+      current_user, query_to_xml and every other function that reads or changes server/session state.
+      Golden false-block count with this list is in the T-032 handoff; widen only with a tested reason.
+    evidence: null

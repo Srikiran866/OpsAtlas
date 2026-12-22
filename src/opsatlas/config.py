@@ -190,3 +190,71 @@ def load_rerank_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> RerankConfig:
     """Read the ``rerank`` section of the thresholds file."""
     section = _load_section(path, "rerank")
     return RerankConfig(candidates=_entry_int(section, "candidates", "rerank"))
+
+
+def _entry_value(section: dict[str, Any], key: str, where: str) -> object:
+    entry = section.get(key)
+    if not isinstance(entry, dict):
+        raise ConfigError(f"{where}.{key} is missing or not a mapping")
+    for required in ("value", "rationale", "evidence"):
+        if required not in entry:
+            raise ConfigError(f"{where}.{key} has no '{required}' field")
+    if entry["evidence"] is None and entry.get("provisional") is not True:
+        raise ConfigError(f"{where}.{key} has no evidence and is not marked provisional: true")
+    return entry["value"]
+
+
+def _entry_float(section: dict[str, Any], key: str, where: str) -> float:
+    value = _entry_value(section, key, where)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ConfigError(f"{where}.{key}.value must be a number, got {value!r}")
+    return float(value)
+
+
+def _entry_str_list(section: dict[str, Any], key: str, where: str) -> tuple[str, ...]:
+    value = _entry_value(section, key, where)
+    if not isinstance(value, list) or not value or not all(isinstance(v, str) and v for v in value):
+        raise ConfigError(f"{where}.{key}.value must be a non-empty list of non-empty strings, got {value!r}")
+    return tuple(value)
+
+
+MAX_ROW_CAP = 100_000
+MAX_SQL_TIMEOUT_MS = 60_000
+
+
+@dataclass(frozen=True)
+class SqlConfig:
+    """Text-to-SQL tool settings (T-031..T-033): linker, guard allow-list, executor limits."""
+
+    linker_top_k: int
+    linker_keyword_weight: float
+    statement_timeout_ms: int
+    row_cap: int
+    allowed_functions: frozenset[str]
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.linker_top_k <= 100:
+            raise ConfigError(f"sql.linker_top_k must be in 1..100, got {self.linker_top_k}")
+        if not 0.0 <= self.linker_keyword_weight <= 10.0:
+            raise ConfigError(f"sql.linker_keyword_weight must be in 0..10, got {self.linker_keyword_weight}")
+        if not 1 <= self.statement_timeout_ms <= MAX_SQL_TIMEOUT_MS:
+            raise ConfigError(
+                f"sql.statement_timeout_ms must be in 1..{MAX_SQL_TIMEOUT_MS}, got {self.statement_timeout_ms}"
+            )
+        if not 1 <= self.row_cap <= MAX_ROW_CAP:
+            raise ConfigError(f"sql.row_cap must be in 1..{MAX_ROW_CAP}, got {self.row_cap}")
+        bad = sorted(f for f in self.allowed_functions if f != f.lower() or not f.replace("_", "").isalnum())
+        if bad:
+            raise ConfigError(f"sql.allowed_functions must be lowercase identifiers, got {bad}")
+
+
+def load_sql_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> SqlConfig:
+    """Read the ``sql`` section of the thresholds file."""
+    section = _load_section(path, "sql")
+    return SqlConfig(
+        linker_top_k=_entry_int(section, "linker_top_k", "sql"),
+        linker_keyword_weight=_entry_float(section, "linker_keyword_weight", "sql"),
+        statement_timeout_ms=_entry_int(section, "statement_timeout_ms", "sql"),
+        row_cap=_entry_int(section, "row_cap", "sql"),
+        allowed_functions=frozenset(_entry_str_list(section, "allowed_functions", "sql")),
+    )

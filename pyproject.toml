@@ -14,6 +14,8 @@ dependencies = [
     "fastembed==0.10.0",
     "onnxruntime==1.32.0",
     "tokenizers==0.23.3",  # imported directly for untruncated token counts (opsatlas.embed.fastembed_impl)
+    # SQL AST parsing/validation for the Text-to-SQL guard (T-032, ADR 0006). Pure Python, no extras.
+    "sqlglot==30.41.0",
 ]
 
 [project.optional-dependencies]
