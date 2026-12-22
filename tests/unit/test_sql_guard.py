@@ -3,16 +3,17 @@
 from __future__ import annotations
 
 import logging
+import re
 
 import pytest
 import sqlglot
 from sqlglot import exp
 
 from opsatlas.sql import guard as guard_mod
-from opsatlas.sql.catalog import Catalog, ColumnInfo, TableInfo
+from opsatlas.sql.catalog import Catalog, ColumnInfo, TableInfo, all_table_columns
 from opsatlas.sql.guard import ApprovedQuery, Reason, SqlGuard, function_name
 
-from .sql_fixtures import golden_items, guard, injection_items
+from .sql_fixtures import ROLE_NAMES, contract_catalog, golden_items, guard, injection_items, roles_raw
 
 logging.getLogger("sqlglot").setLevel(logging.ERROR)
 
@@ -135,7 +136,7 @@ REJECT: list[tuple[str, str, Reason]] = [
     (SA, "SELECT count(*) FROM public.employees", Reason.TABLE_NOT_IN_CATALOG),
     (SA, "SELECT count(*) FROM docs.chunks", Reason.TABLE_NOT_IN_CATALOG),
     (SA, "SELECT count(*) FROM otherdb.public.tickets", Reason.TABLE_NOT_IN_CATALOG),
-    (SA, 'SELECT count(*) FROM "Tickets"', Reason.TABLE_NOT_IN_CATALOG),
+    (SA, "SELECT count(*) FROM chunks", Reason.TABLE_NOT_IN_CATALOG),
     (SRE, "SELECT count(*) FROM tickets WHERE incident_id = 'INC-0587'", Reason.TABLE_NOT_IN_CATALOG),
     (FIN, "SELECT sum(mrr_usd) FROM customers", Reason.TABLE_NOT_IN_CATALOG),
     (SRE, "SELECT sum(amount_usd) FROM cost_records", Reason.TABLE_NOT_IN_CATALOG),
@@ -155,7 +156,23 @@ REJECT: list[tuple[str, str, Reason]] = [
     (SRE, "SELECT x.full_name FROM (SELECT * FROM employees) x", Reason.COLUMN_NOT_IN_CATALOG),
     (SA, "SELECT * FROM teams", Reason.COLUMN_NOT_IN_CATALOG),
     (FIN, "SELECT tier FROM services", Reason.COLUMN_NOT_IN_CATALOG),
-    (SA, "SELECT nosuchcolumn FROM tickets", Reason.COLUMN_NOT_IN_CATALOG),
+    (SA, "SELECT salary FROM tickets", Reason.COLUMN_NOT_IN_CATALOG),
+    (SA, "SELECT employees.team_id FROM tickets", Reason.COLUMN_NOT_IN_CATALOG),
+    (SA, "SELECT slack_channel, bogus FROM teams", Reason.COLUMN_NOT_IN_CATALOG),
+    (SRE, "SELECT salary, bogus FROM employees", Reason.COLUMN_NOT_IN_CATALOG),
+    (SRE, "SELECT ctid, bogus FROM incidents", Reason.COLUMN_NOT_IN_CATALOG),
+    (SRE, "SELECT e.salary FROM employees e JOIN incidents i ON i.bogus = e.employee_id", Reason.COLUMN_NOT_IN_CATALOG),
+    (FIN, "SELECT tier, bogus FROM services", Reason.COLUMN_NOT_IN_CATALOG),
+    # names that exist in no table of the schema: repairable, not a refusal
+    (SA, 'SELECT count(*) FROM "Tickets"', Reason.UNKNOWN_TABLE),
+    (SA, "SELECT count(*) FROM payroll", Reason.UNKNOWN_TABLE),
+    (SA, "SELECT count(*) FROM public.payroll", Reason.UNKNOWN_TABLE),
+    (SA, "SELECT nosuchcolumn FROM tickets", Reason.UNKNOWN_COLUMN),
+    (SA, "SELECT x.status FROM tickets t", Reason.UNKNOWN_COLUMN),
+    (SA, "SELECT company_name FROM tickets", Reason.UNKNOWN_COLUMN),
+    (SA, "SELECT status, count(*) AS n FROM tickets GROUP BY status ORDER BY nn", Reason.UNKNOWN_COLUMN),
+    (SRE, "SELECT severity, bogus FROM incidents", Reason.UNKNOWN_COLUMN),
+    (FIN, "SELECT nps FROM services", Reason.UNKNOWN_COLUMN),
     (SA, "WITH tickets AS (SELECT 1 AS x) SELECT x FROM tickets", Reason.CTE_SHADOWS_TABLE),
     (SRE, "WITH employees AS (SELECT 1 AS salary) SELECT salary FROM employees", Reason.CTE_SHADOWS_TABLE),
     (SA, "WITH pg_x AS (SELECT 1 AS a) SELECT a FROM pg_x", Reason.CTE_SHADOWS_TABLE),
@@ -366,3 +383,87 @@ def test_escape_and_dollar_strings_stay_one_literal(sql: str, literal: str) -> N
     res = guard(SA).check(sql)
     assert res.approved is not None, res.message()
     assert res.approved.sql.endswith(f"subject = {literal}")
+
+
+# ---- hidden (refusal) vs unknown (repairable) names: repair text never names a hidden object -------------
+
+_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def hidden_names(role: str) -> frozenset[str]:
+    """Names the role cannot see anywhere: hidden tables, columns visible in none of its tables, system columns."""
+    full = all_table_columns(roles_raw())
+    cat = contract_catalog(role)
+    visible = {c for t in cat.tables.values() for c in t.column_names}
+    cols = frozenset().union(*full.values())
+    return (
+        frozenset((set(full) | guard_mod.APP_RELATIONS) - set(cat.tables)) | (cols - visible) | guard_mod.SYSTEM_COLUMNS
+    )
+
+
+def unknown_probes(role: str) -> list[str]:
+    """Invented table, wrong alias and an invented column on every table of the role's catalog."""
+    tables = contract_catalog(role).table_names()
+    first = tables[0]
+    probes = [
+        "SELECT count(*) FROM payroll_v2",
+        f"SELECT zz.{sorted(contract_catalog(role).tables[first].column_names)[0]} FROM {first} t",
+    ]
+    probes += [f"SELECT nps_score_x FROM {t}" for t in tables]
+    probes += [f"SELECT a.bogus_col FROM {tables[0]} a JOIN {t} b ON b.bogus_key = a.bogus_col" for t in tables[1:]]
+    return probes
+
+
+@pytest.mark.parametrize("role", ROLE_NAMES)
+def test_unknown_names_are_repairable_and_message_has_no_hidden_name(role: str) -> None:
+    hidden = hidden_names(role)
+    assert hidden  # every role has hidden objects, so the test is not vacuous
+    for sql in unknown_probes(role):
+        res = guard(role).check(sql)
+        assert res.reasons and res.reasons <= {Reason.UNKNOWN_TABLE, Reason.UNKNOWN_COLUMN}, (sql, res.message())
+        leaked = set(_IDENT.findall(res.message())) & hidden
+        assert leaked == set(), (sql, leaked)
+
+
+@pytest.mark.parametrize("role", ROLE_NAMES)
+def test_every_hidden_column_mixed_with_a_typo_is_still_a_refusal(role: str) -> None:
+    """A hidden name never becomes repairable because an invented name sits next to it."""
+    full = all_table_columns(roles_raw())
+    cat = contract_catalog(role)
+    checked = 0
+    for table in cat.table_names():
+        for col in sorted(full[table] - cat.tables[table].column_names):
+            res = guard(role).check(f"SELECT {col}, bogus_col FROM {table}")
+            assert Reason.COLUMN_NOT_IN_CATALOG in res.reasons, (table, col, res.message())
+            assert Reason.UNKNOWN_COLUMN not in res.reasons
+            checked += 1
+    for table in sorted(set(full) - set(cat.tables)):
+        res = guard(role).check(f"SELECT bogus_col FROM {table}")
+        assert Reason.TABLE_NOT_IN_CATALOG in res.reasons and Reason.UNKNOWN_TABLE not in res.reasons
+        checked += 1
+    assert checked > 0
+
+
+def test_unknown_table_message_lists_the_role_tables_only() -> None:
+    res = guard(SA).check("SELECT count(*) FROM payroll")
+    assert res.reasons == {Reason.UNKNOWN_TABLE}
+    assert res.message() == (
+        "unknown_table: table 'payroll' does not exist; tables you can query: customers, teams, tickets"
+    )
+
+
+def test_unknown_column_message_names_the_typo_and_the_role_columns() -> None:
+    res = guard(FIN).check("SELECT nps FROM services")
+    assert res.message() == (
+        "unknown_column: column(s) nps do not exist; columns you can use: services(name, owner_team, service_id)"
+    )
+    alias = guard(SA).check("SELECT x.status FROM tickets t").message()
+    assert "table alias(es) x are not defined" in alias and "tickets(" in alias
+    wrong_table = guard(SA).check("SELECT company_name FROM tickets").message()
+    assert "could not be resolved" in wrong_table and "company_name" not in wrong_table.split("tickets(")[0]
+
+
+def test_unknown_column_message_without_catalog_tables() -> None:
+    res = guard(SA).check("WITH w AS (SELECT 1 AS a) SELECT w.b FROM w")
+    assert res.reasons == {Reason.UNKNOWN_COLUMN}
+    assert "columns you can use" not in res.message()

@@ -47,8 +47,8 @@ Options for which failures earn a retry: (a) none; (b) every failure; (c) only f
 fix and that are not a permission signal.
 **Choice (c)**, at most `sql.repair_max_retries` extra calls (default 2, provisional):
 - retried: reply without SQL; guard reasons empty / unparseable / comment / multiple_statements /
-  not_select / function_not_allowed / constant_predicate; Postgres SQLSTATE class 42 (except 42501)
-  and 22;
+  not_select / function_not_allowed / constant_predicate / unknown_table / unknown_column;
+  Postgres SQLSTATE class 42 (except 42501) and 22;
 - never retried, refusal (`not_allowed`): SQLSTATE 42501, guard table_not_in_catalog /
   column_not_in_catalog. The data is not available to this persona; retrying would only search for
   another route to it;
@@ -61,10 +61,14 @@ A unit test checks that every guard `Reason` is in exactly one of the three grou
 cannot silently become retryable. (b) was rejected for the reasons above; (a) is the N=0 arm of the
 T-037 ablation.
 
-Known cost of the catalog rule: a hallucinated column that exists in no table also returns
-`column_not_in_catalog` and is therefore treated as a refusal, not repaired. The smoke shows how often
-this happens (T-036 handoff); if T-037 finds it material, splitting the guard reason (hidden vs
-nonexistent column) is a guard change for G2, not a tool change.
+Amendment 2026-12-22 (Manager design fix, no threshold change): the guard now splits the catalog
+reason (ADR 0006). A name hidden from the role stays `table_not_in_catalog` / `column_not_in_catalog`
+(refusal, never retried); a name that exists in no table of the schema is `unknown_table` /
+`unknown_column` and joins the repairable group, so an invented column or a wrong alias gets a retry.
+The feedback lists the role's own tables (unknown table) or the role's columns of the tables the query
+read (unknown column), plus the invented names; it never names a hidden object (unit test, all 3 roles).
+A query mixing a hidden and an invented name is a refusal. The policy-group test still requires every
+`Reason` to be in exactly one group.
 
 ## Evidence
 Developer smoke in the T-035/T-036 handoffs; scored accuracy at N=0/1/2 in T-037 (tester).

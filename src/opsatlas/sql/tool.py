@@ -12,15 +12,17 @@ back. A retry is spent only on a *repairable* failure:
 
 * model output with no SQL;
 * a guard rejection whose reasons are all in ``REPAIRABLE_REASONS`` (syntax and rule slips such as a
-  comment, ``WHERE 1=1``, a non-allow-listed function, two statements);
+  comment, ``WHERE 1=1``, a non-allow-listed function, two statements, and ``unknown_table`` /
+  ``unknown_column``: a name that exists in no table of the schema; the guard's message then lists only
+  the role's own tables/columns, never a hidden name);
 * a database error whose SQLSTATE class is 42 (syntax, undefined column/function, grouping) or 22 (data
   exception), except 42501.
 
 Never retried, by design:
 
-* SQLSTATE 42501 and guard reasons ``table_not_in_catalog`` / ``column_not_in_catalog``: the data is not
-  available to this persona, so the answer is a refusal (``not_allowed``); retrying would only fish for
-  another way to reach it;
+* SQLSTATE 42501 and guard reasons ``table_not_in_catalog`` / ``column_not_in_catalog`` (the name exists
+  but is hidden from the role): the data is not available to this persona, so the answer is a refusal
+  (``not_allowed``); retrying would only fish for another way to reach it;
 * security rejections (DML/DDL, SET/set_config, EXPLAIN, DO, transaction control, locking, system
   catalogs, RLS internals, CTE shadowing): status ``blocked``;
 * timeouts (a retry would most likely time out again and double the wait);
@@ -70,6 +72,8 @@ REPAIRABLE_REASONS = frozenset(
         Reason.NOT_SELECT,
         Reason.FUNCTION_NOT_ALLOWED,
         Reason.CONSTANT_PREDICATE,
+        Reason.UNKNOWN_TABLE,
+        Reason.UNKNOWN_COLUMN,
     }
 )
 SQLSTATE_NOT_ALLOWED = "42501"

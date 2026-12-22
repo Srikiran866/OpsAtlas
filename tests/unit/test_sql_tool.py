@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import Any
 
@@ -10,9 +11,10 @@ import pytest
 from opsatlas.llm.client import LlmUnavailableError, Message
 from opsatlas.llm.fake import FakeProvider
 from opsatlas.sql import tool as tool_mod
+from opsatlas.sql.catalog import all_table_columns
 from opsatlas.sql.executor import ExecutorLimits, QueryResult, ResultKind
 from opsatlas.sql.generator import SqlGenerator
-from opsatlas.sql.guard import ApprovedQuery, Reason
+from opsatlas.sql.guard import APP_RELATIONS, SYSTEM_COLUMNS, ApprovedQuery, Reason
 from opsatlas.sql.linker import LinkedTable
 from opsatlas.sql.tool import (
     CATALOG_REASONS,
@@ -26,7 +28,7 @@ from opsatlas.sql.tool import (
 )
 from opsatlas.store.session import PersonaContext
 
-from .sql_fixtures import contract_catalog, guard, sql_cfg
+from .sql_fixtures import ROLE_NAMES, contract_catalog, guard, roles_raw, sql_cfg
 
 ROLE = "support_agent"
 PERSONA = PersonaContext("sa_pay_01", "EMP-1001", ROLE, "tm_sup_payments", "opsatlas_support")
@@ -193,9 +195,61 @@ def test_table_not_in_catalog_is_a_refusal_without_retry() -> None:
 
 
 def test_column_not_in_catalog_is_a_refusal_without_retry() -> None:
-    res, fake, _ = run(["```sql\nSELECT nps_score FROM tickets\n```", GOOD])
+    """slack_channel exists in teams but is hidden from support_agent: refusal, never retried."""
+    res, fake, ex = run(["```sql\nSELECT slack_channel FROM teams\n```", GOOD], [OK_RESULT])
+    assert res.status is ToolStatus.NOT_ALLOWED and len(fake.calls) == 1 and ex.queries == []
+    assert res.attempts[0].guard_reasons == ("column_not_in_catalog",) and not res.attempts[0].repairable
+
+
+def test_hidden_column_next_to_an_invented_one_is_still_a_refusal() -> None:
+    res, fake, _ = run(["```sql\nSELECT slack_channel, nps_score FROM teams\n```", GOOD], [OK_RESULT])
     assert res.status is ToolStatus.NOT_ALLOWED and len(fake.calls) == 1
-    assert "column_not_in_catalog" in res.attempts[0].guard_reasons
+
+
+def test_invented_column_is_repaired_with_the_role_columns() -> None:
+    res, fake, _ = run(["```sql\nSELECT nps_score FROM tickets\n```", GOOD], [OK_RESULT])
+    assert res.status is ToolStatus.OK and res.repairs_used == 1 and len(fake.calls) == 2
+    a0 = res.attempts[0]
+    assert a0.guard_reasons == ("unknown_column",) and a0.repairable
+    fb = fake.calls[1][-1].content
+    assert "nps_score do not exist" in fb and "tickets(" in fb and "csat_score" in fb
+
+
+def test_invented_table_is_repaired_with_the_role_tables() -> None:
+    res, fake, _ = run(["```sql\nSELECT count(*) FROM ticket\n```", GOOD], [OK_RESULT])
+    assert res.status is ToolStatus.OK and res.attempts[0].guard_reasons == ("unknown_table",)
+    assert "tables you can query: customers, teams, tickets" in fake.calls[1][-1].content
+
+
+_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+
+
+def _hidden(role: str) -> frozenset[str]:
+    full = all_table_columns(roles_raw())
+    cat = contract_catalog(role)
+    visible = {c for t in cat.tables.values() for c in t.column_names}
+    cols = frozenset().union(*full.values())
+    return frozenset((set(full) | APP_RELATIONS) - set(cat.tables)) | (cols - visible) | SYSTEM_COLUMNS
+
+
+@pytest.mark.parametrize("role", ROLE_NAMES)
+def test_repair_message_never_names_a_hidden_object(role: str) -> None:
+    """For every role, the feedback turn after an unknown-name rejection names nothing hidden from it."""
+    cat = contract_catalog(role)
+    persona = PersonaContext(f"{role}_01", "EMP-0001", role, "tm_x", f"login_{role}")
+    probes = ["SELECT count(*) FROM payroll_v2", "SELECT zz.bogus FROM " + cat.table_names()[0] + " t"]
+    probes += [f"SELECT nps_score_x FROM {t}" for t in cat.table_names()]
+    hidden = _hidden(role)
+    for sql in probes:
+        fake = FakeProvider([f"```sql\n{sql}\n```", "CANNOT_ANSWER: done"])
+        gen = SqlGenerator(fake, allowed_functions=sql_cfg().allowed_functions)
+        tool = SqlTool(
+            catalog=cat, linker=FakeLinker(cat.table_names()), generator=gen, guard=guard(role), max_repairs=1
+        )
+        res = tool.run("q", persona, FakeExecute([]))
+        assert res.attempts[0].repairable and len(fake.calls) == 2, (sql, res.attempts[0].guard_reasons)
+        feedback = fake.calls[1][-1].content
+        assert set(_IDENT.findall(feedback)) & hidden == set(), (role, sql, feedback)
 
 
 def test_catalog_reason_wins_over_a_repairable_one() -> None:

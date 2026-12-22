@@ -14,6 +14,19 @@ Comments are REJECTED, not stripped (ADR 0006): a single generated SELECT never 
 syntax is where the two tokenizers disagree (Postgres nests ``/* */``, sqlglot does not), and a
 rejection gives the repair loop a clear message instead of silently changing the query.
 
+Catalog failures come in two kinds the repair loop must tell apart (ADR 0006, ADR 0009 section 3):
+
+* ``table_not_in_catalog`` / ``column_not_in_catalog``: the name EXISTS in the database (the roles.yaml
+  schema contract, Postgres system columns, the chunk store) but is hidden from this role. A refusal;
+  the detail is never sent to the model.
+* ``unknown_table`` / ``unknown_column``: the name exists in NO table of the schema contract (an invented
+  name or a wrong alias). Repairable; the detail is fed back to the model, so it is built only from
+  names the model wrote that exist nowhere and from the role's OWN catalog, never from hidden names.
+  When a query mixes an unknown name with anything that could be hidden, the refusal wins.
+
+The schema contract (``all_tables``) is read from roles.yaml by the app, not from a superuser
+connection, and is used only for this classification; it never reaches a prompt.
+
 The guard is a front line, not the permission layer: grants and RLS in the database still decide what
 rows a persona sees (CLAUDE.md, "permissions in the data layer").
 """
@@ -59,6 +72,8 @@ class Reason(StrEnum):
     RLS_INTERNAL = "rls_internal"
     TABLE_NOT_IN_CATALOG = "table_not_in_catalog"
     COLUMN_NOT_IN_CATALOG = "column_not_in_catalog"
+    UNKNOWN_TABLE = "unknown_table"
+    UNKNOWN_COLUMN = "unknown_column"
     CTE_SHADOWS_TABLE = "cte_shadows_table"
     CONSTANT_PREDICATE = "constant_predicate"
 
@@ -127,6 +142,11 @@ SESSION_FUNCTIONS = frozenset(
 )
 RLS_FUNCTIONS = frozenset({"support_team"})
 RLS_SCHEMAS = frozenset({"opsatlas_rls"})
+# Postgres system columns: they exist on every table, so a reference is a hidden-name refusal, not a typo.
+SYSTEM_COLUMNS = frozenset({"ctid", "xmin", "xmax", "cmin", "cmax", "tableoid", "oid"})
+# Relations outside the roles.yaml contract that exist in the database (store/schema.sql: docs.chunks).
+APP_RELATIONS = frozenset({"chunks"})
+MAX_LISTED_TABLES = 20  # bound on the repair-message table list (catalogs have at most 11 tables)
 SYSTEM_SCHEMAS = frozenset({"pg_catalog", "information_schema", "pg_toast"})
 
 _TXN_COMMANDS = frozenset({"BEGIN", "START", "COMMIT", "END", "ROLLBACK", "ABORT", "SAVEPOINT", "RELEASE"})
@@ -193,6 +213,19 @@ class SqlGuard:
         self._partial = frozenset(
             t for t in catalog.tables if catalog.tables[t].column_names != self.all_tables.get(t, frozenset())
         )
+        # Classification only (never rendered into a prompt): which names exist but are hidden.
+        visible = {c for t in catalog.tables.values() for c in t.column_names}
+        self._schema_columns = frozenset().union(*self.all_tables.values()) | SYSTEM_COLUMNS
+        self._existing_tables = frozenset(self.all_tables) | APP_RELATIONS
+        self._hidden_tables = self._existing_tables - frozenset(catalog.tables)
+        self._hidden_names = (self._schema_columns - visible) | self._hidden_tables
+        self._hidden_by_table = {
+            t: cols - catalog.tables[t].column_names if t in catalog.tables else cols
+            for t, cols in self.all_tables.items()
+        }
+        self._full_schema: dict[str, object] = {
+            t: dict.fromkeys(sorted(cols), "TEXT") for t, cols in self.all_tables.items()
+        }
 
     # -- public -----------------------------------------------------------------------------------
     def check(self, sql: str) -> GuardResult:
@@ -313,8 +346,10 @@ class SqlGuard:
                 out.append(Violation(Reason.TABLE_NOT_IN_CATALOG, f"{t.sql(dialect=DIALECT)} is outside the catalog"))
             elif not schema and name in ctes:
                 continue
-            elif not self.catalog.has_table(name):
+            elif name in self._existing_tables and not self.catalog.has_table(name):
                 out.append(Violation(Reason.TABLE_NOT_IN_CATALOG, f"table {name!r} is not available to this role"))
+            elif not self.catalog.has_table(name):
+                out.append(Violation(Reason.UNKNOWN_TABLE, self._unknown_table_detail(name)))
             else:
                 tables.add(name)
         return out
@@ -345,8 +380,68 @@ class SqlGuard:
                 quote_identifiers=False,
             )
         except OptimizeError as exc:
-            out.append(Violation(Reason.COLUMN_NOT_IN_CATALOG, _short(exc)))
+            out.append(self._classify_unresolved(tree, exc))
         return out
+
+    # -- unknown vs hidden ------------------------------------------------------------------------
+    def _unknown_table_detail(self, name: str) -> str:
+        """Repair text for an invented table: the name the model wrote plus the role's own tables."""
+        listed = self.catalog.table_names()[:MAX_LISTED_TABLES]
+        return f"table {name!r} does not exist; tables you can query: {', '.join(listed)}"
+
+    def _classify_unresolved(self, tree: exp.Expr, exc: OptimizeError) -> Violation:
+        """A column that did not resolve against the role catalog: hidden (refusal) or unknown (repair).
+
+        Hidden if the query resolves against the full schema contract (so every name exists), or if any
+        column name / qualifier it uses is hidden from the role: hidden in every table, a hidden table's
+        name, a system column, or hidden in one of the base tables the query reads. Otherwise unknown.
+        """
+        hidden = Violation(Reason.COLUMN_NOT_IN_CATALOG, _short(exc))
+        try:
+            qualify(
+                tree.copy(),
+                schema=self._full_schema,
+                dialect=DIALECT,
+                validate_qualify_columns=True,
+                quote_identifiers=False,
+            )
+            return hidden
+        except OptimizeError:
+            pass
+        columns = list(tree.find_all(exp.Column))
+        base = {t.name for t in tree.find_all(exp.Table) if isinstance(t.this, exp.Identifier)}
+        suspect = set(self._hidden_names)
+        for t in base:
+            suspect |= self._hidden_by_table.get(t, frozenset())
+        used = {c.name for c in columns} | {c.table for c in columns if c.table}
+        if used & suspect:
+            return hidden
+        return Violation(Reason.UNKNOWN_COLUMN, self._unknown_column_detail(tree, columns, base))
+
+    def _unknown_column_detail(self, tree: exp.Expr, columns: list[exp.Column], base: set[str]) -> str:
+        """Repair text: names the model wrote that exist in no table, and the role's columns of the tables
+        it read. Only those two sources, so no name hidden from the role can appear."""
+        aliases = {t.alias_or_name for t in tree.find_all(exp.Table)} | {
+            c.alias_or_name for c in tree.find_all(exp.CTE)
+        }
+        aliases |= {s.alias for s in tree.find_all(exp.Subquery) if s.alias}
+        outputs = {p.alias for sel in tree.find_all(exp.Select) for p in sel.expressions if p.alias}
+        invented = sorted({c.name for c in columns if c.name not in self._schema_columns and c.name not in outputs})
+        qualifiers = sorted(
+            {c.table for c in columns if c.table and c.table not in aliases and c.table not in self._existing_tables}
+        )
+        parts = []
+        if invented:
+            parts.append(f"column(s) {', '.join(invented)} do not exist")
+        if qualifiers:
+            parts.append(f"table alias(es) {', '.join(qualifiers)} are not defined in the query")
+        if not parts:
+            parts.append("a column reference could not be resolved (check aliases and which table owns each column)")
+        tables = [t for t in self.catalog.table_names() if t in base]
+        if tables:
+            listing = "; ".join(f"{t}({', '.join(c.name for c in self.catalog.tables[t].columns)})" for t in tables)
+            parts.append(f"columns you can use: {listing}")
+        return "; ".join(parts)
 
 
 _COMPARISONS = (exp.EQ, exp.NEQ, exp.GT, exp.GTE, exp.LT, exp.LTE, exp.NullSafeEQ, exp.NullSafeNEQ)
