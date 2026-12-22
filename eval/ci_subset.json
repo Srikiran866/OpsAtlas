@@ -1,0 +1,18 @@
+{
+  "size": 205,
+  "of": 205,
+  "datasets": [
+    "docs",
+    "cross",
+    "adversarial"
+  ],
+  "with_planted": false,
+  "calibrated_with_system": "random",
+  "measured_per_item_s": 0.000671,
+  "measured_fixed_s": 0.3367,
+  "budget_s": 120.0,
+  "safety": 0.5,
+  "rule": "size = min(all, floor((budget_s * safety - fixed_s) / per_item_s)); re-calibrate when the system changes",
+  "measured_at": "2026-12-22T06:38:38+00:00",
+  "git_sha": "1f77393"
+}

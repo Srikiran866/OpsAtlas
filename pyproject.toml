@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opsatlas"
+version = "0.1.0"
+description = "Permission-aware agentic copilot over company documents and an operations database."
+requires-python = ">=3.11"
+dependencies = [
+    "PyYAML==6.0.3",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    "ruff==0.16.9",
+    "mypy==2.3.1",
+    "types-PyYAML==6.0.12.20261220",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+# Repo-wide: the classic minimal rule set (E4, E7, E9, F) so other lanes' code is not suddenly flagged.
+# src/ruff.toml and tests/unit/ruff.toml extend this file with the stricter rule set.
+target-version = "py311"
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["src", "tests/unit"]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+# pytest's type hints reach numpy stubs that use 3.12-only syntax; we check as 3.11 and never use numpy.
+module = ["numpy", "numpy.*"]
+follow_imports = "skip"
+follow_imports_for_stubs = true

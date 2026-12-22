@@ -1,0 +1,26 @@
+# OpsAtlas thresholds and tunables. Every value has rationale and evidence (CLAUDE.md rule 3).
+# A value without evidence is `provisional: true` and needs a G2 approval before it is final.
+
+chunking:
+  max_tokens:
+    value: 256
+    unit: approximate tokens, round(words * 1.3), incl. the "# title / ## section" prefix
+    provisional: true
+    rationale: >
+      starting point; tuned from T-017/T-020 measurements. Picked from the measured
+      section-length distribution (843 sections incl. 150 title sections, 41.6k tokens:
+      p50 40, p90 101, p95 109, p99 186, max 502). At 256 every prose section stays whole
+      (sections are the unit the golden items cite); only FAQ-014 "Codes merchants ask about"
+      exceeds it, and that section is one 497-token table, which is never split. 256 also
+      matches the max_seq_length of the common small CPU embedders (e.g. all-MiniLM-L6-v2),
+      so chunks are not silently truncated; the true tokenizer count is measured in T-017.
+    evidence: null
+  overlap_tokens:
+    value: 32
+    unit: approximate tokens, round(words * 1.3)
+    provisional: true
+    rationale: >
+      starting point; tuned from T-017/T-020 measurements. 12.5% of max_tokens (common
+      10-20% range); about one to two sentences of trailing prose, carried only into later
+      parts of a split section. Tables and lists are never repeated as overlap.
+    evidence: null

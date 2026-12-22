@@ -14,5 +14,6 @@
     "data/common/golden_cross.jsonl": "0b338352cb8b851b4252a4df09e299889df482caa086bdceb556cd5f2685ded7",
     "data/common/adversarial.jsonl": "483a8df6f7cc553abf8f68f91ca2950cd7e8fd89fdf88a3eab85c49832761a7b",
     "data/docs/corpus/* + data/common/injected_docs/*": "53c0b0d48977e84382f851533613085095c1c6b873a4d01839a7661a7e648806"
-  }
+  },
+  "combined_hash_method": "sha256 over, in order: sorted(data/docs/corpus/*.md) then sorted(data/common/injected_docs/*) (Path.glob, sorted by full path); for each file update(name.encode()) then update(file bytes)"
 }

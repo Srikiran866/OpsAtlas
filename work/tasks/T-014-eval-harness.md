@@ -1,9 +1,9 @@
 ---
 id: T-014
-title: Eval harness: metrics, runner, reports
+title: "Eval harness - metrics, runner, reports"
 owner: tester
 step: 2
-status: todo
+status: review
 depends_on: ['T-013']
 needs_approval: null
 review_round: 0
@@ -28,3 +28,10 @@ Eval harness: metrics, runner, reports (APR-004).
 - Verified with (command + result):
 - Numbers:
 - Open questions:
+
+## Handoff (Manager, from tester report 2026-12-22)
+- Built eval/{retriever_protocol,corpus,metrics,fakes,run}.py; 205 eval items by default (docs 120, cross 30, adversarial 55), 220 with planted.
+- Fakes: oracle recall@5 1.0 / 0 leaks; random recall@10 0.264 single seed (40-seed mean 0.171 vs analytic 0.169); leaky 94 leaks caught exactly.
+- CI subset currently = all 205 items (0.43 s); recalibrate with system C.
+- Frozen combined hash: Manager recorded the method in data/FROZEN.json ("combined_hash_method"); test must use it.
+- Decision: retrieving an item's forbidden target always counts as a leak. Peak RAM = whole-process ru_maxrss for now.
