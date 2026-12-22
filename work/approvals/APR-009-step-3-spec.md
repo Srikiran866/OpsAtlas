@@ -1,7 +1,7 @@
 ---
 id: APR-009
 gate: G1
-status: pending
+status: approved
 requested_by: manager
 blocks: [T-031, T-032, T-033, T-034, T-035, T-036, T-037]
 ---
@@ -53,3 +53,5 @@ No paid service is needed.
 Supervisor graph, answer composer, chat UI, output guardrails for injected docs (Step 4).
 
 ## Human response
+
+Approved by kiran on 2026-12-22 (decision card: Approve as written), including Ollama install (G4).
