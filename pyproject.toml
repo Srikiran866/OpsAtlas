@@ -9,6 +9,7 @@ description = "Permission-aware agentic copilot over company documents and an op
 requires-python = ">=3.11"
 dependencies = [
     "PyYAML==6.0.3",
+    "psycopg[binary]==3.3.10",
 ]
 
 [project.optional-dependencies]

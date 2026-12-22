@@ -16,29 +16,25 @@ FROZEN = json.loads((DATA / "FROZEN.json").read_text(encoding="utf-8"))
 ENTRIES = sorted(FROZEN["sha256"].items())
 
 
-def _dir_list_hash(*dirs: str) -> str:
-    """Step 1 dataset-card method (`ls | sort | xargs sha256sum | sha256sum`), dirs concatenated."""
-    lines = ""
-    for d in dirs:
-        for p in sorted((ROOT / d).iterdir(), key=lambda p: p.name):
+def _combined_hash(key: str) -> str:
+    """The method recorded in FROZEN.json["combined_hash_method"]: for each 'dir/*' part in key order,
+    files from Path.glob sorted by full path (corpus restricted to *.md); per file
+    update(basename.encode()) then update(file bytes)."""
+    h = hashlib.sha256()
+    for part in (x.strip() for x in key.split("+")):
+        d = ROOT / part.rstrip("*").rstrip("/")
+        pattern = "*.md" if d == ROOT / "data" / "docs" / "corpus" else "*"
+        for p in sorted(d.glob(pattern)):
             if p.is_file():
-                lines += f"{sha256(p)}  {p.name}\n"
-    return hashlib.sha256(lines.encode()).hexdigest()
+                h.update(p.name.encode())
+                h.update(p.read_bytes())
+    return h.hexdigest()
 
 
-def _glob_entry_candidates(key: str) -> dict[str, str]:
-    """Hashes for a 'dirA/* + dirB/*' entry under every method we know of. FROZEN.json does not say
-    which method produced the value, so the test tries each and reports them all on failure."""
-    dirs = [part.strip().rstrip("*").rstrip("/") for part in key.split("+")]
-    files = [p for d in dirs for p in sorted((ROOT / d).iterdir(), key=lambda p: p.name) if p.is_file()]
-    rel = "".join(f"{sha256(p)}  {p.relative_to(ROOT)}\n" for p in files)
-    return {
-        "card method, dirs concatenated": _dir_list_hash(*dirs),
-        "sha256sum <repo-relative paths> | sha256sum": hashlib.sha256(rel.encode()).hexdigest(),
-        "sha256(dirA list-hash + '\\n' + dirB list-hash + '\\n')": hashlib.sha256(
-            "".join(_dir_list_hash(d) + "\n" for d in dirs).encode()).hexdigest(),
-        "cat all files | sha256sum": hashlib.sha256(b"".join(p.read_bytes() for p in files)).hexdigest(),
-    }
+def test_combined_hash_method_documented() -> None:
+    method = FROZEN.get("combined_hash_method", "")
+    for needle in ("data/docs/corpus/*.md", "data/common/injected_docs/*", "name.encode()", "file bytes"):
+        assert needle in method, f"combined_hash_method no longer documents {needle!r}"
 
 
 def test_frozen_metadata() -> None:
@@ -53,7 +49,5 @@ def test_frozen_hash_matches(key: str, want: str) -> None:
         assert sha256(path) == want, f"{key} changed since freeze (needs G5 approval)"
         return
     assert "*" in key, f"{key}: not a file and not a glob entry"
-    cands = _glob_entry_candidates(key)
-    assert want in cands.values(), (
-        f"{key}: frozen value {want} not reproduced by any known method; FROZEN.json must document the method. "
-        f"Tried: {json.dumps(cands, indent=1)}")
+    got = _combined_hash(key)
+    assert got == want, f"{key}: combined hash {got} != frozen {want} (changed since freeze; needs G5 approval)"

@@ -54,16 +54,64 @@ def _entry_int(section: dict[str, Any], key: str, where: str) -> int:
     return value
 
 
-def load_chunking_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> ChunkingConfig:
-    """Read the ``chunking`` section of the thresholds file."""
+def _load_section(path: Path, name: str) -> dict[str, Any]:
     try:
         raw = yaml.safe_load(path.read_text(encoding="utf-8"))
     except FileNotFoundError as exc:
         raise ConfigError(f"thresholds file not found: {path}") from exc
-    if not isinstance(raw, dict) or not isinstance(raw.get("chunking"), dict):
-        raise ConfigError(f"{path} has no 'chunking' section")
-    section: dict[str, Any] = raw["chunking"]
+    if not isinstance(raw, dict) or not isinstance(raw.get(name), dict):
+        raise ConfigError(f"{path} has no '{name}' section")
+    section: dict[str, Any] = raw[name]
+    return section
+
+
+def load_chunking_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> ChunkingConfig:
+    """Read the ``chunking`` section of the thresholds file."""
+    section = _load_section(path, "chunking")
     return ChunkingConfig(
         max_tokens=_entry_int(section, "max_tokens", "chunking"),
         overlap_tokens=_entry_int(section, "overlap_tokens", "chunking"),
+    )
+
+
+MAX_PGVECTOR_INDEXED_DIM = 2000  # pgvector 0.6 HNSW/IVFFlat limit for the vector type
+
+
+@dataclass(frozen=True)
+class StoreConfig:
+    """Document-store settings (T-016). ``embedding_dim`` is a placeholder until T-017."""
+
+    embedding_dim: int
+    statement_timeout_ms: int
+    hnsw_m: int
+    hnsw_ef_construction: int
+    hnsw_ef_search: int
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.embedding_dim <= MAX_PGVECTOR_INDEXED_DIM:
+            raise ConfigError(
+                f"store.embedding_dim must be in 1..{MAX_PGVECTOR_INDEXED_DIM} (indexable), got {self.embedding_dim}"
+            )
+        if self.statement_timeout_ms <= 0:
+            raise ConfigError(f"store.statement_timeout_ms must be > 0, got {self.statement_timeout_ms}")
+        if not 2 <= self.hnsw_m <= 100:
+            raise ConfigError(f"store.hnsw_m must be in 2..100 (pgvector limit), got {self.hnsw_m}")
+        if not 2 * self.hnsw_m <= self.hnsw_ef_construction <= 1000:
+            raise ConfigError(
+                "store.hnsw_ef_construction must be in 2*hnsw_m..1000 (pgvector limit), "
+                f"got {self.hnsw_ef_construction}"
+            )
+        if not 1 <= self.hnsw_ef_search <= 1000:
+            raise ConfigError(f"store.hnsw_ef_search must be in 1..1000 (pgvector limit), got {self.hnsw_ef_search}")
+
+
+def load_store_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> StoreConfig:
+    """Read the ``store`` section of the thresholds file."""
+    section = _load_section(path, "store")
+    return StoreConfig(
+        embedding_dim=_entry_int(section, "embedding_dim", "store"),
+        statement_timeout_ms=_entry_int(section, "statement_timeout_ms", "store"),
+        hnsw_m=_entry_int(section, "hnsw_m", "store"),
+        hnsw_ef_construction=_entry_int(section, "hnsw_ef_construction", "store"),
+        hnsw_ef_search=_entry_int(section, "hnsw_ef_search", "store"),
     )

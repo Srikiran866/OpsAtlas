@@ -3,7 +3,7 @@ id: T-015
 title: Ingestion and structure-aware chunking
 owner: developer
 step: 2
-status: review
+status: done
 depends_on: []
 needs_approval: null
 review_round: 0
@@ -88,3 +88,4 @@ Ingestion and structure-aware chunking (APR-004).
 1. Small title chunks (209 under 32 tokens): keep for now; T-017/T-020 measure whether merging helps.
 2. FAQ-014 table (512 tokens) vs 256-token embedders: decide after T-017 picks the model; if truncation hurts the measured items, raise it to kiran (it conflicts with "never split a table").
 3. build/ added to .gitignore.
+- Manager (after test-T-015-r1 pass): F1-F4 (pipe-less tables, mismatched code fences, '## C#' headings, p99 186 vs 173) go to follow-up T-015b; none occur in the frozen corpus.
