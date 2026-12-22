@@ -21,9 +21,19 @@ TABLE = ROOT / "eval/reports/step2-thresholds.json"
 SUMMARY = ROOT / "eval/reports/step2-summary.json"
 
 
+# The Step 2 exit table (G3, APR-008; thresholds APR-007) covers exactly these sections. Later steps add their own sections
+# (Step 3: sql, llm, fewshot) and are checked by their own report tests, not by this frozen table.
+STEP2_SECTIONS = ("chunking", "store", "embed", "docker", "retrieval", "rerank")
+
+
 def _leaves() -> dict[str, Any]:
     cfg = yaml.safe_load((ROOT / "config/thresholds.yaml").read_text(encoding="utf-8"))
-    return {f"{g}.{k}": v["value"] for g, vals in cfg.items() for k, v in vals.items()}
+    return {f"{g}.{k}": v["value"] for g, vals in cfg.items() if g in STEP2_SECTIONS for k, v in vals.items()}
+
+
+def test_step2_sections_still_present() -> None:
+    cfg = yaml.safe_load((ROOT / "config/thresholds.yaml").read_text(encoding="utf-8"))
+    assert set(STEP2_SECTIONS) <= set(cfg)
 
 
 @pytest.fixture(scope="module")

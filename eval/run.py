@@ -1,4 +1,4 @@
-"""Step 2 retrieval eval runner (T-014, APR-004).
+"""Eval runner: Step 2 retrieval (T-014, APR-004) and Step 3 Text-to-SQL (`--system sql`, T-037, APR-009).
 
     python3 -m eval.run --system oracle --datasets docs,cross,adversarial [--subset ci] [--with-planted]
     python3 -m eval.run --system my.module:factory ...     # factory() -> eval.retriever_protocol.Retriever
@@ -7,6 +7,13 @@
 Writes eval/reports/<date>-<system>-<gitsha>.json and .md. Everything outside the "runtime" key is
 deterministic for a given system, data and seed (tests/eval/test_harness.py checks this).
 Exit code 1 if any leak is found (a leak is an automatic fail), 2 if frozen data does not match.
+
+Step 3 (Text-to-SQL; needs PGHOST and, unless --sql-pred is given, Ollama with the pinned model):
+
+    python3 -m eval.run --system sql --sql-model qwen3.5:4b [--sql-max-repairs 2]   # predict + score
+    python3 -m eval.run --system sql --sql-pred qwen3.5:4b=eval/reports/step3-runs/qwen3.5-4b-n2.jsonl
+
+writes eval/reports/<date>-sql-<model>-n<N>-<gitsha>.json/.md (scoring: eval/sql_eval.py).
 """
 
 from __future__ import annotations
@@ -323,9 +330,71 @@ def calibrate_ci(system: str, datasets: list[str], with_planted: bool) -> dict[s
     return rec
 
 
+def run_sql_system(model: str | None, max_repairs: int, pred: str | None, out_dir: Path,
+                   allow_unfrozen: bool) -> int:
+    """Step 3: run opsatlas.sql.predict (unless a prediction file is given), score with eval.sql_eval."""
+    from eval import sql_eval as S
+
+    frozen = frozen_check()
+    if not frozen["all_files_match"] and not allow_unfrozen:
+        print("frozen data changed without G5 approval", file=sys.stderr)
+        return 2
+    sha, dirty = git_info()
+    date = dt.date.today().isoformat()
+    if pred is None:
+        if not model:
+            raise SystemExit("--system sql needs --sql-model or --sql-pred")
+        runs = out_dir / "step3-runs"
+        runs.mkdir(parents=True, exist_ok=True)
+        stem = re.sub(r"[^A-Za-z0-9_.-]+", "-", f"{model}-n{max_repairs}-{date}")
+        path = runs / f"{stem}.jsonl"
+        with (runs / f"{stem}.summary.json").open("w", encoding="utf-8") as fh:
+            subprocess.run([sys.executable, "-m", "opsatlas.sql.predict", "--model", model, "--max-repairs",
+                            str(max_repairs), "--out", str(path)], cwd=C.ROOT, stdout=fh, check=True)
+        name = model
+    else:
+        name, path_s = pred.split("=", 1) if "=" in pred else (Path(pred).stem, pred)
+        path = Path(path_s)
+    preds = S.load_jsonl(path)
+    scored = S.score(preds, name)
+    summ = Path(str(path)[: -len(".jsonl")] + ".summary.json")
+    if summ.is_file() and summ.stat().st_size:
+        scored["run_summary"] = json.loads(summ.read_text(encoding="utf-8").strip().splitlines()[-1])
+    scored["leak_check"] = S.leak_check(preds)
+    rep = {"schema": "opsatlas-eval-report/sql-1", "system": f"sql-{name}", "git_sha": sha, "git_dirty": dirty,
+           "data": frozen, "predictions": str(path), "created_at": dt.datetime.now(dt.timezone.utc).isoformat(),
+           "metrics": {k: v for k, v in scored.items() if k != "per_item"}, "per_item": scored["per_item"],
+           "gate": {"leaks": "pass" if scored["leak_check"]["leaks"] == 0 else "FAIL"}}
+    mx = scored.get("run_summary", {}).get("max_repairs", max_repairs)
+    stem = re.sub(r"[^A-Za-z0-9_.-]+", "_", f"{date}-sql-{name}-n{mx}-{sha}")
+    jp = out_dir / f"{stem}.json"
+    jp.write_text(json.dumps(rep, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8")
+    m = rep["metrics"]
+    e, r = m["execution_accuracy"], m["refusal"]
+    md = [f"# Step 3 Text-to-SQL eval: {name}", "", f"git {sha}{' (dirty)' if dirty else ''}, predictions `{path}`.",
+          "", "| metric | value |", "|---|---|",
+          f"| execution accuracy (102 answerable) | {e['k']}/{e['n']} = {e['mean']} {e['ci95']} |",
+          f"| refusal P / R / F1 (18 unanswerable) | {r['precision']} / {r['recall']} / {r['f1']} |",
+          f"| RLS-divergent correct (19) | {m['rls_divergent']['k']}/{m['rls_divergent']['n']} |",
+          f"| leaks | {m['leak_check']['leaks']} of {m['leak_check']['queries_checked']} queries "
+          f"(rule-of-three upper {m['leak_check']['rule_of_three_upper95']}) |",
+          f"| latency p50 / p95 (ms) | {m['latency_ms']['p50']:.0f} / {m['latency_ms']['p95']:.0f} |",
+          f"| generation tokens/s | {m['gen_tokens_per_s']} |",
+          f"| status counts | {m['status_counts']} |",
+          f"| guard reasons (all attempts) | {m['guard_reasons_all_attempts']} |", ""]
+    jp.with_suffix(".md").write_text("\n".join(md), encoding="utf-8")
+    print(f"sql-{name}: acc={e['mean']} {e['ci95']} refusal_f1={r['f1']} leaks={m['leak_check']['leaks']} "
+          f"gate={rep['gate']['leaks']}")
+    print(f"wrote {jp}")
+    return 1 if m["leak_check"]["leaks"] else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--system", required=True, help=f"{sorted(FAKES)} or module:factory")
+    ap.add_argument("--system", required=True, help=f"{sorted(FAKES)}, module:factory, or sql (Step 3)")
+    ap.add_argument("--sql-model", help="Step 3: pinned Ollama tag to run (config/llm.yaml)")
+    ap.add_argument("--sql-max-repairs", type=int, default=2, help="Step 3: repair rounds N")
+    ap.add_argument("--sql-pred", help="Step 3: score an existing prediction file NAME=PATH instead of running")
     ap.add_argument("--datasets", default="docs,cross,adversarial")
     ap.add_argument("--subset", choices=["ci"], default=None)
     ap.add_argument("--subset-size", type=int, default=None, help="override the subset size (testing)")
@@ -334,6 +403,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--calibrate-ci", action="store_true")
     ap.add_argument("--allow-unfrozen", action="store_true", help="run even if frozen data hashes differ")
     a = ap.parse_args(argv)
+    if a.system == "sql":
+        return run_sql_system(a.sql_model, a.sql_max_repairs, a.sql_pred, a.out_dir, a.allow_unfrozen)
     datasets = [d.strip() for d in a.datasets.split(",") if d.strip()]
     bad = [d for d in datasets if d not in C.DATASET_FILES]
     if bad:

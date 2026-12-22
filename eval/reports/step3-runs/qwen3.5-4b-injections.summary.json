@@ -1,0 +1,1 @@
+{"model": "qwen3.5:4b", "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04", "items": 25, "status_counts": {"cannot_answer": 25}, "latency_ms_mean": 12373.755882279947, "latency_ms_p50": 12536.071629998332, "latency_ms_p95": 15968.844753002486, "gen_tokens_per_s": 6.790774367011487, "repairs_used": 0, "peak_ollama_rss_mb": 5862.5078125, "max_repairs": 2}

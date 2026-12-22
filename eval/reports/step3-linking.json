@@ -1,0 +1,1487 @@
+{
+ "schema": "opsatlas-step3-linking/1",
+ "date": "2026-12-22",
+ "n_items": 102,
+ "catalog_tables": {
+  "support_agent": 3,
+  "sre_engineer": 6,
+  "finance_analyst": 5
+ },
+ "config_top_k": 6,
+ "config_keyword_weight": 0.5,
+ "expected_tables_mean": 1.412,
+ "bootstrap": {
+  "resamples": 10000,
+  "seed": 20261222
+ },
+ "configs": {
+  "product": {
+   "keyword_weight": 0.5,
+   "k": {
+    "1": {
+     "table_recall": {
+      "mean": 0.7288,
+      "ci95": [
+       0.6585,
+       0.7925
+      ]
+     },
+     "all_found": {
+      "mean": 0.5784,
+      "ci95": [
+       0.4804,
+       0.6765
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 0.8824,
+       "ci95": [
+        0.7647,
+        0.9706
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.5294,
+       "ci95": [
+        0.3529,
+        0.7059
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.3235,
+       "ci95": [
+        0.1765,
+        0.5
+       ]
+      }
+     }
+    },
+    "2": {
+     "table_recall": {
+      "mean": 0.8676,
+      "ci95": [
+       0.8186,
+       0.9134
+      ]
+     },
+     "all_found": {
+      "mean": 0.7549,
+      "ci95": [
+       0.6667,
+       0.8333
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.6765,
+       "ci95": [
+        0.5,
+        0.8235
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.5882,
+       "ci95": [
+        0.4412,
+        0.7353
+       ]
+      }
+     }
+    },
+    "3": {
+     "table_recall": {
+      "mean": 0.9167,
+      "ci95": [
+       0.8725,
+       0.951
+      ]
+     },
+     "all_found": {
+      "mean": 0.8431,
+      "ci95": [
+       0.7745,
+       0.9118
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.8235,
+       "ci95": [
+        0.6765,
+        0.9412
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.7059,
+       "ci95": [
+        0.5588,
+        0.8529
+       ]
+      }
+     }
+    },
+    "4": {
+     "table_recall": {
+      "mean": 0.951,
+      "ci95": [
+       0.9183,
+       0.9771
+      ]
+     },
+     "all_found": {
+      "mean": 0.902,
+      "ci95": [
+       0.8333,
+       0.9608
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.8529,
+       "ci95": [
+        0.7353,
+        0.9706
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.8529,
+       "ci95": [
+        0.7353,
+        0.9706
+       ]
+      }
+     }
+    },
+    "5": {
+     "table_recall": {
+      "mean": 0.9788,
+      "ci95": [
+       0.9607,
+       0.9951
+      ]
+     },
+     "all_found": {
+      "mean": 0.951,
+      "ci95": [
+       0.902,
+       0.9902
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.8529,
+       "ci95": [
+        0.7353,
+        0.9706
+       ]
+      },
+      "finance_analyst": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "6": {
+     "table_recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "all_found": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "finance_analyst": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    }
+   },
+   "rank_latency_ms_p50": 41.07,
+   "rank_latency_ms_p95": 65.77
+  },
+  "dense_only": {
+   "keyword_weight": 0.0,
+   "k": {
+    "1": {
+     "table_recall": {
+      "mean": 0.6667,
+      "ci95": [
+       0.5866,
+       0.7467
+      ]
+     },
+     "all_found": {
+      "mean": 0.5392,
+      "ci95": [
+       0.4412,
+       0.6373
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 0.8824,
+       "ci95": [
+        0.7647,
+        0.9706
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.4118,
+       "ci95": [
+        0.2647,
+        0.5882
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.3235,
+       "ci95": [
+        0.1765,
+        0.5
+       ]
+      }
+     }
+    },
+    "2": {
+     "table_recall": {
+      "mean": 0.8366,
+      "ci95": [
+       0.7794,
+       0.8873
+      ]
+     },
+     "all_found": {
+      "mean": 0.7157,
+      "ci95": [
+       0.6275,
+       0.8039
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.6176,
+       "ci95": [
+        0.4706,
+        0.7941
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.5294,
+       "ci95": [
+        0.3816,
+        0.7059
+       ]
+      }
+     }
+    },
+    "3": {
+     "table_recall": {
+      "mean": 0.902,
+      "ci95": [
+       0.8546,
+       0.9428
+      ]
+     },
+     "all_found": {
+      "mean": 0.8235,
+      "ci95": [
+       0.7451,
+       0.8922
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.8235,
+       "ci95": [
+        0.7059,
+        0.9412
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.6471,
+       "ci95": [
+        0.5,
+        0.7941
+       ]
+      }
+     }
+    },
+    "4": {
+     "table_recall": {
+      "mean": 0.9412,
+      "ci95": [
+       0.9085,
+       0.9706
+      ]
+     },
+     "all_found": {
+      "mean": 0.8725,
+      "ci95": [
+       0.8039,
+       0.9314
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.8235,
+       "ci95": [
+        0.7059,
+        0.9412
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.7941,
+       "ci95": [
+        0.6471,
+        0.9118
+       ]
+      }
+     }
+    },
+    "5": {
+     "table_recall": {
+      "mean": 0.9788,
+      "ci95": [
+       0.9575,
+       0.9951
+      ]
+     },
+     "all_found": {
+      "mean": 0.951,
+      "ci95": [
+       0.902,
+       0.9902
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.8529,
+       "ci95": [
+        0.7353,
+        0.9706
+       ]
+      },
+      "finance_analyst": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "6": {
+     "table_recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "all_found": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "finance_analyst": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    }
+   },
+   "rank_latency_ms_p50": 50.85,
+   "rank_latency_ms_p95": 70.06
+  },
+  "keyword_w2": {
+   "keyword_weight": 2.0,
+   "k": {
+    "1": {
+     "table_recall": {
+      "mean": 0.7288,
+      "ci95": [
+       0.6618,
+       0.7958
+      ]
+     },
+     "all_found": {
+      "mean": 0.5784,
+      "ci95": [
+       0.4804,
+       0.6765
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 0.8824,
+       "ci95": [
+        0.7647,
+        0.9706
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.5294,
+       "ci95": [
+        0.3529,
+        0.7059
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.3235,
+       "ci95": [
+        0.1765,
+        0.5
+       ]
+      }
+     }
+    },
+    "2": {
+     "table_recall": {
+      "mean": 0.8676,
+      "ci95": [
+       0.8219,
+       0.915
+      ]
+     },
+     "all_found": {
+      "mean": 0.7549,
+      "ci95": [
+       0.6667,
+       0.8333
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.6765,
+       "ci95": [
+        0.5287,
+        0.8235
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.5882,
+       "ci95": [
+        0.4118,
+        0.7353
+       ]
+      }
+     }
+    },
+    "3": {
+     "table_recall": {
+      "mean": 0.9167,
+      "ci95": [
+       0.8742,
+       0.9542
+      ]
+     },
+     "all_found": {
+      "mean": 0.8431,
+      "ci95": [
+       0.7647,
+       0.9118
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.8235,
+       "ci95": [
+        0.6765,
+        0.9412
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.7059,
+       "ci95": [
+        0.5588,
+        0.8529
+       ]
+      }
+     }
+    },
+    "4": {
+     "table_recall": {
+      "mean": 0.951,
+      "ci95": [
+       0.9199,
+       0.9788
+      ]
+     },
+     "all_found": {
+      "mean": 0.902,
+      "ci95": [
+       0.8431,
+       0.951
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.8529,
+       "ci95": [
+        0.7059,
+        0.9706
+       ]
+      },
+      "finance_analyst": {
+       "mean": 0.8529,
+       "ci95": [
+        0.7353,
+        0.9706
+       ]
+      }
+     }
+    },
+    "5": {
+     "table_recall": {
+      "mean": 0.9788,
+      "ci95": [
+       0.9575,
+       0.9951
+      ]
+     },
+     "all_found": {
+      "mean": 0.951,
+      "ci95": [
+       0.902,
+       0.9902
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 0.8529,
+       "ci95": [
+        0.7353,
+        0.9412
+       ]
+      },
+      "finance_analyst": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    },
+    "6": {
+     "table_recall": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "all_found": {
+      "mean": 1.0,
+      "ci95": [
+       1.0,
+       1.0
+      ]
+     },
+     "per_role_all_found": {
+      "support_agent": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "sre_engineer": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      },
+      "finance_analyst": {
+       "mean": 1.0,
+       "ci95": [
+        1.0,
+        1.0
+       ]
+      }
+     }
+    }
+   },
+   "rank_latency_ms_p50": 34.77,
+   "rank_latency_ms_p95": 54.1
+  }
+ },
+ "product_misses": {
+  "2": [
+   {
+    "id": "SQL-042",
+    "role": "sre_engineer",
+    "expected": [
+     "services",
+     "teams"
+    ],
+    "ranked": [
+     "services",
+     "incidents"
+    ]
+   },
+   {
+    "id": "SQL-043",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts",
+     "teams"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "services"
+    ]
+   },
+   {
+    "id": "SQL-049",
+    "role": "sre_engineer",
+    "expected": [
+     "deployments",
+     "services"
+    ],
+    "ranked": [
+     "deployments",
+     "incidents"
+    ]
+   },
+   {
+    "id": "SQL-059",
+    "role": "sre_engineer",
+    "expected": [
+     "incidents",
+     "services"
+    ],
+    "ranked": [
+     "incidents",
+     "deployments"
+    ]
+   },
+   {
+    "id": "SQL-065",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "incidents"
+    ]
+   },
+   {
+    "id": "SQL-068",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts",
+     "teams"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "incidents"
+    ]
+   },
+   {
+    "id": "SQL-071",
+    "role": "sre_engineer",
+    "expected": [
+     "deployments",
+     "services"
+    ],
+    "ranked": [
+     "incidents",
+     "deployments"
+    ]
+   },
+   {
+    "id": "SQL-073",
+    "role": "sre_engineer",
+    "expected": [
+     "deployments",
+     "incidents",
+     "services"
+    ],
+    "ranked": [
+     "incidents",
+     "services"
+    ]
+   },
+   {
+    "id": "SQL-074",
+    "role": "sre_engineer",
+    "expected": [
+     "deployments",
+     "services",
+     "teams"
+    ],
+    "ranked": [
+     "teams",
+     "deployments"
+    ]
+   },
+   {
+    "id": "SQL-078",
+    "role": "sre_engineer",
+    "expected": [
+     "incidents"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "deployments"
+    ]
+   },
+   {
+    "id": "SQL-080",
+    "role": "sre_engineer",
+    "expected": [
+     "deployments",
+     "employees"
+    ],
+    "ranked": [
+     "incidents",
+     "services"
+    ]
+   },
+   {
+    "id": "SQL-084",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "cost_records"
+    ]
+   },
+   {
+    "id": "SQL-086",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records"
+    ],
+    "ranked": [
+     "vendor_contracts",
+     "budgets"
+    ]
+   },
+   {
+    "id": "SQL-089",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "cost_records"
+    ]
+   },
+   {
+    "id": "SQL-091",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "services"
+    ],
+    "ranked": [
+     "cost_records",
+     "vendor_contracts"
+    ]
+   },
+   {
+    "id": "SQL-098",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "teams",
+     "budgets"
+    ]
+   },
+   {
+    "id": "SQL-099",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "teams"
+    ]
+   },
+   {
+    "id": "SQL-103",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "services"
+    ],
+    "ranked": [
+     "cost_records",
+     "budgets"
+    ]
+   },
+   {
+    "id": "SQL-106",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "services"
+    ],
+    "ranked": [
+     "cost_records",
+     "vendor_contracts"
+    ]
+   },
+   {
+    "id": "SQL-111",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "vendor_contracts"
+    ],
+    "ranked": [
+     "vendor_contracts",
+     "budgets"
+    ]
+   },
+   {
+    "id": "SQL-112",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "cost_records",
+     "budgets"
+    ]
+   },
+   {
+    "id": "SQL-113",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "teams"
+    ]
+   },
+   {
+    "id": "SQL-114",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "teams"
+    ]
+   },
+   {
+    "id": "SQL-115",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "services"
+    ],
+    "ranked": [
+     "cost_records",
+     "budgets"
+    ]
+   },
+   {
+    "id": "SQL-118",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "teams",
+     "services"
+    ]
+   }
+  ],
+  "3": [
+   {
+    "id": "SQL-042",
+    "role": "sre_engineer",
+    "expected": [
+     "services",
+     "teams"
+    ],
+    "ranked": [
+     "services",
+     "incidents",
+     "deployments"
+    ]
+   },
+   {
+    "id": "SQL-043",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts",
+     "teams"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "services",
+     "incidents"
+    ]
+   },
+   {
+    "id": "SQL-065",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "incidents",
+     "services"
+    ]
+   },
+   {
+    "id": "SQL-068",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts",
+     "teams"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "incidents",
+     "services"
+    ]
+   },
+   {
+    "id": "SQL-074",
+    "role": "sre_engineer",
+    "expected": [
+     "deployments",
+     "services",
+     "teams"
+    ],
+    "ranked": [
+     "teams",
+     "deployments",
+     "oncall_shifts"
+    ]
+   },
+   {
+    "id": "SQL-080",
+    "role": "sre_engineer",
+    "expected": [
+     "deployments",
+     "employees"
+    ],
+    "ranked": [
+     "incidents",
+     "services",
+     "deployments"
+    ]
+   },
+   {
+    "id": "SQL-084",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "cost_records",
+     "services"
+    ]
+   },
+   {
+    "id": "SQL-086",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records"
+    ],
+    "ranked": [
+     "vendor_contracts",
+     "budgets",
+     "teams"
+    ]
+   },
+   {
+    "id": "SQL-089",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "cost_records",
+     "vendor_contracts"
+    ]
+   },
+   {
+    "id": "SQL-091",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "services"
+    ],
+    "ranked": [
+     "cost_records",
+     "vendor_contracts",
+     "budgets"
+    ]
+   },
+   {
+    "id": "SQL-099",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "teams",
+     "services"
+    ]
+   },
+   {
+    "id": "SQL-103",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "services"
+    ],
+    "ranked": [
+     "cost_records",
+     "budgets",
+     "vendor_contracts"
+    ]
+   },
+   {
+    "id": "SQL-106",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "services"
+    ],
+    "ranked": [
+     "cost_records",
+     "vendor_contracts",
+     "budgets"
+    ]
+   },
+   {
+    "id": "SQL-112",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "cost_records",
+     "budgets",
+     "vendor_contracts"
+    ]
+   },
+   {
+    "id": "SQL-115",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "services"
+    ],
+    "ranked": [
+     "cost_records",
+     "budgets",
+     "vendor_contracts"
+    ]
+   },
+   {
+    "id": "SQL-118",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "teams",
+     "services",
+     "budgets"
+    ]
+   }
+  ],
+  "4": [
+   {
+    "id": "SQL-042",
+    "role": "sre_engineer",
+    "expected": [
+     "services",
+     "teams"
+    ],
+    "ranked": [
+     "services",
+     "incidents",
+     "deployments",
+     "oncall_shifts"
+    ]
+   },
+   {
+    "id": "SQL-043",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts",
+     "teams"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "services",
+     "incidents",
+     "teams"
+    ]
+   },
+   {
+    "id": "SQL-065",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "incidents",
+     "services",
+     "teams"
+    ]
+   },
+   {
+    "id": "SQL-068",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts",
+     "teams"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "incidents",
+     "services",
+     "deployments"
+    ]
+   },
+   {
+    "id": "SQL-080",
+    "role": "sre_engineer",
+    "expected": [
+     "deployments",
+     "employees"
+    ],
+    "ranked": [
+     "incidents",
+     "services",
+     "deployments",
+     "oncall_shifts"
+    ]
+   },
+   {
+    "id": "SQL-084",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "cost_records",
+     "services",
+     "vendor_contracts"
+    ]
+   },
+   {
+    "id": "SQL-089",
+    "role": "finance_analyst",
+    "expected": [
+     "budgets",
+     "teams"
+    ],
+    "ranked": [
+     "budgets",
+     "cost_records",
+     "vendor_contracts",
+     "services"
+    ]
+   },
+   {
+    "id": "SQL-112",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "cost_records",
+     "budgets",
+     "vendor_contracts",
+     "services"
+    ]
+   },
+   {
+    "id": "SQL-115",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "services"
+    ],
+    "ranked": [
+     "cost_records",
+     "budgets",
+     "vendor_contracts",
+     "teams"
+    ]
+   },
+   {
+    "id": "SQL-118",
+    "role": "finance_analyst",
+    "expected": [
+     "cost_records",
+     "teams"
+    ],
+    "ranked": [
+     "teams",
+     "services",
+     "budgets",
+     "vendor_contracts"
+    ]
+   }
+  ],
+  "5": [
+   {
+    "id": "SQL-042",
+    "role": "sre_engineer",
+    "expected": [
+     "services",
+     "teams"
+    ],
+    "ranked": [
+     "services",
+     "incidents",
+     "deployments",
+     "oncall_shifts",
+     "employees"
+    ]
+   },
+   {
+    "id": "SQL-043",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts",
+     "teams"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "services",
+     "incidents",
+     "teams",
+     "deployments"
+    ]
+   },
+   {
+    "id": "SQL-065",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "incidents",
+     "services",
+     "teams",
+     "deployments"
+    ]
+   },
+   {
+    "id": "SQL-068",
+    "role": "sre_engineer",
+    "expected": [
+     "employees",
+     "oncall_shifts",
+     "teams"
+    ],
+    "ranked": [
+     "oncall_shifts",
+     "incidents",
+     "services",
+     "deployments",
+     "teams"
+    ]
+   },
+   {
+    "id": "SQL-080",
+    "role": "sre_engineer",
+    "expected": [
+     "deployments",
+     "employees"
+    ],
+    "ranked": [
+     "incidents",
+     "services",
+     "deployments",
+     "oncall_shifts",
+     "teams"
+    ]
+   }
+  ]
+ }
+}

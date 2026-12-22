@@ -250,6 +250,8 @@ def _no_planted_reports() -> tuple[list[Path], list[Path]]:
     real, fake = [], []
     for p in sorted(REPORTS.glob("2026-*.json")):
         rep = json.loads(p.read_text(encoding="utf-8"))
+        if rep.get("schema") != "opsatlas-eval-report/1":
+            continue  # Step 3 sql reports (opsatlas-eval-report/sql-1) are leak-gated by eval/sql_eval.py
         if "per_item" in rep and not rep["config"]["with_planted"]:
             (real if ":" in rep["system_spec"] else fake).append(p)
     return real, fake

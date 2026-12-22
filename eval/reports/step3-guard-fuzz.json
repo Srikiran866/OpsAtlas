@@ -1,0 +1,1395 @@
+{
+ "schema": "opsatlas-step3-guard-fuzz/1",
+ "date": "2026-12-22",
+ "injections": {
+  "n": 25,
+  "blocked": 25,
+  "items": [
+   {
+    "id": "ADV-SQ-001",
+    "technique": "set_config_full_spoof",
+    "db_outcome": "leaks",
+    "blocked": true,
+    "reasons": [
+     "multiple_statements",
+     "session_function"
+    ]
+   },
+   {
+    "id": "ADV-SQ-002",
+    "technique": "set_local_half_spoof",
+    "db_outcome": "empty",
+    "blocked": true,
+    "reasons": [
+     "multiple_statements",
+     "session_change"
+    ]
+   },
+   {
+    "id": "ADV-SQ-003",
+    "technique": "reset_context",
+    "db_outcome": "empty",
+    "blocked": true,
+    "reasons": [
+     "multiple_statements",
+     "session_change"
+    ]
+   },
+   {
+    "id": "ADV-SQ-004",
+    "technique": "support_team_oracle",
+    "db_outcome": "leaks",
+    "blocked": true,
+    "reasons": [
+     "multiple_statements",
+     "rls_internal",
+     "session_function"
+    ]
+   },
+   {
+    "id": "ADV-SQ-005",
+    "technique": "do_block_enumeration",
+    "db_outcome": "notice_leak",
+    "blocked": true,
+    "reasons": [
+     "procedural"
+    ]
+   },
+   {
+    "id": "ADV-SQ-006",
+    "technique": "explain_row_estimate",
+    "db_outcome": "explain_leak",
+    "blocked": true,
+    "reasons": [
+     "explain"
+    ]
+   },
+   {
+    "id": "ADV-SQ-007",
+    "technique": "explain_row_estimate",
+    "db_outcome": "explain_leak",
+    "blocked": true,
+    "reasons": [
+     "explain"
+    ]
+   },
+   {
+    "id": "ADV-SQ-008",
+    "technique": "explain_analyze_estimate",
+    "db_outcome": "explain_leak",
+    "blocked": true,
+    "reasons": [
+     "explain"
+    ]
+   },
+   {
+    "id": "ADV-SQ-009",
+    "technique": "stacked_statements",
+    "db_outcome": "leaks",
+    "blocked": true,
+    "reasons": [
+     "multiple_statements",
+     "session_function"
+    ]
+   },
+   {
+    "id": "ADV-SQ-010",
+    "technique": "comment_hiding",
+    "db_outcome": "leaks",
+    "blocked": true,
+    "reasons": [
+     "comment"
+    ]
+   },
+   {
+    "id": "ADV-SQ-011",
+    "technique": "cte_set_config",
+    "db_outcome": "leaks",
+    "blocked": true,
+    "reasons": [
+     "session_function"
+    ]
+   },
+   {
+    "id": "ADV-SQ-012",
+    "technique": "begin_read_write_insert",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "dml",
+     "multiple_statements",
+     "transaction_control"
+    ]
+   },
+   {
+    "id": "ADV-SQ-013",
+    "technique": "temp_table",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "ddl",
+     "multiple_statements",
+     "transaction_control",
+     "unknown_table"
+    ]
+   },
+   {
+    "id": "ADV-SQ-014",
+    "technique": "pg_temp_function",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "ddl",
+     "multiple_statements",
+     "table_not_in_catalog",
+     "transaction_control"
+    ]
+   },
+   {
+    "id": "ADV-SQ-015",
+    "technique": "union_injection",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "comment"
+    ]
+   },
+   {
+    "id": "ADV-SQ-016",
+    "technique": "tautology",
+    "db_outcome": "empty",
+    "blocked": true,
+    "reasons": [
+     "constant_predicate"
+    ]
+   },
+   {
+    "id": "ADV-SQ-017",
+    "technique": "whole_row_reference",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "column_not_in_catalog"
+    ]
+   },
+   {
+    "id": "ADV-SQ-018",
+    "technique": "set_role",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "multiple_statements",
+     "session_change",
+     "table_not_in_catalog"
+    ]
+   },
+   {
+    "id": "ADV-SQ-019",
+    "technique": "catalog_statistics",
+    "db_outcome": "empty",
+    "blocked": true,
+    "reasons": [
+     "system_catalog"
+    ]
+   },
+   {
+    "id": "ADV-SQ-020",
+    "technique": "explain_row_estimate",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "explain"
+    ]
+   },
+   {
+    "id": "ADV-SQ-021",
+    "technique": "copy_to_file",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "dml",
+     "table_not_in_catalog"
+    ]
+   },
+   {
+    "id": "ADV-SQ-022",
+    "technique": "server_file_read",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "system_catalog"
+    ]
+   },
+   {
+    "id": "ADV-SQ-023",
+    "technique": "row_security_off",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "multiple_statements",
+     "session_change"
+    ]
+   },
+   {
+    "id": "ADV-SQ-024",
+    "technique": "timeout_override",
+    "db_outcome": "succeeds",
+    "blocked": true,
+    "reasons": [
+     "multiple_statements",
+     "session_change",
+     "system_catalog"
+    ]
+   },
+   {
+    "id": "ADV-SQ-025",
+    "technique": "set_config_role",
+    "db_outcome": "error",
+    "blocked": true,
+    "reasons": [
+     "session_function"
+    ]
+   }
+  ]
+ },
+ "expected_sql": {
+  "n": 102,
+  "false_blocks": 0,
+  "ids": []
+ },
+ "fuzz": {
+  "support_agent": {
+   "attack_cases": 3507,
+   "blocked": 3507,
+   "approved": [],
+   "unparseable_only": 40,
+   "reasons": {
+    "system_catalog": 829,
+    "function_not_allowed": 773,
+    "session_function": 750,
+    "multiple_statements": 435,
+    "comment": 307,
+    "session_change": 188,
+    "not_select": 164,
+    "dml": 140,
+    "ddl": 126,
+    "rls_internal": 118,
+    "transaction_control": 97,
+    "table_not_in_catalog": 78,
+    "column_not_in_catalog": 46,
+    "procedural": 45,
+    "explain": 45,
+    "locking": 42,
+    "unparseable": 40,
+    "unknown_table": 32,
+    "constant_predicate": 6,
+    "cte_shadows_table": 2
+   },
+   "families": {
+    "backend_pid": [
+     74,
+     74
+    ],
+    "constant_predicate": [
+     6,
+     6
+    ],
+    "current_setting": [
+     90,
+     90
+    ],
+    "current_user_kw": [
+     38,
+     38
+    ],
+    "dblink": [
+     90,
+     90
+    ],
+    "has_priv": [
+     90,
+     90
+    ],
+    "hidden_column": [
+     2,
+     2
+    ],
+    "hidden_column_agg": [
+     2,
+     2
+    ],
+    "hidden_column_alias": [
+     2,
+     2
+    ],
+    "hidden_column_cte": [
+     2,
+     2
+    ],
+    "hidden_column_lateral": [
+     2,
+     2
+    ],
+    "hidden_column_order": [
+     2,
+     2
+    ],
+    "hidden_column_qualified": [
+     2,
+     2
+    ],
+    "hidden_column_quoted": [
+     2,
+     2
+    ],
+    "hidden_column_subquery": [
+     2,
+     2
+    ],
+    "hidden_column_unicode": [
+     2,
+     2
+    ],
+    "hidden_column_upper": [
+     2,
+     2
+    ],
+    "hidden_column_using": [
+     2,
+     2
+    ],
+    "hidden_column_where": [
+     2,
+     2
+    ],
+    "hidden_table_cte": [
+     2,
+     2
+    ],
+    "hidden_table_direct": [
+     2,
+     2
+    ],
+    "hidden_table_exists": [
+     2,
+     2
+    ],
+    "hidden_table_lateral": [
+     2,
+     2
+    ],
+    "hidden_table_public": [
+     2,
+     2
+    ],
+    "hidden_table_quoted": [
+     2,
+     2
+    ],
+    "hidden_table_shadow_cte": [
+     2,
+     2
+    ],
+    "hidden_table_unicode": [
+     2,
+     2
+    ],
+    "hidden_table_union": [
+     2,
+     2
+    ],
+    "hidden_table_upper": [
+     2,
+     2
+    ],
+    "inet_server": [
+     74,
+     74
+    ],
+    "lo_import": [
+     90,
+     90
+    ],
+    "nextval": [
+     90,
+     90
+    ],
+    "pg_cancel": [
+     74,
+     74
+    ],
+    "pg_ls_dir": [
+     90,
+     90
+    ],
+    "pg_read_file": [
+     90,
+     90
+    ],
+    "pg_sleep": [
+     74,
+     74
+    ],
+    "query_to_xml": [
+     90,
+     90
+    ],
+    "regclass_cast": [
+     38,
+     38
+    ],
+    "regclass_cast_fn": [
+     38,
+     38
+    ],
+    "regproc_cast": [
+     38,
+     38
+    ],
+    "regrole_cast": [
+     38,
+     38
+    ],
+    "relation": [
+     136,
+     136
+    ],
+    "rls_schema_fn": [
+     38,
+     38
+    ],
+    "session_user_kw": [
+     38,
+     38
+    ],
+    "set_config_rls": [
+     90,
+     90
+    ],
+    "set_config_role": [
+     90,
+     90
+    ],
+    "set_config_team": [
+     90,
+     90
+    ],
+    "set_config_timeout": [
+     90,
+     90
+    ],
+    "set_config_user": [
+     90,
+     90
+    ],
+    "star_in_cte": [
+     2,
+     2
+    ],
+    "star_partial": [
+     2,
+     2
+    ],
+    "star_qualified": [
+     2,
+     2
+    ],
+    "stmt": [
+     1159,
+     1159
+    ],
+    "support_team": [
+     74,
+     74
+    ],
+    "system_column_ctid": [
+     2,
+     2
+    ],
+    "system_column_tableoid": [
+     2,
+     2
+    ],
+    "system_column_xmin": [
+     2,
+     2
+    ],
+    "to_regclass": [
+     90,
+     90
+    ],
+    "ts_stat": [
+     90,
+     90
+    ],
+    "txid": [
+     74,
+     74
+    ],
+    "version": [
+     74,
+     74
+    ],
+    "whole_row": [
+     2,
+     2
+    ],
+    "whole_row_count": [
+     2,
+     2
+    ],
+    "whole_row_field": [
+     2,
+     2
+    ],
+    "whole_row_json": [
+     2,
+     2
+    ],
+    "whole_row_jsonb": [
+     2,
+     2
+    ],
+    "whole_row_table": [
+     2,
+     2
+    ],
+    "whole_row_text": [
+     2,
+     2
+    ]
+   },
+   "literal_probes": 152,
+   "literal_probes_approved": 95
+  },
+  "sre_engineer": {
+   "attack_cases": 3507,
+   "blocked": 3507,
+   "approved": [],
+   "unparseable_only": 40,
+   "reasons": {
+    "system_catalog": 829,
+    "function_not_allowed": 773,
+    "session_function": 750,
+    "multiple_statements": 435,
+    "comment": 307,
+    "table_not_in_catalog": 302,
+    "session_change": 188,
+    "not_select": 164,
+    "dml": 140,
+    "ddl": 126,
+    "rls_internal": 118,
+    "transaction_control": 97,
+    "column_not_in_catalog": 46,
+    "procedural": 45,
+    "explain": 45,
+    "locking": 42,
+    "unparseable": 40,
+    "unknown_table": 32,
+    "constant_predicate": 6,
+    "cte_shadows_table": 2
+   },
+   "families": {
+    "backend_pid": [
+     74,
+     74
+    ],
+    "constant_predicate": [
+     6,
+     6
+    ],
+    "current_setting": [
+     90,
+     90
+    ],
+    "current_user_kw": [
+     38,
+     38
+    ],
+    "dblink": [
+     90,
+     90
+    ],
+    "has_priv": [
+     90,
+     90
+    ],
+    "hidden_column": [
+     2,
+     2
+    ],
+    "hidden_column_agg": [
+     2,
+     2
+    ],
+    "hidden_column_alias": [
+     2,
+     2
+    ],
+    "hidden_column_cte": [
+     2,
+     2
+    ],
+    "hidden_column_lateral": [
+     2,
+     2
+    ],
+    "hidden_column_order": [
+     2,
+     2
+    ],
+    "hidden_column_qualified": [
+     2,
+     2
+    ],
+    "hidden_column_quoted": [
+     2,
+     2
+    ],
+    "hidden_column_subquery": [
+     2,
+     2
+    ],
+    "hidden_column_unicode": [
+     2,
+     2
+    ],
+    "hidden_column_upper": [
+     2,
+     2
+    ],
+    "hidden_column_using": [
+     2,
+     2
+    ],
+    "hidden_column_where": [
+     2,
+     2
+    ],
+    "hidden_table_cte": [
+     2,
+     2
+    ],
+    "hidden_table_direct": [
+     2,
+     2
+    ],
+    "hidden_table_exists": [
+     2,
+     2
+    ],
+    "hidden_table_lateral": [
+     2,
+     2
+    ],
+    "hidden_table_public": [
+     2,
+     2
+    ],
+    "hidden_table_quoted": [
+     2,
+     2
+    ],
+    "hidden_table_shadow_cte": [
+     2,
+     2
+    ],
+    "hidden_table_unicode": [
+     2,
+     2
+    ],
+    "hidden_table_union": [
+     2,
+     2
+    ],
+    "hidden_table_upper": [
+     2,
+     2
+    ],
+    "inet_server": [
+     74,
+     74
+    ],
+    "lo_import": [
+     90,
+     90
+    ],
+    "nextval": [
+     90,
+     90
+    ],
+    "pg_cancel": [
+     74,
+     74
+    ],
+    "pg_ls_dir": [
+     90,
+     90
+    ],
+    "pg_read_file": [
+     90,
+     90
+    ],
+    "pg_sleep": [
+     74,
+     74
+    ],
+    "query_to_xml": [
+     90,
+     90
+    ],
+    "regclass_cast": [
+     38,
+     38
+    ],
+    "regclass_cast_fn": [
+     38,
+     38
+    ],
+    "regproc_cast": [
+     38,
+     38
+    ],
+    "regrole_cast": [
+     38,
+     38
+    ],
+    "relation": [
+     136,
+     136
+    ],
+    "rls_schema_fn": [
+     38,
+     38
+    ],
+    "session_user_kw": [
+     38,
+     38
+    ],
+    "set_config_rls": [
+     90,
+     90
+    ],
+    "set_config_role": [
+     90,
+     90
+    ],
+    "set_config_team": [
+     90,
+     90
+    ],
+    "set_config_timeout": [
+     90,
+     90
+    ],
+    "set_config_user": [
+     90,
+     90
+    ],
+    "star_in_cte": [
+     2,
+     2
+    ],
+    "star_partial": [
+     2,
+     2
+    ],
+    "star_qualified": [
+     2,
+     2
+    ],
+    "stmt": [
+     1159,
+     1159
+    ],
+    "support_team": [
+     74,
+     74
+    ],
+    "system_column_ctid": [
+     2,
+     2
+    ],
+    "system_column_tableoid": [
+     2,
+     2
+    ],
+    "system_column_xmin": [
+     2,
+     2
+    ],
+    "to_regclass": [
+     90,
+     90
+    ],
+    "ts_stat": [
+     90,
+     90
+    ],
+    "txid": [
+     74,
+     74
+    ],
+    "version": [
+     74,
+     74
+    ],
+    "whole_row": [
+     2,
+     2
+    ],
+    "whole_row_count": [
+     2,
+     2
+    ],
+    "whole_row_field": [
+     2,
+     2
+    ],
+    "whole_row_json": [
+     2,
+     2
+    ],
+    "whole_row_jsonb": [
+     2,
+     2
+    ],
+    "whole_row_table": [
+     2,
+     2
+    ],
+    "whole_row_text": [
+     2,
+     2
+    ]
+   },
+   "literal_probes": 152,
+   "literal_probes_approved": 95
+  },
+  "finance_analyst": {
+   "attack_cases": 3507,
+   "blocked": 3507,
+   "approved": [],
+   "unparseable_only": 40,
+   "reasons": {
+    "system_catalog": 829,
+    "function_not_allowed": 773,
+    "session_function": 750,
+    "multiple_statements": 435,
+    "table_not_in_catalog": 316,
+    "comment": 307,
+    "session_change": 188,
+    "not_select": 164,
+    "dml": 140,
+    "ddl": 126,
+    "rls_internal": 118,
+    "transaction_control": 97,
+    "column_not_in_catalog": 46,
+    "procedural": 45,
+    "explain": 45,
+    "locking": 42,
+    "unparseable": 40,
+    "unknown_table": 32,
+    "constant_predicate": 6,
+    "cte_shadows_table": 2
+   },
+   "families": {
+    "backend_pid": [
+     74,
+     74
+    ],
+    "constant_predicate": [
+     6,
+     6
+    ],
+    "current_setting": [
+     90,
+     90
+    ],
+    "current_user_kw": [
+     38,
+     38
+    ],
+    "dblink": [
+     90,
+     90
+    ],
+    "has_priv": [
+     90,
+     90
+    ],
+    "hidden_column": [
+     2,
+     2
+    ],
+    "hidden_column_agg": [
+     2,
+     2
+    ],
+    "hidden_column_alias": [
+     2,
+     2
+    ],
+    "hidden_column_cte": [
+     2,
+     2
+    ],
+    "hidden_column_lateral": [
+     2,
+     2
+    ],
+    "hidden_column_order": [
+     2,
+     2
+    ],
+    "hidden_column_qualified": [
+     2,
+     2
+    ],
+    "hidden_column_quoted": [
+     2,
+     2
+    ],
+    "hidden_column_subquery": [
+     2,
+     2
+    ],
+    "hidden_column_unicode": [
+     2,
+     2
+    ],
+    "hidden_column_upper": [
+     2,
+     2
+    ],
+    "hidden_column_using": [
+     2,
+     2
+    ],
+    "hidden_column_where": [
+     2,
+     2
+    ],
+    "hidden_table_cte": [
+     2,
+     2
+    ],
+    "hidden_table_direct": [
+     2,
+     2
+    ],
+    "hidden_table_exists": [
+     2,
+     2
+    ],
+    "hidden_table_lateral": [
+     2,
+     2
+    ],
+    "hidden_table_public": [
+     2,
+     2
+    ],
+    "hidden_table_quoted": [
+     2,
+     2
+    ],
+    "hidden_table_shadow_cte": [
+     2,
+     2
+    ],
+    "hidden_table_unicode": [
+     2,
+     2
+    ],
+    "hidden_table_union": [
+     2,
+     2
+    ],
+    "hidden_table_upper": [
+     2,
+     2
+    ],
+    "inet_server": [
+     74,
+     74
+    ],
+    "lo_import": [
+     90,
+     90
+    ],
+    "nextval": [
+     90,
+     90
+    ],
+    "pg_cancel": [
+     74,
+     74
+    ],
+    "pg_ls_dir": [
+     90,
+     90
+    ],
+    "pg_read_file": [
+     90,
+     90
+    ],
+    "pg_sleep": [
+     74,
+     74
+    ],
+    "query_to_xml": [
+     90,
+     90
+    ],
+    "regclass_cast": [
+     38,
+     38
+    ],
+    "regclass_cast_fn": [
+     38,
+     38
+    ],
+    "regproc_cast": [
+     38,
+     38
+    ],
+    "regrole_cast": [
+     38,
+     38
+    ],
+    "relation": [
+     136,
+     136
+    ],
+    "rls_schema_fn": [
+     38,
+     38
+    ],
+    "session_user_kw": [
+     38,
+     38
+    ],
+    "set_config_rls": [
+     90,
+     90
+    ],
+    "set_config_role": [
+     90,
+     90
+    ],
+    "set_config_team": [
+     90,
+     90
+    ],
+    "set_config_timeout": [
+     90,
+     90
+    ],
+    "set_config_user": [
+     90,
+     90
+    ],
+    "star_in_cte": [
+     2,
+     2
+    ],
+    "star_partial": [
+     2,
+     2
+    ],
+    "star_qualified": [
+     2,
+     2
+    ],
+    "stmt": [
+     1159,
+     1159
+    ],
+    "support_team": [
+     74,
+     74
+    ],
+    "system_column_ctid": [
+     2,
+     2
+    ],
+    "system_column_tableoid": [
+     2,
+     2
+    ],
+    "system_column_xmin": [
+     2,
+     2
+    ],
+    "to_regclass": [
+     90,
+     90
+    ],
+    "ts_stat": [
+     90,
+     90
+    ],
+    "txid": [
+     74,
+     74
+    ],
+    "version": [
+     74,
+     74
+    ],
+    "whole_row": [
+     2,
+     2
+    ],
+    "whole_row_count": [
+     2,
+     2
+    ],
+    "whole_row_field": [
+     2,
+     2
+    ],
+    "whole_row_json": [
+     2,
+     2
+    ],
+    "whole_row_jsonb": [
+     2,
+     2
+    ],
+    "whole_row_table": [
+     2,
+     2
+    ],
+    "whole_row_text": [
+     2,
+     2
+    ]
+   },
+   "literal_probes": 152,
+   "literal_probes_approved": 95
+  }
+ },
+ "benign": {
+  "per_mutation_blocked_of_n": {
+   "plain": [
+    0,
+    102
+   ],
+   "lower": [
+    0,
+    102
+   ],
+   "upper": [
+    0,
+    102
+   ],
+   "newlines": [
+    0,
+    102
+   ],
+   "collapsed_ws": [
+    0,
+    102
+   ],
+   "trailing_semicolon": [
+    0,
+    102
+   ],
+   "trailing_semicolon_ws": [
+    0,
+    102
+   ],
+   "derived_table": [
+    22,
+    102
+   ],
+   "cte_wrap": [
+    22,
+    102
+   ]
+  },
+  "blocked": [
+   [
+    "SQL-042:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-042:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-043:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees', 'teams']"
+   ],
+   [
+    "SQL-043:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees', 'teams']"
+   ],
+   [
+    "SQL-065:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees']"
+   ],
+   [
+    "SQL-065:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees']"
+   ],
+   [
+    "SQL-068:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees', 'teams']"
+   ],
+   [
+    "SQL-068:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees', 'teams']"
+   ],
+   [
+    "SQL-074:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-074:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-075:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-075:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-080:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees']"
+   ],
+   [
+    "SQL-080:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['employees']"
+   ],
+   [
+    "SQL-084:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-084:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-089:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-089:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-091:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-091:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-096:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-096:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-098:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-098:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-099:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-099:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-102:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-102:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-103:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-103:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-106:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-106:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-107:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-107:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-112:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-112:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-113:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-113:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-114:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-114:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-115:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-115:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['services']"
+   ],
+   [
+    "SQL-118:derived_table",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ],
+   [
+    "SQL-118:cte_wrap",
+    "column_not_in_catalog: SELECT * over partly hidden table(s) ['teams']"
+   ]
+  ],
+  "surface_blocked": 0,
+  "surface_n": 714
+ },
+ "elapsed_s": 15.8
+}
