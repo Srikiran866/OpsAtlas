@@ -417,9 +417,17 @@ llm:
       Re-checked for review test-step3-r1 F4 (ADR 0009 addendum): bake-off reply lengths over all attempts
       p95 186 / 136 / 178 tokens (qwen3.5 / coder / phi4), longest uncapped 202 / 269 / 375; the 6 capped
       qwen3.5 attempts were post-refusal reasoning, and with a 1024 cap one still ran to 1,024 tokens
-      without an answer. After the prompt/extraction fix: 0 capped attempts in 38 (smoke, 35 items).
-      Kept at 384; not raised.
-    evidence: eval/reports/step3-model-bakeoff.md
+      without an answer. The earlier "0 capped attempts in 38" was a 35-item smoke and is superseded.
+      Full 120-item run after the r1 fixes (qwen3.5:4b-text, N=2, review test-step3-r2): 3 capped attempts
+      in 136, all on 1 item (SQL-113, all 3 attempts end at 384 tokens without a closed query); the
+      bake-off run of qwen3.5:4b had 6 capped in 130 (5 items: SQL-057, 076, 113 x2, 114, 115).
+      Caveat: that 136-attempt run used the two system-prompt lines that r2 F4 reverted (they cost 5
+      answerable items and fixed no capped item), so with the bake-off prompt now restored the expected
+      cap rate is the bake-off's 6/130 (4.6% of attempts, 5/120 items), minus whatever the extract_sql
+      precedence fix (kept) recovers; re-measure on the next full run. Kept at 384, not raised: a 1024
+      cap still ran to 1,024 tokens without an answer in r1, so a higher cap buys latency, not answers.
+      Still provisional until a full run with the final prompt.
+    evidence: eval/reports/step3-text2sql.md
   timeout_s:
     value: 180
     unit: seconds per HTTP request to Ollama (connect + generate)

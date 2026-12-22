@@ -399,3 +399,103 @@ def test_main_rejects_unknown_models_and_empty_runs(tmp_path: Path) -> None:
     snap_path.write_text(json.dumps(empty))
     with pytest.raises(SystemExit):
         lc.main(["--snapshot", str(snap_path)], transport=FakeOllama(), smi=None)
+
+
+# -- F6 (test-step3-r2): the script runs on the laptop's python3, 3.8 or newer ------------------------
+
+_SRC = Path(lc.__file__).read_text(encoding="utf-8")
+_GENERIC_NAMES = frozenset({
+    "list", "dict", "tuple", "set", "frozenset", "type",
+    "Callable", "Mapping", "Sequence", "Iterable", "Iterator", "MutableMapping", "Collection",
+})  # fmt: skip
+_POST_38_ATTRS = frozenset({"UTC", "removeprefix", "removesuffix", "BooleanOptionalAction", "is_relative_to"})
+
+
+def _runtime_nodes(tree: ast.Module) -> list[ast.AST]:
+    """Every node Python evaluates at run time: skips annotations and ``if TYPE_CHECKING:`` blocks."""
+    skip: set[int] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.If) and isinstance(node.test, ast.Name) and node.test.id == "TYPE_CHECKING":
+            skip |= {id(n) for b in node.body for n in ast.walk(b)}
+        anns: list[ast.AST | None] = []
+        if isinstance(node, ast.AnnAssign):
+            anns.append(node.annotation)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            anns.append(node.returns)
+            a = node.args
+            anns += [x.annotation for x in [*a.posonlyargs, *a.args, *a.kwonlyargs, a.vararg, a.kwarg] if x]
+        for ann in anns:
+            if ann is not None:
+                skip |= {id(n) for n in ast.walk(ann)}
+    return [n for n in ast.walk(tree) if id(n) not in skip]
+
+
+def test_laptop_check_parses_with_python_38_grammar() -> None:
+    ast.parse(_SRC, feature_version=(3, 8))  # raises SyntaxError on match, except*, (a := ...) misuse, ...
+    tree = ast.parse(_SRC)
+    first = next(n for n in tree.body if not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant)))
+    assert isinstance(first, ast.ImportFrom) and first.module == "__future__"  # annotations stay strings
+    assert [a.name for a in first.names] == ["annotations"]
+
+
+def test_laptop_check_evaluates_nothing_newer_than_python_38() -> None:
+    bad: list[str] = []
+    for node in _runtime_nodes(ast.parse(_SRC)):
+        if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and node.value.id in _GENERIC_NAMES:
+            bad.append(f"line {node.lineno}: {node.value.id}[...] evaluated at run time (3.9+)")
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
+            if any(isinstance(s, ast.Constant) and s.value is None for s in (node.left, node.right)) or any(
+                isinstance(s, ast.Name) and s.id in {"str", "int", "float", "bool", "dict", "list"}
+                for s in (node.left, node.right)
+            ):
+                bad.append(f"line {node.lineno}: X | Y type union evaluated at run time (3.10+)")
+        elif isinstance(node, ast.Attribute) and node.attr in _POST_38_ATTRS:
+            bad.append(f"line {node.lineno}: .{node.attr} (3.9+)")
+        elif isinstance(node, ast.ImportFrom) and any(a.name in _POST_38_ATTRS for a in node.names):
+            bad.append(f"line {node.lineno}: from {node.module} import {[a.name for a in node.names]} (3.9+)")
+        elif isinstance(node, ast.keyword) and node.arg in {"strict", "kw_only", "slots"}:
+            bad.append(f"line {node.lineno}: keyword {node.arg}= (3.10+)")
+        elif isinstance(node, ast.Import | ast.ImportFrom):
+            mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+            bad += [f"line {node.lineno}: import {m} (3.9+)" for m in mods if m in {"tomllib", "zoneinfo", "graphlib"}]
+    assert bad == []
+
+
+def test_runtime_scan_catches_what_it_is_for() -> None:
+    """The scan above is only worth something if it flags the constructs it looks for."""
+    tree = ast.parse(
+        "from datetime import UTC\nX = dict[str, int]\nY = int | None\nfrom typing import TYPE_CHECKING\n"
+        "if TYPE_CHECKING:\n    Z = list[int]\ndef f(a: list[int] | None) -> dict[str, int]: ...\n"
+    )
+    runtime = _runtime_nodes(tree)
+    subs = [n for n in runtime if isinstance(n, ast.Subscript)]
+    assert [n.lineno for n in subs] == [2]  # the TYPE_CHECKING alias and the annotations are skipped
+    assert any(isinstance(n, ast.BinOp) and n.lineno == 3 for n in runtime)
+    assert any(isinstance(n, ast.ImportFrom) and n.names[0].name == "UTC" for n in runtime)
+
+
+def test_laptop_check_imports_without_datetime_utc(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Python 3.8-3.10 have no datetime.UTC (the r2 F6 ImportError); the script must not need it."""
+    import datetime as dt
+    import importlib.util
+
+    monkeypatch.delattr(dt, "UTC")
+    spec = importlib.util.spec_from_file_location("laptop_check_no_utc", lc.__file__)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, mod)  # dataclasses look their module up while decorating
+    spec.loader.exec_module(mod)
+    assert mod.MIN_PYTHON == (3, 8)
+
+
+@pytest.mark.parametrize("version", [(3, 8), (3, 10), (3, 11, 4), (4, 0)])
+def test_require_python_accepts_38_and_newer(version: tuple[int, ...]) -> None:
+    lc.require_python(version)
+
+
+@pytest.mark.parametrize(("version", "found"), [((3, 7), "3.7"), ((3, 6, 9), "3.6"), ((2, 7), "2.7")])
+def test_require_python_refuses_older_with_a_clear_message(version: tuple[int, ...], found: str) -> None:
+    with pytest.raises(SystemExit) as exc:
+        lc.require_python(version)
+    msg = str(exc.value.code)
+    assert "needs Python 3.8 or newer" in msg and f"this is Python {found}" in msg

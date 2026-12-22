@@ -116,3 +116,30 @@ SQL-057, 076 and 105 now answer instead of refusing, but not yet correctly under
 named `budgets` and is `blocked` (cte_shadows_table) instead of refused. The prompt applies to every
 item, so the effect on the other 85 answerable items is unmeasured: a full 120-item re-run is needed
 before any accuracy claim (tester, T-037 runner).
+
+## Addendum 2026-12-22: prompt lines reverted (review test-step3-r2 F4, Manager decision)
+
+Context: the two prompt lines chosen in the addendum above were measured on the full 120 items (N=2) by
+the tester: execution accuracy 33/102 vs 38/102 before, 5 answerable items lost (SQL-002, 003, 019, 077,
+106) and 0 gained, paired bootstrap -0.049 [-0.098, -0.010], McNemar exact p = 0.0625 (0 vs 5
+discordant). None of the 5 capped items became correct; capped attempts went from 6/130 to 3/136
+(SQL-113 only). The attribution run (eval/reports/step3-runs/attribution.json) puts the loss on the
+prompt lines, not on the `-text` tag (12/12 identical replies across tags).
+
+Options: (a) keep the lines; (b) reword and re-measure on all 120 items; (c) revert to the bake-off
+wording and keep the `extract_sql` precedence change. Choice: (c), decided by the Manager on the numbers
+above. The 35-item smoke that chose (a) was too small to see a 5-item loss; full-run evidence wins.
+
+Consequences: the prompt is again `2. a single line: CANNOT_ANSWER: <short reason>` with no
+"write nothing after" line, so the three bake-off models were all scored with the prompt now in
+production. Post-refusal reasoning can return; `extract_sql` still prefers a closed query fence over a
+leading refusal and drops an unterminated `<think>`. `llm.num_predict` stays 384, provisional, with the
+expected cap rate back at the bake-off's 6/130 until the next full run. The laptop snapshot was rebuilt
+(prompt_sha256 440d8cc382fe).
+
+Evidence (developer, 2026-12-22): LLM-only smoke on the 12 attribution items, qwen3.5:4b-text, messages
+built by the product generator (opsatlas.tools.laptop_snapshot, item list patched), VM CPU: 12/12 replies
+byte-identical to the attribution run's `old/text` column; the 5 lost items (002, 003, 019, 077, 106)
+return the bake-off reply again (5/5 equal to the bake-off first attempt). Overall 8/12 equal the
+recorded bake-off first attempt; the 4 that differ (057, 076, 113, 114, the formerly capped items) also
+differed in the tester's attribution `old/text` run, so this is not caused by the revert.

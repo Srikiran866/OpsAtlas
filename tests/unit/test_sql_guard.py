@@ -591,3 +591,48 @@ def test_bakeoff_f3_cases_are_repairable(role: str, sql: str) -> None:
 def test_hidden_in_a_read_table_or_hidden_table_qualifier_stays_a_refusal(role: str, sql: str) -> None:
     res = guard(role).check(sql)
     assert Reason.COLUMN_NOT_IN_CATALOG in res.reasons and Reason.UNKNOWN_COLUMN not in res.reasons, res.message()
+
+
+# -- F5 (test-step3-r2): a CTE column named like its CTE is a column, not a whole-row reference ---------
+
+CTE_SELF_NAMED_APPROVED: list[tuple[str, str]] = [
+    (FIN, "WITH r AS (SELECT sum(amount_usd) AS r FROM cost_records) SELECT r FROM r"),
+    (
+        FIN,
+        "WITH daily_rate AS (SELECT sum(amount_usd) / 30.0 AS daily_rate FROM cost_records) "
+        "SELECT daily_rate * 90.0 AS projected FROM daily_rate",
+    ),
+    (SRE, "WITH n AS (SELECT count(*) AS n FROM employees) SELECT n FROM n"),
+    (SRE, "WITH a AS (SELECT full_name AS a FROM employees), b AS (SELECT a AS b FROM a) SELECT b FROM b"),
+]
+
+WHOLE_ROW_STILL_REFUSED: list[tuple[str, str]] = [
+    # base table with hidden columns aliased with a CTE's name: still a base-table whole row
+    (SRE, "WITH r AS (SELECT 1 AS x) SELECT r FROM employees AS r"),
+    (SRE, "WITH r AS (SELECT 1 AS x) SELECT count(r) AS n FROM r AS q, employees AS r"),
+    # whole row of the base table inside the CTE body
+    (SRE, "WITH c AS (SELECT e AS c FROM employees e) SELECT c FROM c"),
+    (SRE, "WITH c AS (SELECT employees AS c FROM employees) SELECT 1 AS one FROM c"),
+    # schema-qualified reference is never a CTE
+    (SRE, "WITH c AS (SELECT 1 AS x) SELECT employees FROM public.employees"),
+]
+
+
+@pytest.mark.parametrize(("role", "sql"), CTE_SELF_NAMED_APPROVED)
+def test_cte_column_named_like_its_cte_is_approved(role: str, sql: str) -> None:
+    res = guard(role).check(sql)
+    assert res.ok, res.message()
+
+
+@pytest.mark.parametrize(("role", "sql"), WHOLE_ROW_STILL_REFUSED)
+def test_whole_row_of_a_base_table_with_hidden_columns_is_still_refused(role: str, sql: str) -> None:
+    res = guard(role).check(sql)
+    assert not res.ok and Reason.COLUMN_NOT_IN_CATALOG in res.reasons, res.message()
+
+
+def test_base_table_aliases_skip_only_cte_references() -> None:
+    tree = sqlglot.parse_one(
+        "WITH c AS (SELECT 1 AS x) SELECT 1 FROM c, c AS d, tickets AS t, public.teams, employees AS c2",
+        read="postgres",
+    )
+    assert guard_mod._base_table_aliases(tree) == {"t", "teams", "c2"}

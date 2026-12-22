@@ -203,6 +203,24 @@ def function_name(node: exp.Func) -> str | None:
     return toks[0].text.lower()
 
 
+def _base_table_aliases(tree: exp.Expr) -> set[str]:
+    """Names under which a BASE table row can be referenced whole (``SELECT t FROM tickets t``).
+
+    A reference to a CTE is left out (review test-step3-r2 F5): its whole row holds only the columns the
+    CTE body selects, which the guard checks where they stand, and PostgreSQL resolves
+    ``WITH r AS (SELECT ... AS r) SELECT r FROM r`` to the column ``r``. A CTE name can never equal a
+    table name (``CTE_SHADOWS_TABLE``), so an unqualified table reference whose name is a CTE is that CTE.
+    The exclusion is per reference: a base table aliased with a CTE's name (``FROM employees AS r``) is
+    still a base table, so its whole-row reference is still refused.
+    """
+    ctes = {cte.alias_or_name for cte in tree.find_all(exp.CTE)}
+    return {
+        t.alias_or_name
+        for t in tree.find_all(exp.Table)
+        if isinstance(t.this, exp.Identifier) and not (not t.db and not t.catalog and t.name in ctes)
+    }
+
+
 class SqlGuard:
     """Validates SQL for one role's catalog. Stateless after construction; safe to reuse."""
 
@@ -359,7 +377,7 @@ class SqlGuard:
 
     def _check_columns(self, tree: exp.Expr) -> list[Violation]:
         out: list[Violation] = []
-        base_aliases = {t.alias_or_name for t in tree.find_all(exp.Table) if isinstance(t.this, exp.Identifier)}
+        base_aliases = _base_table_aliases(tree)
         catalog_columns = {c for t in self.catalog.tables.values() for c in t.column_names}
         output_aliases = {p.alias for sel in tree.find_all(exp.Select) for p in sel.expressions if p.alias}
         for col in tree.find_all(exp.Column):

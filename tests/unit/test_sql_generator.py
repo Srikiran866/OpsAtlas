@@ -313,13 +313,15 @@ def test_system_prompt_states_the_guard_rules() -> None:
     assert "{" not in text.replace("{employee", "")  # every template field was filled
 
 
-def test_system_prompt_forbids_reasoning_in_the_reply() -> None:
-    """F4: a one-line refusal reason and nothing after the answer (stops the post-refusal rambling)."""
+def test_system_prompt_keeps_bake_off_refusal_wording() -> None:
+    """test-step3-r2 F4: the two lines added in 98831e7 cost 5 answerable items (0 gained) and fixed none of
+    the capped items, so the prompt is back to the bake-off wording; the extract_sql change stays."""
     gen, _ = _gen()
     cat = contract_catalog("support_agent")
     text = gen.build_messages("q", SUPPORT, cat, cat.table_names())[0].content
-    assert "CANNOT_ANSWER: <reason in at most 15 words>" in text
-    assert "Write nothing after the code block or the CANNOT_ANSWER line." in text
+    assert "2. a single line: CANNOT_ANSWER: <short reason>\n" in text
+    assert "at most 15 words" not in text
+    assert "Write nothing after" not in text
 
 
 def test_messages_layout_examples_and_persona() -> None:

@@ -51,9 +51,30 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+# Runs without the project installed, on whatever python3 the laptop has (Ubuntu 20.04 WSL: 3.8, 22.04:
+# 3.10). Keep this file 3.8-compatible: annotations are strings (``from __future__ import annotations``),
+# generic aliases live under TYPE_CHECKING, and UTC is ``timezone.utc`` (``datetime.UTC`` is 3.11+).
+# tests/unit/test_laptop_check.py enforces this. (Python <= 3.6 stops at the __future__ import.)
+MIN_PYTHON = (3, 8)
+_UTC = timezone.utc  # noqa: UP017 - datetime.UTC does not exist before 3.11
+
+
+def require_python(version: Sequence[int] = tuple(sys.version_info[:2])) -> None:
+    """Exit with a clear message on an interpreter older than ``MIN_PYTHON``."""
+    if tuple(version[:2]) < MIN_PYTHON:
+        found = ".".join(str(v) for v in version[:2])
+        need = ".".join(str(v) for v in MIN_PYTHON)
+        raise SystemExit(
+            f"laptop_check.py needs Python {need} or newer; this is Python {found}. "
+            "Install a newer python3 (e.g. `sudo apt install python3.10`) and run it with that."
+        )
+
+
+require_python()
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_SNAPSHOT = HERE / "laptop_snapshot.json"
@@ -67,10 +88,11 @@ WINDOWS_PROCESS_PREFIXES = ("ollama", "llama-server")
 WSL_NVIDIA_SMI = "/usr/lib/wsl/lib/nvidia-smi"
 GPU_QUERY = ["--query-gpu=name,memory.total,memory.used,driver_version", "--format=csv,noheader,nounits"]
 
-# (method, url, json body or None, timeout seconds) -> parsed JSON object
-Transport = Callable[[str, str, Mapping[str, Any] | None, float], dict[str, Any]]
-# argv -> stdout text, or None when the command is missing or failed
-Runner = Callable[[Sequence[str]], str | None]
+if TYPE_CHECKING:  # subscripted abc / PEP 604 aliases are not evaluable at runtime on 3.8
+    # (method, url, json body or None, timeout seconds) -> parsed JSON object
+    Transport = Callable[[str, str, Mapping[str, Any] | None, float], dict[str, Any]]
+    # argv -> stdout text, or None when the command is missing or failed
+    Runner = Callable[[Sequence[str]], str | None]
 
 
 class CheckError(RuntimeError):
@@ -517,7 +539,7 @@ def main(
         ap.error("no questions to run")
     smi_path = smi if smi is not None else find_nvidia_smi()
     ollama = Ollama(args.base_url, transport, runner)
-    started = datetime.now(UTC).isoformat(timespec="seconds")
+    started = datetime.now(_UTC).isoformat(timespec="seconds")
     report: dict[str, Any] = {
         "kind": "opsatlas-laptop-check",
         "started_utc": started,
@@ -541,7 +563,7 @@ def main(
         except CheckError as exc:
             report["errors"].append({"model": tag, "error": str(exc)})
             print(f"ERROR {tag}: {exc}", file=sys.stderr)
-    report["finished_utc"] = datetime.now(UTC).isoformat(timespec="seconds")
+    report["finished_utc"] = datetime.now(_UTC).isoformat(timespec="seconds")
     args.out.write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     for run in report["runs"]:
         s = run["summary"]

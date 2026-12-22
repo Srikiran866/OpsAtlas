@@ -167,3 +167,30 @@ never data, contract not secret (same trade-off as the original split, accepted 
 - Guard latency over 315 checks of the golden expected_sql: p50 6.4 ms, p95 18.0 ms, max 63.3 ms (scope
   analysis runs only when a query has a non-COUNT star).
 - Tester tests that turn red as the review predicted: `test_known_gap_star_over_derived_table_of_partial_table_is_refused`.
+
+## Addendum 2026-12-22: CTE column named like its CTE (review test-step3-r2 F5)
+
+Context: the whole-row rule refuses an unqualified column whose name is a table alias in the query
+(`SELECT e FROM employees e` would return every column of the row, hidden ones included). The alias set
+also held CTE references, so `WITH daily_rate AS (SELECT ... AS daily_rate ...) SELECT daily_rate * 90.0
+FROM daily_rate` was refused (`column_not_in_catalog`, no repair) although PostgreSQL resolves the name to
+the column and runs it (SQL-114 attempt 2 in the after-fixes run).
+
+Options: (a) drop CTE references from the alias set used by the whole-row rule; (b) treat a name that
+resolves to a column of a source in scope as a column (scope analysis per column); (c) keep the false
+block. Choice: (a), per table reference (`_base_table_aliases`): an unqualified table reference whose
+name is a CTE is that CTE, because a CTE may not shadow a table name (`CTE_SHADOWS_TABLE`). A CTE's whole
+row holds only the columns its body selects, and those are checked where they stand (a whole-row
+reference or a star over a partly hidden base table inside the body is still refused). A base table
+aliased with a CTE's name (`WITH r AS (...) SELECT r FROM employees AS r`) is still a base-table
+reference and still refused. (b) was rejected: more code on the security path for no extra case PostgreSQL
+accepts that (a) misses.
+
+Consequences: the tester's `test_known_gap_cte_column_named_like_its_cte_is_refused` turns red, as the
+review predicted; inverting it is in the tester's lane.
+
+Evidence (developer, 2026-12-22): 4 approved and 5 refused unit cases, each also run as the persona
+(fin_01 / sre_01) on the database with no guard: the 4 approved run OK, the 5 refused raise 42501, so the
+guard agrees with the privileges on all 9. `eval.step3_guard_fuzz`: injections 25/25, expected_sql false
+blocks 0/102, fuzz attacks blocked 10,521/10,521, benign blocked 0/714, wraps blocked 0 (unchanged).
+tests/integration/test_sql_step3_security.py: 157 passed, 1 failed (the known-gap test above).
