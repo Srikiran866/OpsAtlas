@@ -129,3 +129,37 @@ def test_main_rejects_unknown_model(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         load.main(["--model", "nope"])
     assert "invalid choice" in capsys.readouterr().err
+
+
+class VacConn:
+    def __init__(self, status: Any) -> None:
+        import psycopg
+
+        self.autocommit = False
+        self.calls: list[tuple[str, bool]] = []
+
+        class Info:
+            transaction_status = status
+
+        self.info = Info()
+        self._pq = psycopg.pq
+
+    def execute(self, sql: str) -> None:
+        self.calls.append((sql, self.autocommit))
+
+
+def test_vacuum_analyze_runs_outside_transaction() -> None:
+    import psycopg
+
+    conn = VacConn(psycopg.pq.TransactionStatus.IDLE)
+    load.vacuum_analyze(conn)  # type: ignore[arg-type]
+    assert conn.calls == [("VACUUM (ANALYZE) docs.chunks", True)]
+
+
+def test_vacuum_analyze_refuses_open_transaction() -> None:
+    import psycopg
+
+    conn = VacConn(psycopg.pq.TransactionStatus.INTRANS)
+    with pytest.raises(EmbedError, match="committed connection"):
+        load.vacuum_analyze(conn)  # type: ignore[arg-type]
+    assert conn.calls == [] and conn.autocommit is False

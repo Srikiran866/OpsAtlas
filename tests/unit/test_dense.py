@@ -262,3 +262,32 @@ def test_persona_with_fewer_visible_than_k_returns_what_exists() -> None:
     r, _ = _retriever(conn)
     assert len(r.retrieve("q", "sa_pay_01", 10)) == 1
     assert r.fallbacks == 1
+
+
+def test_store_reloaded_mid_run_raises_instead_of_empty() -> None:
+    """T-017 review F1: after a model reload both scans return 0 rows; re-check coverage and fail."""
+    conn = FakeConn()
+    r, opened = _retriever(conn)
+    assert r.retrieve("q", "sa_pay_01", 2)
+    conn.rows, conn.coverage = [], (0, 10)
+    with pytest.raises(RetrievalError, match=r"0 of 10 chunks visible to sa_pay_01 are embedded with fake-4"):
+        r.retrieve("q", "sa_pay_01", 2)
+    assert conn.closed  # dropped: the next query reconnects and runs the open check again
+    assert sum(c[0] == COVERAGE_SQL for c in conn.calls) == 2
+    assert opened == [SA]
+
+
+def test_short_exact_scan_with_full_coverage_is_not_an_error() -> None:
+    conn = FakeConn(rows=[("c1", "D-1", "S", 0.9)], coverage=(1, 1))
+    r, _ = _retriever(conn)
+    assert len(r.retrieve("q", "sa_pay_01", 5)) == 1
+    assert sum(c[0] == COVERAGE_SQL for c in conn.calls) == 2  # open check + re-check after short exact scan
+
+
+def test_open_connections_visible_by_persona() -> None:
+    conn = FakeConn()
+    r, _ = _retriever(conn)
+    r.retrieve("q", "sa_pay_01", 2)
+    assert list(r._conns) == ["sa_pay_01"] and r._conns["sa_pay_01"] is conn  # type: ignore[comparison-overlap]
+    r.close()
+    assert dict(r._conns) == {}

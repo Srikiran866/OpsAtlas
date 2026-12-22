@@ -132,3 +132,33 @@ def load_embed_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> EmbedConfig:
     """Read the ``embed`` section of the thresholds file."""
     section = _load_section(path, "embed")
     return EmbedConfig(batch_size=_entry_int(section, "batch_size", "embed"))
+
+
+MAX_CANDIDATES = 1000
+
+
+@dataclass(frozen=True)
+class RetrievalConfig:
+    """Hybrid retrieval settings (T-019): RRF constant and candidates fetched per leg."""
+
+    rrf_k: int
+    dense_candidates: int
+    keyword_candidates: int
+
+    def __post_init__(self) -> None:
+        if not 1 <= self.rrf_k <= 10_000:
+            raise ConfigError(f"retrieval.rrf_k must be in 1..10000, got {self.rrf_k}")
+        for name in ("dense_candidates", "keyword_candidates"):
+            v = getattr(self, name)
+            if not 1 <= v <= MAX_CANDIDATES:
+                raise ConfigError(f"retrieval.{name} must be in 1..{MAX_CANDIDATES}, got {v}")
+
+
+def load_retrieval_config(path: Path = DEFAULT_THRESHOLDS_PATH) -> RetrievalConfig:
+    """Read the ``retrieval`` section of the thresholds file."""
+    section = _load_section(path, "retrieval")
+    return RetrievalConfig(
+        rrf_k=_entry_int(section, "rrf_k", "retrieval"),
+        dense_candidates=_entry_int(section, "dense_candidates", "retrieval"),
+        keyword_candidates=_entry_int(section, "keyword_candidates", "retrieval"),
+    )

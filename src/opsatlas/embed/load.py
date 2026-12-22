@@ -10,6 +10,7 @@ the on-disk cache (``opsatlas.embed.cache``) after the first run.
 
 The update runs in one transaction as the table owner (same login as opsatlas.store.loader), with
 the rows locked (``FOR UPDATE``) so a concurrent chunk reload cannot slip in between read and write.
+After the commit it runs ``VACUUM (ANALYZE) docs.chunks`` so plans and HNSW state are reproducible.
 ``--cold`` ignores cached vectors (still refreshes the cache) to measure the real embedding time.
 """
 
@@ -96,6 +97,19 @@ def write_embeddings(
     return updated
 
 
+def vacuum_analyze(conn: psycopg.Connection[Any]) -> None:
+    """``VACUUM (ANALYZE) docs.chunks`` after a committed reload (T-017 review F4).
+
+    A reload rewrites every row (841 dead tuples and dead HNSW entries until autovacuum), so
+    planner statistics and graph state would otherwise depend on autovacuum timing. VACUUM cannot
+    run inside a transaction block, so this switches the connection to autocommit.
+    """
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE:
+        raise EmbedError("vacuum_analyze needs a committed connection (no open transaction)")
+    conn.autocommit = True
+    conn.execute("VACUUM (ANALYZE) docs.chunks")
+
+
 def token_report(
     chunks: Sequence[StoredChunk], count: Callable[[str], int], max_tokens: int, top: int = 5
 ) -> TokenReport:
@@ -152,6 +166,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             vectors, embed_s = embed_chunks(cached, chunks)
             updated = write_embeddings(conn, spec.key, [c.chunk_id for c in chunks], vectors)
             conn.commit()
+            t1 = time.perf_counter()
+            vacuum_analyze(conn)
+            vacuum_s = time.perf_counter() - t1
         tokens = token_report(chunks, model.token_count, spec.max_tokens)
     except (ConfigError, LoaderError, EmbedError, psycopg.Error) as exc:
         print(f"error: {exc}", file=sys.stderr)
@@ -168,6 +185,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "cache_misses": cached.stats.misses,
         "model_load_s": round(load_s, 3),
         "embed_s": round(embed_s, 3),
+        "vacuum_analyze_s": round(vacuum_s, 3),
         "peak_rss_mb": round(peak_rss_mb(), 1),
         "tokens": asdict(tokens),
     }

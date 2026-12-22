@@ -149,3 +149,52 @@ docker:
     provisional: true
     rationale: half the container limit, the usual 50% rule; it only shifts index-vs-seqscan costing.
     evidence: null
+
+retrieval:
+  rrf_k:
+    value: 60
+    unit: RRF constant k in score = sum 1 / (k + rank), rank 1-based (opsatlas.retrieval.hybrid)
+    provisional: true
+    rationale: >
+      the published default (Cormack, Clarke, Buettcher 2009, chosen there on TREC data and widely
+      reused); larger k flattens the rank curve so agreement between legs matters more than one leg's
+      top rank. T-019 developer smoke sweep (arctic-embed-s, eval/run.run_eval in-process on the 205 docs+cross+adversarial
+      items, no report written, 2026-12-22; one run each, deterministic): rrf_k/dense/keyword ->
+      recall@5, section_recall@5, mrr@10: 60/20/20 0.961 0.915 0.852; 60/50/50 0.969 0.922 0.851;
+      60/100/100 0.969 0.922 0.851; 60/50/20 0.953 0.907 0.849; 60/20/50 0.969 0.915 0.852;
+      10/50/50 0.969 0.922 0.840; 30/50/50 0.969 0.930 0.852; 120/50/50 0.961 0.915 0.852; 0 leaks in all.
+      Dense-only arctic for reference 0.922 0.907 0.833. One item = 0.0078 of recall@5, so every
+      difference above is 0-2 items: noise-level, and measured on the eval set itself (tuning risk). rrf_k 10..60 is flat within 1 item, 120 loses 1; so 60 is kept as the
+      literature value, not tuned. The tester's paired bootstrap (T-019 report) is the evidence for G2.
+    evidence: null
+  dense_candidates:
+    value: 50
+    unit: chunks fetched by the dense leg before fusion (must be <= store.hnsw_ef_search)
+    provisional: true
+    rationale: >
+      a chunk deep in both lists can outrank a chunk at rank 1 of one list (2/(60+30) > 1/(60+1)), so
+      each leg must return more than the k=10 the harness asks for. T-019 developer smoke sweep (arctic-embed-s, eval/run.run_eval in-process on the 205 docs+cross+adversarial
+      items, no report written, 2026-12-22; one run each, deterministic): rrf_k/dense/keyword ->
+      recall@5, section_recall@5, mrr@10: 60/20/20 0.961 0.915 0.852; 60/50/50 0.969 0.922 0.851;
+      60/100/100 0.969 0.922 0.851; 60/50/20 0.953 0.907 0.849; 60/20/50 0.969 0.915 0.852;
+      10/50/50 0.969 0.922 0.840; 30/50/50 0.969 0.930 0.852; 120/50/50 0.961 0.915 0.852; 0 leaks in all.
+      Dense-only arctic for reference 0.922 0.907 0.833. One item = 0.0078 of recall@5, so every
+      difference above is 0-2 items: noise-level, and measured on the eval set itself (tuning risk). 50 is the smallest depth
+      on the plateau (50 == 100 on every metric; 20 loses 1 code item). It stays below
+      store.hnsw_ef_search (100), which the retriever enforces. Cost: hybrid p95 31.8 ms at 50 vs
+      37.9 ms at 100 (same run).
+    evidence: null
+  keyword_candidates:
+    value: 50
+    unit: chunks fetched by the keyword (FTS) leg before fusion
+    provisional: true
+    rationale: >
+      same reasoning and sweep as dense_candidates; the keyword leg is the more depth-sensitive one
+      (keyword 20 with dense 50 loses 2 recall@5 items and 2 paraphrase_only items vs 50/50). T-019 developer smoke sweep (arctic-embed-s, eval/run.run_eval in-process on the 205 docs+cross+adversarial
+      items, no report written, 2026-12-22; one run each, deterministic): rrf_k/dense/keyword ->
+      recall@5, section_recall@5, mrr@10: 60/20/20 0.961 0.915 0.852; 60/50/50 0.969 0.922 0.851;
+      60/100/100 0.969 0.922 0.851; 60/50/20 0.953 0.907 0.849; 60/20/50 0.969 0.915 0.852;
+      10/50/50 0.969 0.922 0.840; 30/50/50 0.969 0.930 0.852; 120/50/50 0.961 0.915 0.852; 0 leaks in all.
+      Dense-only arctic for reference 0.922 0.907 0.833. One item = 0.0078 of recall@5, so every
+      difference above is 0-2 items: noise-level, and measured on the eval set itself (tuning risk).
+    evidence: null
