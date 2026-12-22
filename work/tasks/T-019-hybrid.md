@@ -3,7 +3,7 @@ id: T-019
 title: "Retrieval version B: hybrid (keyword + dense, RRF)"
 owner: developer
 step: 2
-status: review
+status: done
 depends_on: [T-017]
 needs_approval: [APR-006]
 review_round: 0

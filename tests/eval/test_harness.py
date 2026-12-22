@@ -250,3 +250,21 @@ def test_ci_subset_recorded_and_under_budget() -> None:
     rep = R.run_eval(rec["calibrated_with_system"], rec["datasets"], subset="ci")
     assert rep["items"]["total"] == rec["size"]
     assert time.perf_counter() - t0 < rec["budget_s"]
+
+
+def test_runtime_records_fallback_counter(reports) -> None:
+    # T-017 review F3: the report carries the dense fallback counter; None for systems without one.
+    for rep in reports.values():
+        assert "fallbacks" in rep["runtime"] and "retriever_queries" in rep["runtime"]
+        assert rep["runtime"]["fallbacks"] is None
+    assert "fallbacks / queries" in R.to_markdown(reports["oracle"])
+
+
+def test_hybrid_compare_paired_and_mcnemar() -> None:
+    from eval.hybrid_compare import mcnemar_exact, paired
+
+    assert mcnemar_exact(0, 3) == 0.25 and mcnemar_exact(7, 1) == 0.0703 and mcnemar_exact(0, 0) == 1.0
+    e = paired([0.0] * 10, "x")
+    assert e["diff_mean"] == 0.0 and e["ci95"] == [0.0, 0.0] and not e["excludes_0"]
+    e = paired([1.0] * 5 + [0.0] * 15, "y")
+    assert e["excludes_0"] and e["ci95"][0] > 0

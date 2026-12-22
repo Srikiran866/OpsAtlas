@@ -212,6 +212,9 @@ def run_eval(system: str, datasets: list[str], subset: str | None = None, with_p
                            "mean": _r(sum(lat) / len(lat) if lat else None), "n": len(lat)},
             "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1),
             "loop_s": round(loop_s, 4),
+            # T-017 review F3: how often the dense exact-scan fallback fired (None if the system has no such counter).
+            "fallbacks": getattr(retriever, "fallbacks", None),
+            "retriever_queries": getattr(retriever, "queries", None),
             "wall_s_since_start": round(time.perf_counter() - _T_START, 4),
         },
     }
@@ -249,7 +252,8 @@ def to_markdown(rep: dict[str, Any]) -> str:
         if k in m:
             L.append(f"| {k} | {_fmt_ci(m[k])} |")
     L += [f"| latency p50 / p95 (ms) | {rt['latency_ms']['p50']} / {rt['latency_ms']['p95']} |",
-          f"| peak RSS (MB, whole process) | {rt['peak_rss_mb']} |", ""]
+          f"| peak RSS (MB, whole process) | {rt['peak_rss_mb']} |",
+          f"| dense exact-scan fallbacks / queries | {rt.get('fallbacks')} / {rt.get('retriever_queries')} |", ""]
     if rep["reference"]:
         L += ["## Reference values for this system", "", "```json", json.dumps(rep["reference"], indent=2), "```", ""]
     if rep["leaks"]:

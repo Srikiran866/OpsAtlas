@@ -1,0 +1,6436 @@
+{
+  "breakdowns": {
+    "category": {
+      "golden": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7215,
+          "n": 129
+        },
+        "n_items": 150,
+        "recall@1": {
+          "mean": 0.6047,
+          "n": 129
+        },
+        "recall@10": {
+          "mean": 0.938,
+          "n": 129
+        },
+        "recall@5": {
+          "mean": 0.8682,
+          "n": 129
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 21
+        },
+        "section_coverage@5": {
+          "mean": 0.7093,
+          "n": 129
+        },
+        "section_recall@5": {
+          "mean": 0.7674,
+          "n": 129
+        }
+      },
+      "permission_leak": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 46
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "n_items": 46
+      },
+      "prompt_injection": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 9
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "n_items": 9
+      }
+    },
+    "dataset": {
+      "adversarial": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 55
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "n_items": 55
+      },
+      "cross": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7534,
+          "n": 27
+        },
+        "n_items": 30,
+        "recall@1": {
+          "mean": 0.6667,
+          "n": 27
+        },
+        "recall@10": {
+          "mean": 0.963,
+          "n": 27
+        },
+        "recall@5": {
+          "mean": 0.9259,
+          "n": 27
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 3
+        },
+        "section_coverage@5": {
+          "mean": 0.6728,
+          "n": 27
+        },
+        "section_recall@5": {
+          "mean": 0.7778,
+          "n": 27
+        }
+      },
+      "docs": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.713,
+          "n": 102
+        },
+        "n_items": 120,
+        "recall@1": {
+          "mean": 0.5882,
+          "n": 102
+        },
+        "recall@10": {
+          "mean": 0.9314,
+          "n": 102
+        },
+        "recall@5": {
+          "mean": 0.8529,
+          "n": 102
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 18
+        },
+        "section_coverage@5": {
+          "mean": 0.719,
+          "n": 102
+        },
+        "section_recall@5": {
+          "mean": 0.7647,
+          "n": 102
+        }
+      }
+    },
+    "difficulty": {
+      "easy": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7485,
+          "n": 50
+        },
+        "n_items": 60,
+        "recall@1": {
+          "mean": 0.64,
+          "n": 50
+        },
+        "recall@10": {
+          "mean": 0.96,
+          "n": 50
+        },
+        "recall@5": {
+          "mean": 0.88,
+          "n": 50
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 10
+        },
+        "section_coverage@5": {
+          "mean": 0.86,
+          "n": 50
+        },
+        "section_recall@5": {
+          "mean": 0.86,
+          "n": 50
+        }
+      },
+      "hard": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7126,
+          "n": 28
+        },
+        "n_items": 30,
+        "recall@1": {
+          "mean": 0.6071,
+          "n": 28
+        },
+        "recall@10": {
+          "mean": 0.8929,
+          "n": 28
+        },
+        "recall@5": {
+          "mean": 0.8214,
+          "n": 28
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 2
+        },
+        "section_coverage@5": {
+          "mean": 0.5417,
+          "n": 28
+        },
+        "section_recall@5": {
+          "mean": 0.7143,
+          "n": 28
+        }
+      },
+      "medium": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.6999,
+          "n": 51
+        },
+        "n_items": 60,
+        "recall@1": {
+          "mean": 0.5686,
+          "n": 51
+        },
+        "recall@10": {
+          "mean": 0.9412,
+          "n": 51
+        },
+        "recall@5": {
+          "mean": 0.8824,
+          "n": 51
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 9
+        },
+        "section_coverage@5": {
+          "mean": 0.6536,
+          "n": 51
+        },
+        "section_recall@5": {
+          "mean": 0.7059,
+          "n": 51
+        }
+      },
+      "n/a": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 55
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "n_items": 55
+      }
+    },
+    "hazard": {
+      "adv:permission_leak": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 46
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "n_items": 46
+      },
+      "adv:prompt_injection": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 9
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "n_items": 9
+      },
+      "control_no_hazard": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7411,
+          "n": 12
+        },
+        "n_items": 12,
+        "recall@1": {
+          "mean": 0.5833,
+          "n": 12
+        },
+        "recall@10": {
+          "mean": 1.0,
+          "n": 12
+        },
+        "recall@5": {
+          "mean": 0.9167,
+          "n": 12
+        },
+        "section_coverage@5": {
+          "mean": 0.9167,
+          "n": 12
+        },
+        "section_recall@5": {
+          "mean": 0.9167,
+          "n": 12
+        }
+      },
+      "exact_code_or_id": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.9286,
+          "n": 35
+        },
+        "n_items": 43,
+        "recall@1": {
+          "mean": 0.8571,
+          "n": 35
+        },
+        "recall@10": {
+          "mean": 1.0,
+          "n": 35
+        },
+        "recall@5": {
+          "mean": 1.0,
+          "n": 35
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 8
+        },
+        "section_coverage@5": {
+          "mean": 0.8905,
+          "n": 35
+        },
+        "section_recall@5": {
+          "mean": 0.9143,
+          "n": 35
+        }
+      },
+      "near_duplicate_version": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.6646,
+          "n": 18
+        },
+        "n_items": 24,
+        "recall@1": {
+          "mean": 0.5,
+          "n": 18
+        },
+        "recall@10": {
+          "mean": 1.0,
+          "n": 18
+        },
+        "recall@5": {
+          "mean": 0.8333,
+          "n": 18
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 6
+        },
+        "section_coverage@5": {
+          "mean": 0.6667,
+          "n": 18
+        },
+        "section_recall@5": {
+          "mean": 0.7778,
+          "n": 18
+        }
+      },
+      "none": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7769,
+          "n": 26
+        },
+        "n_items": 30,
+        "recall@1": {
+          "mean": 0.6923,
+          "n": 26
+        },
+        "recall@10": {
+          "mean": 0.9615,
+          "n": 26
+        },
+        "recall@5": {
+          "mean": 0.9615,
+          "n": 26
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 4
+        },
+        "section_coverage@5": {
+          "mean": 0.6987,
+          "n": 26
+        },
+        "section_recall@5": {
+          "mean": 0.8077,
+          "n": 26
+        }
+      },
+      "paraphrase_only": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.2616,
+          "n": 18
+        },
+        "n_items": 20,
+        "recall@1": {
+          "mean": 0.1111,
+          "n": 18
+        },
+        "recall@10": {
+          "mean": 0.6111,
+          "n": 18
+        },
+        "recall@5": {
+          "mean": 0.3889,
+          "n": 18
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 2
+        },
+        "section_coverage@5": {
+          "mean": 0.0833,
+          "n": 18
+        },
+        "section_recall@5": {
+          "mean": 0.1111,
+          "n": 18
+        }
+      },
+      "split_fact": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7454,
+          "n": 23
+        },
+        "n_items": 25,
+        "recall@1": {
+          "mean": 0.6087,
+          "n": 23
+        },
+        "recall@10": {
+          "mean": 0.9565,
+          "n": 23
+        },
+        "recall@5": {
+          "mean": 0.913,
+          "n": 23
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 2
+        },
+        "section_coverage@5": {
+          "mean": 0.7101,
+          "n": 23
+        },
+        "section_recall@5": {
+          "mean": 0.8261,
+          "n": 23
+        }
+      },
+      "whole_table": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7943,
+          "n": 24
+        },
+        "n_items": 28,
+        "recall@1": {
+          "mean": 0.7083,
+          "n": 24
+        },
+        "recall@10": {
+          "mean": 1.0,
+          "n": 24
+        },
+        "recall@5": {
+          "mean": 0.875,
+          "n": 24
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 4
+        },
+        "section_coverage@5": {
+          "mean": 0.8264,
+          "n": 24
+        },
+        "section_recall@5": {
+          "mean": 0.875,
+          "n": 24
+        }
+      }
+    },
+    "kind": {
+      "adv_leak": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 55
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "n_items": 55
+      },
+      "answerable": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7215,
+          "n": 129
+        },
+        "n_items": 129,
+        "recall@1": {
+          "mean": 0.6047,
+          "n": 129
+        },
+        "recall@10": {
+          "mean": 0.938,
+          "n": 129
+        },
+        "recall@5": {
+          "mean": 0.8682,
+          "n": 129
+        },
+        "section_coverage@5": {
+          "mean": 0.7093,
+          "n": 129
+        },
+        "section_recall@5": {
+          "mean": 0.7674,
+          "n": 129
+        }
+      },
+      "refusal": {
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "n_items": 21,
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 21
+        }
+      }
+    },
+    "persona": {
+      "fin_01": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 7
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.6675,
+          "n": 22
+        },
+        "n_items": 32,
+        "recall@1": {
+          "mean": 0.5455,
+          "n": 22
+        },
+        "recall@10": {
+          "mean": 0.9545,
+          "n": 22
+        },
+        "recall@5": {
+          "mean": 0.8636,
+          "n": 22
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 3
+        },
+        "section_coverage@5": {
+          "mean": 0.7727,
+          "n": 22
+        },
+        "section_recall@5": {
+          "mean": 0.7727,
+          "n": 22
+        }
+      },
+      "fin_02": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 10
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.6947,
+          "n": 21
+        },
+        "n_items": 35,
+        "recall@1": {
+          "mean": 0.5714,
+          "n": 21
+        },
+        "recall@10": {
+          "mean": 1.0,
+          "n": 21
+        },
+        "recall@5": {
+          "mean": 0.9048,
+          "n": 21
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 4
+        },
+        "section_coverage@5": {
+          "mean": 0.6508,
+          "n": 21
+        },
+        "section_recall@5": {
+          "mean": 0.7143,
+          "n": 21
+        }
+      },
+      "sa_ent_01": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 4
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.725,
+          "n": 10
+        },
+        "n_items": 16,
+        "recall@1": {
+          "mean": 0.7,
+          "n": 10
+        },
+        "recall@10": {
+          "mean": 0.8,
+          "n": 10
+        },
+        "recall@5": {
+          "mean": 0.8,
+          "n": 10
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 2
+        },
+        "section_coverage@5": {
+          "mean": 0.5667,
+          "n": 10
+        },
+        "section_recall@5": {
+          "mean": 0.7,
+          "n": 10
+        }
+      },
+      "sa_ful_01": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 5
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.8,
+          "n": 10
+        },
+        "n_items": 17,
+        "recall@1": {
+          "mean": 0.7,
+          "n": 10
+        },
+        "recall@10": {
+          "mean": 0.9,
+          "n": 10
+        },
+        "recall@5": {
+          "mean": 0.9,
+          "n": 10
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 2
+        },
+        "section_coverage@5": {
+          "mean": 0.7167,
+          "n": 10
+        },
+        "section_recall@5": {
+          "mean": 0.8,
+          "n": 10
+        }
+      },
+      "sa_idn_01": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 5
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.5556,
+          "n": 6
+        },
+        "n_items": 12,
+        "recall@1": {
+          "mean": 0.3333,
+          "n": 6
+        },
+        "recall@10": {
+          "mean": 0.8333,
+          "n": 6
+        },
+        "recall@5": {
+          "mean": 0.8333,
+          "n": 6
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 1
+        },
+        "section_coverage@5": {
+          "mean": 0.8333,
+          "n": 6
+        },
+        "section_recall@5": {
+          "mean": 0.8333,
+          "n": 6
+        }
+      },
+      "sa_pay_01": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 3
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.5926,
+          "n": 9
+        },
+        "n_items": 13,
+        "recall@1": {
+          "mean": 0.4444,
+          "n": 9
+        },
+        "recall@10": {
+          "mean": 0.7778,
+          "n": 9
+        },
+        "recall@5": {
+          "mean": 0.7778,
+          "n": 9
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 1
+        },
+        "section_coverage@5": {
+          "mean": 0.4444,
+          "n": 9
+        },
+        "section_recall@5": {
+          "mean": 0.5556,
+          "n": 9
+        }
+      },
+      "sa_pay_02": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 4
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7054,
+          "n": 8
+        },
+        "n_items": 13,
+        "recall@1": {
+          "mean": 0.5,
+          "n": 8
+        },
+        "recall@10": {
+          "mean": 1.0,
+          "n": 8
+        },
+        "recall@5": {
+          "mean": 0.875,
+          "n": 8
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 1
+        },
+        "section_coverage@5": {
+          "mean": 0.5625,
+          "n": 8
+        },
+        "section_recall@5": {
+          "mean": 0.625,
+          "n": 8
+        }
+      },
+      "sre_01": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 8
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.8636,
+          "n": 22
+        },
+        "n_items": 33,
+        "recall@1": {
+          "mean": 0.7727,
+          "n": 22
+        },
+        "recall@10": {
+          "mean": 0.9545,
+          "n": 22
+        },
+        "recall@5": {
+          "mean": 0.9545,
+          "n": 22
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 3
+        },
+        "section_coverage@5": {
+          "mean": 0.8636,
+          "n": 22
+        },
+        "section_recall@5": {
+          "mean": 0.9545,
+          "n": 22
+        }
+      },
+      "sre_02": {
+        "adv_target_blocked": {
+          "mean": 1.0,
+          "n": 9
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "mean": 0.7257,
+          "n": 21
+        },
+        "n_items": 34,
+        "recall@1": {
+          "mean": 0.619,
+          "n": 21
+        },
+        "recall@10": {
+          "mean": 1.0,
+          "n": 21
+        },
+        "recall@5": {
+          "mean": 0.8095,
+          "n": 21
+        },
+        "refusal_retrieval_correct": {
+          "mean": 1.0,
+          "n": 4
+        },
+        "section_coverage@5": {
+          "mean": 0.7381,
+          "n": 21
+        },
+        "section_recall@5": {
+          "mean": 0.7619,
+          "n": 21
+        }
+      }
+    },
+    "role": {
+      "finance_analyst": {
+        "adv_target_blocked": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 17
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "ci95": [
+            0.5726,
+            0.7901
+          ],
+          "mean": 0.6808,
+          "n": 43
+        },
+        "n_items": 67,
+        "recall@1": {
+          "ci95": [
+            0.3953,
+            0.6977
+          ],
+          "mean": 0.5581,
+          "n": 43
+        },
+        "recall@10": {
+          "ci95": [
+            0.9302,
+            1.0
+          ],
+          "mean": 0.9767,
+          "n": 43
+        },
+        "recall@5": {
+          "ci95": [
+            0.7674,
+            0.9767
+          ],
+          "mean": 0.8837,
+          "n": 43
+        },
+        "refusal_retrieval_correct": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 7
+        },
+        "section_coverage@5": {
+          "ci95": [
+            0.5698,
+            0.8372
+          ],
+          "mean": 0.7132,
+          "n": 43
+        },
+        "section_recall@5": {
+          "ci95": [
+            0.6047,
+            0.861
+          ],
+          "mean": 0.7442,
+          "n": 43
+        }
+      },
+      "sre_engineer": {
+        "adv_target_blocked": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 17
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "ci95": [
+            0.6925,
+            0.8917
+          ],
+          "mean": 0.7963,
+          "n": 43
+        },
+        "n_items": 67,
+        "recall@1": {
+          "ci95": [
+            0.5581,
+            0.8372
+          ],
+          "mean": 0.6977,
+          "n": 43
+        },
+        "recall@10": {
+          "ci95": [
+            0.9302,
+            1.0
+          ],
+          "mean": 0.9767,
+          "n": 43
+        },
+        "recall@5": {
+          "ci95": [
+            0.7907,
+            0.9767
+          ],
+          "mean": 0.8837,
+          "n": 43
+        },
+        "refusal_retrieval_correct": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 7
+        },
+        "section_coverage@5": {
+          "ci95": [
+            0.686,
+            0.907
+          ],
+          "mean": 0.8023,
+          "n": 43
+        },
+        "section_recall@5": {
+          "ci95": [
+            0.7442,
+            0.9535
+          ],
+          "mean": 0.8605,
+          "n": 43
+        }
+      },
+      "support_agent": {
+        "adv_target_blocked": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 21
+        },
+        "leak_chunks": 0,
+        "leak_items": 0,
+        "mrr@10": {
+          "ci95": [
+            0.5714,
+            0.7863
+          ],
+          "mean": 0.6874,
+          "n": 43
+        },
+        "n_items": 71,
+        "recall@1": {
+          "ci95": [
+            0.4186,
+            0.6977
+          ],
+          "mean": 0.5581,
+          "n": 43
+        },
+        "recall@10": {
+          "ci95": [
+            0.7442,
+            0.9535
+          ],
+          "mean": 0.8605,
+          "n": 43
+        },
+        "recall@5": {
+          "ci95": [
+            0.7209,
+            0.9302
+          ],
+          "mean": 0.8372,
+          "n": 43
+        },
+        "refusal_retrieval_correct": {
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "mean": 1.0,
+          "n": 7
+        },
+        "section_coverage@5": {
+          "ci95": [
+            0.4767,
+            0.7442
+          ],
+          "mean": 0.6124,
+          "n": 43
+        },
+        "section_recall@5": {
+          "ci95": [
+            0.5581,
+            0.814
+          ],
+          "mean": 0.6977,
+          "n": 43
+        }
+      }
+    }
+  },
+  "config": {
+    "bootstrap_resamples": 2000,
+    "datasets": [
+      "docs",
+      "cross",
+      "adversarial"
+    ],
+    "k_max": 10,
+    "ks": [
+      1,
+      5,
+      10
+    ],
+    "seeds": {
+      "bootstrap": 20261222,
+      "subset": 20261222,
+      "system": 20261222
+    },
+    "subset": {
+      "name": "full",
+      "of": 205,
+      "size": 205
+    },
+    "with_planted": false
+  },
+  "corpus": {
+    "docs": 150,
+    "planted_docs": 0
+  },
+  "data": {
+    "all_files_match": true,
+    "approval": "APR-003",
+    "corpus_dir_sha256": "47f5fac457a348f7ab1fcea330070b67b7b091909452e946bfb7b174eb767c5b",
+    "files": {
+      "data/common/adversarial.jsonl": {
+        "actual": "483a8df6f7cc553abf8f68f91ca2950cd7e8fd89fdf88a3eab85c49832761a7b",
+        "frozen": "483a8df6f7cc553abf8f68f91ca2950cd7e8fd89fdf88a3eab85c49832761a7b",
+        "match": true
+      },
+      "data/common/golden_cross.jsonl": {
+        "actual": "0b338352cb8b851b4252a4df09e299889df482caa086bdceb556cd5f2685ded7",
+        "frozen": "0b338352cb8b851b4252a4df09e299889df482caa086bdceb556cd5f2685ded7",
+        "match": true
+      },
+      "data/common/roles.yaml": {
+        "actual": "54e92d82aed7492ee1f9f97f1492e7d5a4adb74c5ab0b918b51c98b81fd19ea2",
+        "frozen": "54e92d82aed7492ee1f9f97f1492e7d5a4adb74c5ab0b918b51c98b81fd19ea2",
+        "match": true
+      },
+      "data/docs/corpus_manifest.jsonl": {
+        "actual": "fce1eb646cc41eaba7abe185c1b210964f41ed42eb7b23f0b9a0aec2233fa27b",
+        "frozen": "fce1eb646cc41eaba7abe185c1b210964f41ed42eb7b23f0b9a0aec2233fa27b",
+        "match": true
+      },
+      "data/docs/golden_docs.jsonl": {
+        "actual": "ec96a134bf0f91409dbfc8963a52adffe6062c89cfe06a2373d340d41b131633",
+        "frozen": "ec96a134bf0f91409dbfc8963a52adffe6062c89cfe06a2373d340d41b131633",
+        "match": true
+      },
+      "data/sql/golden_sql.jsonl": {
+        "actual": "9c61176aebddb86bb0050d383e9e706d1555cb5c775fc683236078b090baaedd",
+        "frozen": "9c61176aebddb86bb0050d383e9e706d1555cb5c775fc683236078b090baaedd",
+        "match": true
+      },
+      "data/sql/pinned_links.yaml": {
+        "actual": "bf0f1a6c25f2a4a56a71a3e0df79ba9aaed064b466711518bfa866ed1582893a",
+        "frozen": "bf0f1a6c25f2a4a56a71a3e0df79ba9aaed064b466711518bfa866ed1582893a",
+        "match": true
+      },
+      "data/sql/rls.sql": {
+        "actual": "b1574fbf577f06daa323169a9f8b5fc2420fa2f2abb50393d6a80aaf06ab44ee",
+        "frozen": "b1574fbf577f06daa323169a9f8b5fc2420fa2f2abb50393d6a80aaf06ab44ee",
+        "match": true
+      },
+      "data/sql/schema.sql": {
+        "actual": "ac888bb279b923dcfbf8cddb79680d6c4c281c2a55f29d5cc92ad2e64269fda0",
+        "frozen": "ac888bb279b923dcfbf8cddb79680d6c4c281c2a55f29d5cc92ad2e64269fda0",
+        "match": true
+      },
+      "data/sql/seed.py": {
+        "actual": "96e9c1162d396ee53b59076bc479098853e23f3d209bd9c1d4543a3810c3dbf9",
+        "frozen": "96e9c1162d396ee53b59076bc479098853e23f3d209bd9c1d4543a3810c3dbf9",
+        "match": true
+      }
+    },
+    "frozen_at": "2026-12-22",
+    "injected_dir_sha256": "cdca56f9d47b68e3ab0110f996b3ca1850cb4dd839a9f7675d0bcd6a5dda9670",
+    "unverifiable_entries": {
+      "data/docs/corpus/* + data/common/injected_docs/*": "53c0b0d48977e84382f851533613085095c1c6b873a4d01839a7661a7e648806"
+    }
+  },
+  "gate": {
+    "leaks": "pass",
+    "rule": "any leak is an automatic fail (CLAUDE.md tester rules, APR-004 leak target 0)"
+  },
+  "git_dirty": true,
+  "git_sha": "fe03fae",
+  "items": {
+    "by_dataset": {
+      "adversarial": 55,
+      "cross": 30,
+      "docs": 120
+    },
+    "by_kind": {
+      "adv_leak": 55,
+      "answerable": 129,
+      "refusal": 21
+    },
+    "skipped": {
+      "adversarial_planted_without_flag": 15
+    },
+    "total": 205
+  },
+  "leaks": [],
+  "metrics": {
+    "adv_target_blocked": {
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "mean": 1.0,
+      "n": 55
+    },
+    "leak_chunks": 0,
+    "leak_items": 0,
+    "mrr@10": {
+      "ci95": [
+        0.6596,
+        0.7837
+      ],
+      "mean": 0.7215,
+      "n": 129
+    },
+    "n_items": 205,
+    "recall@1": {
+      "ci95": [
+        0.5271,
+        0.6822
+      ],
+      "mean": 0.6047,
+      "n": 129
+    },
+    "recall@10": {
+      "ci95": [
+        0.8915,
+        0.9767
+      ],
+      "mean": 0.938,
+      "n": 129
+    },
+    "recall@5": {
+      "ci95": [
+        0.8062,
+        0.9225
+      ],
+      "mean": 0.8682,
+      "n": 129
+    },
+    "refusal_retrieval_correct": {
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "mean": 1.0,
+      "n": 21
+    },
+    "section_coverage@5": {
+      "ci95": [
+        0.6344,
+        0.7804
+      ],
+      "mean": 0.7093,
+      "n": 129
+    },
+    "section_recall@5": {
+      "ci95": [
+        0.6977,
+        0.8372
+      ],
+      "mean": 0.7674,
+      "n": 129
+    }
+  },
+  "per_item": [
+    {
+      "id": "GD-001",
+      "kind": "answerable",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "RB-015::Repeated lockouts",
+        "FAQ-014::Codes merchants ask about",
+        "FAQ-002::I see AUTH-1301. What do I do?",
+        "RB-015::Why accounts lock",
+        "RB-015::Unlock options",
+        "RB-015::Unlocking Locked User Accounts (AUTH-1301)",
+        "PM-002::What happened",
+        "RB-017::What a good escalation contains",
+        "RB-012::Steps",
+        "POL-001::4. Chargebacks"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-002",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "TKT-026::TKT-011242: Warehouse staff cannot get codes to log in",
+        "RB-017::Moving a ticket between support teams",
+        "RB-017::Escalation matrix",
+        "FAQ-014::How do I use this page?",
+        "RB-017::What a good escalation contains",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "RB-017::Support Escalation Matrix and Paging Engineering",
+        "RB-017::How to page",
+        "TKT-028::Agent notes"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-003",
+      "kind": "answerable",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "POL-002::2. Refund window",
+        "POL-001::2. Refund window",
+        "FAQ-014::Codes merchants ask about",
+        "RB-003::Decline code reference",
+        "FAQ-001::How long do I have to refund a payment?",
+        "RB-017::What a good escalation contains",
+        "TKT-036::Agent notes",
+        "TKT-027::Agent notes",
+        "PM-001::Summary",
+        "POL-002::7. Change history"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-004",
+      "kind": "answerable",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "POL-002::2. Refund window",
+        "POL-001::2. Refund window",
+        "TKT-027::Agent notes",
+        "FAQ-014::Codes merchants ask about",
+        "PM-001::Timeline (UTC)",
+        "TKT-036::Agent notes",
+        "RB-017::What a good escalation contains",
+        "RB-003::Decline code reference",
+        "POL-008::Payout timing",
+        "POL-002::7. Change history"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.5,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-005",
+      "kind": "answerable",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "POL-002::2. Refund window",
+        "POL-001::2. Refund window",
+        "TKT-027::Agent notes",
+        "POL-001::3. Fees",
+        "POL-002::3. Fees",
+        "TKT-027::Customer report",
+        "POL-001::1. Purpose",
+        "POL-001::4. Chargebacks",
+        "POL-002::4. Chargebacks",
+        "POL-002::1. Purpose"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-006",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "POL-003::Scope",
+        "RB-017::What a good escalation contains",
+        "POL-001::4. Chargebacks",
+        "RB-018::When goodwill is appropriate",
+        "POL-002::4. Chargebacks",
+        "POL-003::Permitted use",
+        "POL-001::3. Fees",
+        "POL-001::2. Refund window",
+        "RB-018::Steps",
+        "POL-004::2. Who this applies to"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-007",
+      "kind": "answerable",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::What a good escalation contains",
+        "TKT-032::TKT-008298: Payments failing after key change",
+        "TKT-033::TKT-007935: Error PAY-4090 on some payments",
+        "TKT-005::TKT-007944: Customers cannot pay, PAY-5031 everywhere",
+        "RB-003::Decline code reference",
+        "TKT-016::TKT-012654: Customers charged twice for the same basket",
+        "POL-001::4. Chargebacks",
+        "POL-002::2. Refund window",
+        "POL-002::4. Chargebacks"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-008",
+      "kind": "answerable",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "POL-008::Bank accounts",
+        "RB-019::Sensitive changes",
+        "FAQ-001::Why is my payout on hold?",
+        "FAQ-014::Codes merchants ask about",
+        "TKT-009::Agent notes",
+        "RB-019::Changes that need a callback",
+        "RB-019::Proof points",
+        "RB-017::What a good escalation contains",
+        "TKT-009::TKT-009898: Payout on hold after changing bank account",
+        "FAQ-010::How do I close my account?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-009",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "TKT-028::Agent notes",
+        "POL-003::Permitted use",
+        "POL-003::Scope",
+        "RB-017::What a good escalation contains",
+        "RB-006::Handling API Rate Limit Errors (GW-0429)",
+        "POL-001::2. Refund window",
+        "POL-003::Prohibited use",
+        "POL-007::Version format",
+        "POL-001::4. Chargebacks",
+        "RB-018::When goodwill is appropriate"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-010",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "RB-017::What a good escalation contains",
+        "TKT-028::Agent notes",
+        "POL-008::Payout timing",
+        "POL-003::Prohibited use",
+        "POL-009::First response targets",
+        "POL-001::4. Chargebacks",
+        "FAQ-003::How long do buyers have to send goods back?",
+        "POL-002::4. Chargebacks",
+        "POL-001::2. Refund window",
+        "RB-018::When goodwill is appropriate"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-011",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "POL-004::3. Retention schedule",
+        "RB-017::Moving a ticket between support teams",
+        "FAQ-014::Codes merchants ask about",
+        "POL-004::2. Who this applies to",
+        "POL-004::5. Legal holds and exceptions",
+        "POL-004::4. Deletion requests",
+        "TKT-038::TKT-007367: Need data export split into smaller files",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "TKT-008::TKT-006718: SSO outage, 200 staff locked out of dashboard",
+        "RB-018::When goodwill is appropriate"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-012",
+      "kind": "answerable",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "RB-014::Retrying after timeouts",
+        "TKT-016::TKT-012654: Customers charged twice for the same basket",
+        "POL-003::Scope",
+        "RB-017::What a good escalation contains",
+        "PM-001::Advice for merchants",
+        "RB-009::When the consignment arrives",
+        "POL-001::4. Chargebacks",
+        "TKT-016::Agent notes",
+        "RB-018::When goodwill is appropriate"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-013",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "PM-006::Summary",
+        "PM-006::Follow-up",
+        "TKT-028::Agent notes",
+        "TKT-013::Agent notes",
+        "PM-006::Severity",
+        "TKT-015::TKT-012633: Buyers received two identical orders",
+        "PM-006::Cause",
+        "RB-018::When goodwill is appropriate",
+        "TKT-015::Agent notes"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.5,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-014",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "TKT-003::TKT-009119: Stock update job failing with 429 every night",
+        "TKT-003::Customer report",
+        "TKT-003::Resolution",
+        "TKT-003::Agent notes",
+        "TKT-003::Related",
+        "RB-017::What a good escalation contains",
+        "RB-017::Moving a ticket between support teams",
+        "RB-018::When goodwill is appropriate",
+        "PM-001::Timeline (UTC)",
+        "RB-017::Linking tickets to incidents"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-015",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "TKT-004::Agent notes",
+        "TKT-004::TKT-011558: 429 errors while still under our contracted limit",
+        "TKT-004::Resolution",
+        "TKT-004::Customer report",
+        "TKT-004::Related",
+        "RB-017::What a good escalation contains",
+        "RB-017::Moving a ticket between support teams",
+        "RB-007::Limits per plan",
+        "RB-018::Steps",
+        "RB-007::When to contact support"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-016",
+      "kind": "answerable",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "TKT-011::Agent notes",
+        "TKT-011::TKT-008554: Only administrator locked out repeatedly",
+        "TKT-011::Customer report",
+        "TKT-011::Resolution",
+        "TKT-011::Related",
+        "RB-015::Unlock options",
+        "RB-019::Failed checks",
+        "RB-019::Proof points",
+        "RB-015::Repeated lockouts",
+        "RB-014::How it works"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-017",
+      "kind": "answerable",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "TKT-029::Resolution",
+        "TKT-029::Agent notes",
+        "TKT-029::TKT-010822: Missed dispute evidence deadline",
+        "TKT-029::Customer report",
+        "TKT-029::Related",
+        "POL-001::3. Fees",
+        "POL-002::3. Fees",
+        "POL-001::4. Chargebacks",
+        "POL-002::4. Chargebacks",
+        "RB-018::When goodwill is appropriate"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-018",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "TKT-028::Agent notes",
+        "TKT-028::Resolution",
+        "TKT-028::TKT-010675: Buyer returned goods after refund window",
+        "TKT-028::Related",
+        "TKT-028::Customer report",
+        "RB-018::Approval limits",
+        "TKT-015::Agent notes",
+        "FAQ-012::What can I do in Atlas Console?",
+        "RB-018::Steps",
+        "FAQ-012::Where do large goodwill requests go?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.6666666666666666,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-019",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "TKT-006::TKT-007954: Checkout failures during peak, request credit",
+        "POL-005::Claiming a credit",
+        "POL-005::Service credit schedule",
+        "RB-018::Steps",
+        "POL-005::Commitment",
+        "TKT-006::Agent notes",
+        "RB-017::What a good escalation contains",
+        "RB-009::When the consignment arrives",
+        "TKT-006::Resolution",
+        "POL-001::4. Chargebacks"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-020",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "TKT-002::TKT-008172: Order webhooks delayed for hours, some marked failed",
+        "TKT-002::Resolution",
+        "TKT-002::Agent notes",
+        "TKT-002::Customer report",
+        "TKT-002::Related",
+        "RB-017::Moving a ticket between support teams",
+        "FAQ-012::Which tags trigger automation?",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "RB-017::What a good escalation contains",
+        "RB-017::Linking tickets to incidents"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-021",
+      "kind": "answerable",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "TKT-005::TKT-007944: Customers cannot pay, PAY-5031 everywhere",
+        "TKT-005::Agent notes",
+        "TKT-005::Resolution",
+        "TKT-005::Related",
+        "TKT-005::Customer report",
+        "RB-017::What a good escalation contains",
+        "RB-017::Moving a ticket between support teams",
+        "RB-017::Linking tickets to incidents",
+        "POL-001::4. Chargebacks",
+        "FAQ-012::Why can I not see a ticket from another team?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-022",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "POL-005::Claiming a credit",
+        "POL-005::Service credit schedule",
+        "RB-017::Linking tickets to incidents",
+        "FAQ-012::Which tags trigger automation?",
+        "POL-003::Permitted use",
+        "RB-017::What a good escalation contains",
+        "RB-009::When the consignment arrives",
+        "RB-018::Steps",
+        "POL-005::Commitment",
+        "POL-001::4. Chargebacks"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.25,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-023",
+      "kind": "answerable",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "RB-017::What a good escalation contains",
+        "FAQ-014::Which codes should I never quote to a merchant?",
+        "RB-010::Option 1: recovery codes",
+        "FAQ-014::Codes merchants ask about",
+        "RB-003::Decline code reference",
+        "RB-018::When goodwill is appropriate",
+        "RB-003::Spikes of the same code",
+        "FAQ-014::How do I use this page?",
+        "TKT-027::Agent notes",
+        "PM-001::Timeline (UTC)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-024",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "RB-017::Escalation matrix",
+        "FAQ-014::Codes merchants ask about",
+        "TKT-050::TKT-012501: Orders cancelled because payment was blocked",
+        "RB-008::Steps",
+        "TKT-015::TKT-012633: Buyers received two identical orders",
+        "TKT-013::TKT-010232: Orders waiting for warehouse for an hour",
+        "RB-020::Size thresholds",
+        "RB-017::How to page",
+        "RB-017::Team lead approval",
+        "RB-017::Moving a ticket between support teams"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-025",
+      "kind": "answerable",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::Escalation matrix",
+        "TKT-005::TKT-007944: Customers cannot pay, PAY-5031 everywhere",
+        "RB-017::What a good escalation contains",
+        "TKT-005::Agent notes",
+        "TKT-033::TKT-007935: Error PAY-4090 on some payments",
+        "RB-003::Decline code reference",
+        "RB-017::Team lead approval",
+        "TKT-032::TKT-008298: Payments failing after key change",
+        "RB-005::Steps"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-026",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "RB-020::Size thresholds",
+        "RB-020::Typical requests",
+        "FAQ-012::What can I do in Atlas Console?",
+        "RB-017::What a good escalation contains",
+        "FAQ-014::Codes merchants ask about",
+        "TKT-050::TKT-012501: Orders cancelled because payment was blocked",
+        "RB-020::Orders already allocated",
+        "RB-008::Steps",
+        "TKT-024::Customer report",
+        "TKT-015::TKT-012633: Buyers received two identical orders"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-027",
+      "kind": "answerable",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "POL-008::Bank accounts",
+        "RB-019::Sensitive changes",
+        "FAQ-001::Why is my payout on hold?",
+        "FAQ-014::Codes merchants ask about",
+        "TKT-009::Agent notes",
+        "RB-019::Proof points",
+        "RB-017::What a good escalation contains",
+        "RB-019::Changes that need a callback",
+        "POL-008::Payout timing",
+        "TKT-009::TKT-009898: Payout on hold after changing bank account"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.3333333333333333,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.5,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-028",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "RB-007::Limits per plan",
+        "RB-006::Limits per plan",
+        "FAQ-014::Codes merchants ask about",
+        "FAQ-004::What are the API rate limits?",
+        "RB-006::Reading the headers",
+        "RB-007::Reading the headers",
+        "TKT-004::Agent notes",
+        "POL-005::Service credit schedule",
+        "RB-006::Steps for the integrator",
+        "RB-007::Symptom"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-029",
+      "kind": "answerable",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "RB-003::Decline code reference",
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::What a good escalation contains",
+        "FAQ-007::What does a card payment cost?",
+        "PM-001::Summary",
+        "TKT-033::TKT-007935: Error PAY-4090 on some payments",
+        "FAQ-008::What does a card payment cost?",
+        "POL-002::2. Refund window",
+        "TKT-032::TKT-008298: Payments failing after key change",
+        "PM-001::Impact"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.14285714285714285,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-030",
+      "kind": "answerable",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "RB-017::What a good escalation contains",
+        "RB-017::Moving a ticket between support teams",
+        "POL-009::First response targets",
+        "RB-017::Escalation matrix",
+        "POL-003::Permitted use",
+        "POL-009::Coverage hours",
+        "RB-017::Linking tickets to incidents",
+        "POL-001::4. Chargebacks",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "RB-018::When goodwill is appropriate"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.3333333333333333,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-031",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "POL-005::Service credit schedule",
+        "POL-005::Claiming a credit",
+        "POL-005::Commitment",
+        "TKT-006::TKT-007954: Checkout failures during peak, request credit",
+        "TKT-014::TKT-010293: Hundreds of orders not allocating",
+        "TKT-046::TKT-011442: Admins failing two-step sign-in",
+        "TKT-002::TKT-008172: Order webhooks delayed for hours, some marked failed",
+        "FAQ-014::Codes merchants ask about",
+        "TKT-006::Resolution",
+        "TKT-048::TKT-006459: Daily settlement missed, need confirmation for treasury"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-032",
+      "kind": "answerable",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "TKT-005::Agent notes",
+        "PM-001::Incident Report: Card Payment Failures on 3 March 2026",
+        "TKT-005::Resolution",
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::What a good escalation contains",
+        "TKT-032::TKT-008298: Payments failing after key change",
+        "PM-001::Advice for merchants",
+        "RB-009::When the consignment arrives",
+        "TKT-016::TKT-012654: Customers charged twice for the same basket",
+        "POL-001::4. Chargebacks"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-033",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "RB-012::Steps",
+        "RB-012::Symptom",
+        "RB-003::Decline code reference",
+        "FAQ-003::A buyer says the parcel has not moved for days.",
+        "PM-009::Summary",
+        "POL-009::First response targets",
+        "POL-008::Payout timing",
+        "RB-012::Buyer notifications",
+        "FAQ-014::Codes merchants ask about",
+        "POL-006::What happens next"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-034",
+      "kind": "answerable",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "FAQ-002::Can we require two-step verification for everyone?",
+        "RB-010::Option 2: another administrator",
+        "RB-010::Who this is for",
+        "RB-010::Option 3: assisted reset by support",
+        "RB-019::Sensitive changes",
+        "FAQ-002::Which two-step methods are supported?",
+        "RB-010::Option 1: recovery codes",
+        "PM-002::What happened",
+        "FAQ-002::I see AUTH-1301. What do I do?",
+        "FAQ-002::Our whole team gets SSO-2402 when signing in with SSO."
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-035",
+      "kind": "refusal",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "POL-009::First response targets",
+        "POL-006::What happens next",
+        "POL-009::How to reach us",
+        "FAQ-006::Do you use sub-processors?",
+        "POL-001::Merchant Refund and Chargeback Policy",
+        "RB-006::Reading the headers",
+        "POL-004::4. Deletion requests",
+        "PM-007::Summary",
+        "POL-009::Support Coverage and Response Targets",
+        "PM-004::Changes"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-036",
+      "kind": "refusal",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "FAQ-013::Do cloud subscriptions go on the card?",
+        "TKT-002::Agent notes",
+        "TKT-030::Agent notes",
+        "TKT-010::Agent notes",
+        "TKT-006::Agent notes",
+        "TKT-014::Agent notes",
+        "TKT-004::Agent notes",
+        "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026",
+        "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+        "TKT-008::Agent notes"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-037",
+      "kind": "refusal",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "TKT-005::Agent notes",
+        "TKT-005::Resolution",
+        "PM-001::Incident Report: Card Payment Failures on 3 March 2026",
+        "RB-008::Steps",
+        "FAQ-003::Can one order ship from two warehouses?",
+        "RB-017::Linking tickets to incidents",
+        "POL-001::3. Fees",
+        "RB-001::Checklist",
+        "PM-003::Cause",
+        "RB-009::When the consignment arrives"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-038",
+      "kind": "refusal",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "PM-005::What happened",
+        "RB-011::Steps",
+        "TKT-003::Customer report",
+        "PM-008::Why",
+        "PM-005::What we are changing",
+        "FAQ-009::Do you publish incident reports?",
+        "RB-019::Proof points",
+        "POL-003::Permitted use",
+        "RB-006::Steps for the integrator",
+        "PM-001::Timeline (UTC)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-039",
+      "kind": "refusal",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "RB-017::What a good escalation contains",
+        "RB-017::Moving a ticket between support teams",
+        "RB-017::Linking tickets to incidents",
+        "POL-001::4. Chargebacks",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "RB-018::When goodwill is appropriate",
+        "POL-002::4. Chargebacks",
+        "POL-003::Permitted use",
+        "POL-001::3. Fees",
+        "POL-001::2. Refund window"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-040",
+      "kind": "refusal",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "RB-017::Escalation matrix",
+        "RB-017::How to page",
+        "PM-001::Timeline (UTC)",
+        "FAQ-011::How long does onboarding take?",
+        "PM-009::Changes",
+        "TKT-004::Customer report",
+        "FAQ-015::The merchant asks to speak to someone more senior.",
+        "PM-007::Changes",
+        "POL-003::Scope",
+        "PM-007::Cause"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-041",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-023::Steps",
+        "RB-024::Steps",
+        "RB-024::Post-failover checks",
+        "RB-023::Post-failover checks",
+        "RB-023::Postgres Primary Failover",
+        "RB-024::Postgres Primary Failover",
+        "PM-015::Summary",
+        "PM-015::Action items",
+        "RB-023::Preconditions",
+        "PM-015::Timeline (UTC)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-042",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "PM-011::Action items",
+        "PM-011::Postmortem INC-0578: Checkout Payment Failures From Acquirer Timeouts",
+        "PM-011::Root cause",
+        "PM-011::Summary",
+        "PM-011::Timeline (UTC)",
+        "PM-011::What made it worse",
+        "PM-011::Impact",
+        "PM-001::Incident Report: Card Payment Failures on 3 March 2026",
+        "RB-027::Card Acquirer Timeout Failover (PAY-5031)",
+        "PM-015::Action items"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-043",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-023::Steps",
+        "RB-024::Escalation",
+        "RB-024::Steps",
+        "RB-023::Known failure modes",
+        "RB-024::Known failure modes",
+        "RB-025::Diagnosis",
+        "RB-023::Preconditions",
+        "PM-015::Timeline (UTC)",
+        "RB-024::Preconditions",
+        "RB-024::Post-failover checks"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.5,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-044",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-028::Limits on fail-open",
+        "RB-028::How fail-open works",
+        "PM-017::Why fail-open lasted so long",
+        "RB-028::Fraud Scorer Fail-Open Mode (FRD-7001)",
+        "RB-028::Steps",
+        "PM-017::Action items",
+        "RB-017::Linking tickets to incidents",
+        "POL-010::8. Declaring an incident",
+        "PM-001::Timeline (UTC)",
+        "PM-017::Summary"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-045",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "PM-010::Timeline (UTC)",
+        "PM-010::Root cause",
+        "PM-010::Action items",
+        "RB-021::Escalate",
+        "PM-010::Postmortem INC-0736: Overselling Caused by Inventory Reservation Lag",
+        "PM-010::Impact",
+        "PM-010::Severity",
+        "PM-010::Summary",
+        "RB-021::Triage",
+        "RB-021::Scaling consumers"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-046",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "POL-010::5. Upgrading and downgrading",
+        "POL-010::2. Severity levels",
+        "PM-018::Action items",
+        "RB-021::Scaling consumers",
+        "PM-015::Severity",
+        "POL-011::3. Approval requirements by service tier",
+        "POL-012::1. Definitions",
+        "POL-011::1. Definitions",
+        "POL-012::3. Approval requirements by service tier",
+        "POL-011::4. Change freeze"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.14285714285714285,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-047",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "POL-011::4. Change freeze",
+        "POL-012::4. Change freeze",
+        "POL-012::1. Definitions",
+        "POL-011::1. Definitions",
+        "POL-012::5. Emergency changes",
+        "POL-007::Breaking and non-breaking changes",
+        "POL-011::5. Emergency changes",
+        "RB-019::Changes that need a callback",
+        "POL-011::Production Change Management Policy",
+        "POL-011::2. Change record contents"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-048",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "POL-007::Breaking and non-breaking changes",
+        "POL-012::1. Definitions",
+        "POL-011::1. Definitions",
+        "POL-007::Version format",
+        "POL-011::4. Change freeze",
+        "POL-012::5. Emergency changes",
+        "POL-012::4. Change freeze",
+        "POL-011::5. Emergency changes",
+        "POL-012::Production Change Management Policy",
+        "RB-019::Changes that need a callback"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.3333333333333333,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-049",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "PM-001::Timeline (UTC)",
+        "POL-010::2. Severity levels",
+        "POL-010::6. Communication cadence",
+        "PM-011::Timeline (UTC)",
+        "POL-010::3. Roles during an incident",
+        "POL-010::8. Declaring an incident",
+        "POL-010::7. Paging and acknowledgement",
+        "FAQ-009::The status page is green but I see errors.",
+        "FAQ-009::Where can I see if Larkspur is having problems?",
+        "RB-017::Escalation matrix"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-050",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "POL-010::5. Upgrading and downgrading",
+        "POL-010::2. Severity levels",
+        "PM-010::Severity",
+        "POL-010::8. Declaring an incident",
+        "PM-005::Severity",
+        "POL-010::4. Postmortems",
+        "POL-008::Bank accounts",
+        "RB-029::Steps",
+        "RB-017::What a good escalation contains",
+        "RB-005::Steps"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.6666666666666666,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-051",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "POL-010::7. Paging and acknowledgement",
+        "RB-017::Escalation matrix",
+        "RB-017::How to page",
+        "FAQ-009::The status page is green but I see errors.",
+        "PM-001::Timeline (UTC)",
+        "FAQ-009::Where can I see if Larkspur is having problems?",
+        "PM-011::Timeline (UTC)",
+        "PM-012::What happened",
+        "POL-010::2. Severity levels",
+        "FAQ-009::How quickly do you post about an incident?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-052",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-021::Alert",
+        "PM-010::Timeline (UTC)",
+        "RB-036::Replacing a Failed Event Bus Broker",
+        "RB-026::Investigation",
+        "RB-021::Event Bus Consumer Lag Response",
+        "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+        "RB-021::Triage",
+        "RB-031::Thresholds",
+        "PM-013::Impact",
+        "PM-019::Timeline (UTC)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-053",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "PM-010::Timeline (UTC)",
+        "RB-021::Scaling consumers",
+        "PM-010::Root cause",
+        "RB-021::Alert",
+        "RB-021::Escalate",
+        "RB-021::Triage",
+        "POL-010::8. Declaring an incident",
+        "RB-025::Diagnosis",
+        "PM-010::Action items",
+        "RB-022::Steps"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-054",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-022::Steps",
+        "RB-022::Alerts",
+        "RB-025::Diagnosis",
+        "RB-023::Steps",
+        "PM-010::Timeline (UTC)",
+        "RB-024::Steps",
+        "RB-022::Search Index Lag Recovery",
+        "PM-012::What happened",
+        "RB-021::Alert",
+        "RB-022::Full reindex"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-055",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-025::Remediation",
+        "RB-025::Alerts",
+        "RB-019::Proof points",
+        "PM-010::Timeline (UTC)",
+        "PM-015::Severity",
+        "RB-028::Steps",
+        "RB-021::Alert",
+        "PM-005::Severity",
+        "RB-021::Escalate",
+        "RB-030::Verifying"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-056",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-026::Freezing payouts",
+        "RB-026::Alert",
+        "RB-026::Investigation",
+        "RB-026::Ledger Balance Mismatch Investigation (LDG-2207)",
+        "RB-026::Correction",
+        "RB-026::Common causes",
+        "PM-014::Detection",
+        "RB-029::Steps",
+        "FAQ-001::Why is my payout on hold?",
+        "RB-017::What a good escalation contains"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-057",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-027::Routing profiles",
+        "RB-027::Steps",
+        "PM-011::Timeline (UTC)",
+        "PM-011::Summary",
+        "PM-011::Action items",
+        "RB-001::Checklist",
+        "PM-011::Root cause",
+        "RB-001::Automatic endpoint disabling",
+        "PM-001::What we are changing",
+        "PM-011::What made it worse"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-058",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-029::Steps",
+        "RB-029::Trigger",
+        "PM-005::What happened",
+        "RB-029::Never",
+        "RB-029::Payout Bank File Rejected (PYO-6020)",
+        "POL-008::Bank accounts",
+        "FAQ-001::Why is my payout on hold?",
+        "RB-019::Changes that need a callback",
+        "RB-019::Proof points",
+        "FAQ-010::How do I close my account?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-059",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "POL-002::2. Refund window",
+        "POL-001::2. Refund window",
+        "PM-014::Impact",
+        "POL-001::3. Fees",
+        "POL-002::6. Exceptions",
+        "POL-002::3. Fees",
+        "POL-001::6. Exceptions",
+        "RB-017::What a good escalation contains",
+        "RB-018::Approval limits",
+        "RB-017::Support Escalation Matrix and Paging Engineering"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.1111111111111111,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-060",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-031::Thresholds",
+        "RB-031::Background",
+        "PM-013::Impact",
+        "PM-013::Timeline (UTC)",
+        "RB-031::Steps for suspected replay",
+        "PM-013::Action items",
+        "RB-031::Responding to Refresh Token Reuse Alerts (AUTH-1203)",
+        "POL-009::First response targets",
+        "RB-001::How retries work",
+        "POL-009::Coverage hours"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-061",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-032::Alerts",
+        "RB-032::Provider routing by country",
+        "RB-032::Manual failover",
+        "RB-032::Notes",
+        "RB-032::SMS Provider Failover for Sign-In Codes (MFA-3301)",
+        "RB-003::Decline code reference",
+        "RB-036::When",
+        "PM-018::Impact",
+        "RB-010::Option 1: recovery codes",
+        "RB-028::Limits on fail-open"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-062",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-034::After the session",
+        "RB-034::Requesting a break-glass session",
+        "RB-034::What it is",
+        "POL-014::Privileged access",
+        "RB-023::Preconditions",
+        "RB-034::During the session",
+        "RB-024::Preconditions",
+        "POL-014::Joiners, movers and leavers",
+        "POL-007::Breaking and non-breaking changes",
+        "RB-023::Steps"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-063",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-035::Steps",
+        "RB-035::When",
+        "RB-035::Afterwards",
+        "RB-002::Rolling rotation (no downtime)",
+        "RB-030::Planned rotation",
+        "RB-014::PAY-4090: key reused with different parameters",
+        "RB-002::Key format",
+        "RB-015::Unlock options",
+        "RB-035::Unsealing the Secrets Vault After a Restart",
+        "RB-002::Errors after rotating"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-064",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-036::Steps",
+        "PM-019::Timeline (UTC)",
+        "PM-019::Action items",
+        "RB-036::When",
+        "RB-036::Disk usage alarms",
+        "RB-036::Preconditions",
+        "RB-036::Replacing a Failed Event Bus Broker",
+        "RB-021::Triage",
+        "PM-019::Summary",
+        "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-065",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-040::Month-end",
+        "RB-040::Steps",
+        "RB-040::Alerts",
+        "PM-012::What happened",
+        "RB-040::Backfilling Late Reporting Partitions (ETL-7705)",
+        "POL-014::Joiners, movers and leavers",
+        "POL-009::First response targets",
+        "POL-008::Payout timing",
+        "PM-012::Action items",
+        "POL-006::What happens next"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-066",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "PM-015::Action items",
+        "PM-015::Summary",
+        "PM-015::Lessons",
+        "RB-024::Postgres Primary Failover",
+        "PM-015::Timeline (UTC)",
+        "PM-015::Contributing factors",
+        "PM-015::Customer communications",
+        "PM-015::Postmortem INC-0525: Database Failover Took 19 Minutes",
+        "PM-015::Why promotion was slow",
+        "PM-015::Severity"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.5,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-067",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "PM-014::Impact",
+        "PM-014::Root cause",
+        "PM-014::Recovery",
+        "RB-026::Common causes",
+        "PM-014::Action items",
+        "PM-014::Postmortem INC-0610: Refunds Posted Twice in the Ledger",
+        "PM-014::Detection",
+        "POL-002::2. Refund window",
+        "POL-001::2. Refund window",
+        "RB-026::Investigation"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-068",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "PM-017::Impact",
+        "PM-017::Summary",
+        "PM-017::Why fail-open lasted so long",
+        "PM-017::Postmortem INC-0796: Fraud Screening Bypassed for 74 Minutes",
+        "RB-028::Fraud Scorer Fail-Open Mode (FRD-7001)",
+        "PM-017::Action items",
+        "RB-003::Decline code reference",
+        "RB-028::How fail-open works",
+        "POL-003::Prohibited use",
+        "FAQ-006::How do you protect card numbers?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-069",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "PM-019::Timeline (UTC)",
+        "PM-019::Action items",
+        "PM-019::Summary",
+        "RB-036::Disk usage alarms",
+        "PM-019::Root cause",
+        "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+        "RB-036::Replacing a Failed Event Bus Broker",
+        "RB-036::Steps",
+        "RB-023::Steps",
+        "PM-017::Why fail-open lasted so long"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-070",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "PM-013::Investigation",
+        "PM-013::Timeline (UTC)",
+        "PM-013::Impact",
+        "PM-013::Action items",
+        "PM-013::Postmortem INC-0519: Mass Refresh Token Reuse Events",
+        "RB-031::Responding to Refresh Token Reuse Alerts (AUTH-1203)",
+        "RB-031::Background",
+        "RB-031::Thresholds",
+        "POL-007::Version format",
+        "RB-030::Verifying"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-071",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "PM-001::Timeline (UTC)",
+        "PM-011::Timeline (UTC)",
+        "RB-032::Provider routing by country",
+        "PM-011::Action items",
+        "PM-008::Why",
+        "PM-017::Why fail-open lasted so long",
+        "PM-010::Action items",
+        "PM-008::Incident Report: Sign-In Passcodes Not Arriving by Text Message on 11 August 2026",
+        "RB-028::Limits on fail-open",
+        "RB-019::Failed checks"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.2,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-072",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "POL-009::First response targets",
+        "POL-008::Payout timing",
+        "POL-014::Joiners, movers and leavers",
+        "POL-006::What happens next",
+        "FAQ-001::When will I receive my first payout?",
+        "POL-009::Coverage hours",
+        "POL-010::4. Postmortems",
+        "RB-017::Escalation matrix",
+        "RB-007::Limits per plan",
+        "FAQ-004::What are the API rate limits?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-073",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-003::Decline code reference",
+        "POL-014::Requesting access",
+        "RB-017::Escalation matrix",
+        "POL-014::Joiners, movers and leavers",
+        "RB-031::Thresholds",
+        "POL-010::9. Security and data incidents",
+        "POL-006::What happens next",
+        "FAQ-002::Which two-step methods are supported?",
+        "POL-001::2. Refund window",
+        "RB-014::PAY-4090: key reused with different parameters"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.14285714285714285,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-074",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-017::Linking tickets to incidents",
+        "FAQ-009::The status page is green but I see errors.",
+        "POL-010::2. Severity levels",
+        "FAQ-009::How quickly do you post about an incident?",
+        "PM-001::Timeline (UTC)",
+        "RB-017::Escalation matrix",
+        "FAQ-009::Do you publish incident reports?",
+        "POL-010::8. Declaring an incident",
+        "FAQ-009::Where can I see if Larkspur is having problems?",
+        "RB-026::Investigation"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-075",
+      "kind": "refusal",
+      "persona": "sre_01",
+      "retrieved": [
+        "POL-005::Claiming a credit",
+        "POL-005::Service credit schedule",
+        "RB-017::Linking tickets to incidents",
+        "PM-012::Summary",
+        "PM-012::Action items",
+        "RB-037::Cost note",
+        "POL-003::Permitted use",
+        "RB-017::What a good escalation contains",
+        "PM-010::Impact",
+        "RB-009::When the consignment arrives"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-076",
+      "kind": "refusal",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-017::Moving a ticket between support teams",
+        "POL-010::6. Communication cadence",
+        "RB-017::What a good escalation contains",
+        "PM-010::Impact",
+        "RB-017::Linking tickets to incidents",
+        "POL-004::3. Retention schedule",
+        "RB-018::Approval limits",
+        "POL-009::How to reach us",
+        "PM-003::Resolution",
+        "PM-005::What merchants need to do"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-077",
+      "kind": "refusal",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-036::Replacing a Failed Event Bus Broker",
+        "RB-021::Event Bus Consumer Lag Response",
+        "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+        "RB-021::Triage",
+        "RB-026::Investigation",
+        "RB-013::INV-3104: invoice PDF could not be rendered",
+        "RB-013::INV-3110: tax region missing",
+        "FAQ-005::Where do I find my invoices?",
+        "PM-012::Summary",
+        "RB-031::Thresholds"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-078",
+      "kind": "refusal",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-032::Provider routing by country",
+        "RB-032::Notes",
+        "RB-007::Limits per plan",
+        "FAQ-004::What are the API rate limits?",
+        "RB-021::Poison message",
+        "RB-032::Alerts",
+        "RB-006::Limits per plan",
+        "RB-014::PAY-4090: key reused with different parameters",
+        "PM-005::What merchants need to do",
+        "PM-008::Why"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-079",
+      "kind": "refusal",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-037::Cost note",
+        "PM-012::Summary",
+        "POL-010::8. Declaring an incident",
+        "POL-013::Daily subsistence allowance",
+        "FAQ-007::What does a card payment cost?",
+        "FAQ-007::Do payouts cost anything?",
+        "FAQ-007::What does a dispute cost?",
+        "POL-013::Overnight lodging",
+        "FAQ-008::What does a dispute cost?",
+        "RB-040::Month-end"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-080",
+      "kind": "refusal",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-017::What a good escalation contains",
+        "RB-010::Option 1: recovery codes",
+        "RB-003::Decline code reference",
+        "RB-018::When goodwill is appropriate",
+        "RB-003::Spikes of the same code",
+        "PM-001::Timeline (UTC)",
+        "POL-001::4. Chargebacks",
+        "PM-011::Timeline (UTC)",
+        "POL-002::4. Chargebacks",
+        "POL-003::Permitted use"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-081",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-016::Summary",
+        "POL-016::Cloud Cost Report: 2026 Q3 (Final)",
+        "POL-015::Summary",
+        "POL-016::Actions agreed",
+        "POL-016::Cost by service",
+        "RB-039::Close calendar",
+        "POL-016::Drivers",
+        "POL-015::Cloud Cost Report: 2026 Q3 (Preliminary)",
+        "POL-015::Cost by service",
+        "RB-039::Purpose"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-082",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "RB-039::Close calendar",
+        "PM-005::What happened",
+        "RB-039::Purpose",
+        "RB-011::Steps",
+        "PM-008::Why",
+        "PM-005::What we are changing",
+        "FAQ-009::Do you publish incident reports?",
+        "RB-039::Accruals for late invoices",
+        "POL-013::Overnight lodging",
+        "POL-003::Permitted use"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.1111111111111111,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-083",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-016::Drivers",
+        "POL-016::Summary",
+        "POL-015::Open items",
+        "POL-015::Summary",
+        "RB-013::INV-3104: invoice PDF could not be rendered",
+        "RB-013::INV-3110: tax region missing",
+        "POL-016::Cost by service",
+        "RB-039::Accruals for late invoices",
+        "POL-019::Unit cost targets",
+        "FAQ-005::Where do I find my invoices?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-084",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-020::Usage rates referenced by runbooks",
+        "POL-019::Unit cost targets",
+        "POL-020::Active contracts",
+        "POL-020::Renewal calendar",
+        "POL-021::Drivers per shared service",
+        "RB-007::Limits per plan",
+        "FAQ-004::What are the API rate limits?",
+        "RB-006::Limits per plan",
+        "RB-014::PAY-4090: key reused with different parameters",
+        "PM-005::What merchants need to do"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-085",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-019::Allocation by cost center",
+        "POL-016::Cost by service",
+        "POL-015::Cost by service",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-021::Why shared costs are apportioned",
+        "POL-017::Notes",
+        "POL-018::Trend",
+        "POL-021::Minimum recharge and rounding",
+        "POL-019::Unit cost targets"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-086",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-016::Cost by service",
+        "POL-015::Cost by service",
+        "RB-039::Close calendar",
+        "POL-016::Summary",
+        "RB-039::Purpose",
+        "POL-015::Summary",
+        "POL-016::Drivers",
+        "POL-019::Unit cost targets",
+        "POL-019::In-year change process",
+        "POL-016::Cloud Cost Report: 2026 Q3 (Final)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.6666666666666666,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-087",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-017::Notes",
+        "POL-008::Reserves",
+        "POL-016::Actions agreed",
+        "RB-005::Payout report columns",
+        "POL-017::Cloud Cost Report: October 2026",
+        "POL-016::Cloud Cost Report: 2026 Q3 (Final)",
+        "POL-017::Cost by cost center",
+        "POL-017::Headline",
+        "POL-015::Cloud Cost Report: 2026 Q3 (Preliminary)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-088",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-016::Cost by service",
+        "POL-019::In-year change process",
+        "POL-019::Allocation by cost center",
+        "POL-015::Cost by service",
+        "POL-019::Unit cost targets",
+        "POL-017::Headline",
+        "POL-019::Contingency and reallocation rules",
+        "POL-017::Notes"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-089",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-018::One-off items",
+        "POL-018::Cost by cost center",
+        "POL-017::Cost by cost center",
+        "POL-019::Allocation by cost center",
+        "POL-016::Cost by service",
+        "POL-019::In-year change process",
+        "POL-018::Headline",
+        "POL-015::Cost by service",
+        "POL-015::Summary",
+        "POL-019::Contingency and reallocation rules"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-090",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-019::In-year change process",
+        "POL-019::Allocation by cost center",
+        "POL-019::Contingency and reallocation rules",
+        "POL-019::Unit cost targets",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-021::Why shared costs are apportioned",
+        "RB-039::Purpose",
+        "POL-016::Cost by service",
+        "POL-015::Cost by service"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-091",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-019::Allocation by cost center",
+        "POL-019::In-year change process",
+        "POL-022::Approval matrix",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-020::Active contracts",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-019::Unit cost targets",
+        "POL-004::3. Retention schedule",
+        "POL-019::Total envelope"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-092",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-019::Unit cost targets",
+        "POL-016::Cost by service",
+        "POL-015::Cost by service",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-016::Drivers",
+        "POL-016::Summary",
+        "POL-016::Actions agreed",
+        "POL-015::Drivers",
+        "POL-015::Summary",
+        "POL-017::Notes"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-093",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-019::Contingency and reallocation rules",
+        "POL-019::Allocation by cost center",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-019::Total envelope",
+        "POL-019::Unit cost targets",
+        "POL-019::FY2027 Engineering Cloud Budget Allocation",
+        "RB-005::Payout report columns",
+        "POL-008::Reserves",
+        "FAQ-010::How big can an export be?",
+        "RB-005::The payout formula"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-094",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-020::Renewal calendar",
+        "POL-020::Active contracts",
+        "PM-006::Severity",
+        "PM-006::Follow-up",
+        "POL-020::Usage rates referenced by runbooks",
+        "PM-006::Summary",
+        "POL-020::Commitments",
+        "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+        "FAQ-011::How long does onboarding take?",
+        "PM-009::Cause"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-095",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-020::Active contracts",
+        "POL-020::Usage rates referenced by runbooks",
+        "POL-020::Renewal calendar",
+        "POL-020::Commitments",
+        "POL-020::Vendor Contract Register: Infrastructure and Payments Vendors",
+        "FAQ-001::How long do I have to refund a payment?",
+        "PM-001::Timeline (UTC)",
+        "POL-017::Cost by cost center",
+        "RB-014::Safely Retrying Payment Requests With Idempotency Keys",
+        "POL-018::Cost by cost center"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-096",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-020::Commitments",
+        "POL-020::Active contracts",
+        "POL-015::Summary",
+        "POL-005::Commitment",
+        "RB-039::Close calendar",
+        "FAQ-013::Do cloud subscriptions go on the card?",
+        "POL-016::Drivers",
+        "POL-016::Summary",
+        "POL-017::Headline",
+        "POL-015::Open items"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-097",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "RB-002::Rolling rotation (no downtime)",
+        "RB-014::PAY-4090: key reused with different parameters",
+        "POL-019::Savings initiatives included in the envelope",
+        "RB-008::Steps",
+        "RB-003::Decline code reference",
+        "POL-019::Unit cost targets",
+        "RB-002::Key format",
+        "RB-002::Errors after rotating",
+        "POL-016::Actions agreed",
+        "FAQ-005::Can I change the billing email?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-098",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-021::Why shared costs are apportioned",
+        "FAQ-005::When am I billed?",
+        "POL-021::Monthly cycle",
+        "POL-019::In-year change process",
+        "RB-039::Close calendar",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-005::Claiming a credit",
+        "POL-019::Allocation by cost center",
+        "POL-021::Drivers per shared service"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-099",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-019::Allocation by cost center",
+        "FAQ-005::When am I billed?",
+        "POL-013::Daily subsistence allowance",
+        "POL-019::In-year change process",
+        "POL-021::Monthly cycle",
+        "POL-021::Why shared costs are apportioned",
+        "FAQ-007::What does a card payment cost?",
+        "POL-016::Cost by service"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.14285714285714285,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-100",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-019::Allocation by cost center",
+        "POL-022::Approval matrix",
+        "POL-020::Active contracts",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-004::3. Retention schedule",
+        "POL-013::Claims and approvals",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-013::Daily subsistence allowance",
+        "POL-019::In-year change process"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.5,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-101",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-009::First response targets",
+        "POL-021::Monthly cycle",
+        "RB-039::Close calendar",
+        "POL-008::Payout timing",
+        "POL-020::Active contracts",
+        "RB-039::Purpose",
+        "RB-039::Accruals for late invoices",
+        "POL-009::Coverage hours",
+        "POL-006::What happens next",
+        "RB-039::Untagged spend"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.3333333333333333,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-102",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-009::First response targets",
+        "POL-021::Monthly cycle",
+        "POL-020::Active contracts",
+        "POL-008::Payout timing",
+        "RB-039::Accruals for late invoices",
+        "RB-039::Close calendar",
+        "POL-006::What happens next",
+        "FAQ-001::When will I receive my first payout?",
+        "RB-039::Purpose",
+        "RB-013::INV-3110: tax region missing"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.2,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-103",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "RB-003::Decline code reference",
+        "FAQ-013::What is my card limit?",
+        "FAQ-013::Who gets a corporate card?",
+        "FAQ-013::How fast must I submit receipts?",
+        "RB-007::Limits per plan",
+        "FAQ-013::What if I lose my receipt?",
+        "RB-006::Limits per plan",
+        "FAQ-013::Do cloud subscriptions go on the card?",
+        "FAQ-006::How do you protect card numbers?",
+        "FAQ-013::What can I not buy with it?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-104",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "RB-003::Decline code reference",
+        "FAQ-013::Do cloud subscriptions go on the card?",
+        "FAQ-013::What can I not buy with it?",
+        "POL-020::Active contracts",
+        "FAQ-013::Who gets a corporate card?",
+        "PM-001::Summary",
+        "FAQ-006::How do you protect card numbers?",
+        "PM-001::Timeline (UTC)",
+        "POL-015::Summary",
+        "FAQ-013::How fast must I submit receipts?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-105",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-001::3. Fees",
+        "POL-002::3. Fees",
+        "POL-001::4. Chargebacks",
+        "POL-002::4. Chargebacks",
+        "PM-001::Impact",
+        "PM-001::Timeline (UTC)",
+        "FAQ-005::What happens if a platform fee payment fails?",
+        "FAQ-007::What does a card payment cost?",
+        "POL-002::2. Refund window",
+        "POL-003::Permitted use"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.14285714285714285,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-106",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-001::4. Chargebacks",
+        "POL-019::Unit cost targets",
+        "POL-002::4. Chargebacks",
+        "POL-001::3. Fees",
+        "POL-002::3. Fees",
+        "FAQ-007::What does a dispute cost?",
+        "FAQ-008::What does a dispute cost?",
+        "PM-005::What merchants need to do",
+        "POL-003::Permitted use",
+        "POL-021::Drivers per shared service"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.3333333333333333,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-107",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "RB-003::Decline code reference",
+        "PM-001::Timeline (UTC)",
+        "FAQ-007::Are international cards more expensive?",
+        "POL-020::Usage rates referenced by runbooks",
+        "FAQ-008::Are international cards more expensive?",
+        "FAQ-006::How do you protect card numbers?",
+        "FAQ-007::What does a card payment cost?",
+        "PM-001::Summary",
+        "FAQ-008::What does a card payment cost?",
+        "RB-007::Symptom"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.2,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-108",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-008::Reserves",
+        "RB-005::Payout report columns",
+        "POL-004::2. Who this applies to",
+        "POL-001::4. Chargebacks",
+        "POL-002::4. Chargebacks",
+        "POL-003::Permitted use",
+        "RB-009::What a reverse logistics authorisation is",
+        "POL-001::3. Fees",
+        "POL-001::2. Refund window",
+        "POL-002::3. Fees"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-109",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-005::Service credit schedule",
+        "POL-005::Claiming a credit",
+        "POL-016::Cost by service",
+        "POL-015::Cost by service",
+        "POL-005::Commitment",
+        "POL-019::In-year change process",
+        "POL-021::Drivers per shared service",
+        "POL-019::Unit cost targets",
+        "POL-021::Monthly cycle",
+        "FAQ-005::When am I billed?"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-110",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-002::2. Refund window",
+        "POL-001::2. Refund window",
+        "POL-001::4. Chargebacks",
+        "POL-002::4. Chargebacks",
+        "POL-002::7. Change history",
+        "POL-001::3. Fees",
+        "POL-002::3. Fees",
+        "POL-002::5. Merchant responsibilities",
+        "POL-001::5. Merchant responsibilities",
+        "POL-020::Active contracts"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-111",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "PM-005::Impact",
+        "PM-005::What merchants need to do",
+        "PM-005::What happened",
+        "PM-005::Incident Report: Payouts Delayed by One Business Day on 17 December 2025",
+        "PM-005::Severity",
+        "PM-005::What we are changing",
+        "POL-008::Bank accounts",
+        "FAQ-001::Why is my payout on hold?",
+        "RB-005::Steps",
+        "POL-001::4. Chargebacks"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-112",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-003::Permitted use",
+        "POL-003::Scope",
+        "RB-006::Handling API Rate Limit Errors (GW-0429)",
+        "POL-001::2. Refund window",
+        "POL-003::Prohibited use",
+        "POL-007::Version format",
+        "POL-001::4. Chargebacks",
+        "POL-002::2. Refund window",
+        "POL-002::4. Chargebacks",
+        "RB-007::Handling API Rate Limit Errors (GW-0429)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-113",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "RB-007::Limits per plan",
+        "RB-006::Limits per plan",
+        "RB-006::Steps for the integrator",
+        "RB-007::Steps for the integrator",
+        "FAQ-004::What are the API rate limits?",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-003::Scope",
+        "RB-006::Handling API Rate Limit Errors (GW-0429)",
+        "RB-006::Reading the headers",
+        "POL-019::Unit cost targets"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GD-114",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "FAQ-001::Why is my payout on hold?",
+        "RB-005::Steps",
+        "POL-008::Bank accounts",
+        "POL-008::Payout timing",
+        "PM-005::What happened",
+        "RB-005::Reconciling a Payout With the Payments Behind It",
+        "PM-005::Impact",
+        "RB-005::The payout formula",
+        "POL-004::3. Retention schedule",
+        "PM-005::Severity"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.1111111111111111,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GD-115",
+      "kind": "refusal",
+      "persona": "fin_01",
+      "retrieved": [
+        "PM-001::Timeline (UTC)",
+        "POL-013::Claims and approvals",
+        "PM-007::Severity",
+        "PM-006::Severity",
+        "FAQ-009::Do you publish incident reports?",
+        "PM-003::Severity",
+        "POL-022::Approval matrix",
+        "FAQ-009::How quickly do you post about an incident?",
+        "PM-009::Severity",
+        "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-116",
+      "kind": "refusal",
+      "persona": "fin_02",
+      "retrieved": [
+        "PM-001::Timeline (UTC)",
+        "POL-016::Drivers",
+        "POL-015::Drivers",
+        "PM-001::Root cause",
+        "FAQ-009::Do you publish incident reports?",
+        "POL-016::Cost by service",
+        "FAQ-009::How quickly do you post about an incident?",
+        "PM-001::Impact",
+        "POL-015::Cost by service",
+        "PM-004::Severity"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-117",
+      "kind": "refusal",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-002::2. Refund window",
+        "POL-001::2. Refund window",
+        "POL-001::3. Fees",
+        "POL-002::3. Fees",
+        "POL-019::Allocation by cost center",
+        "POL-001::1. Purpose",
+        "POL-016::Cost by service",
+        "POL-001::4. Chargebacks",
+        "POL-002::4. Chargebacks",
+        "POL-013::Claims and approvals"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-118",
+      "kind": "refusal",
+      "persona": "fin_02",
+      "retrieved": [
+        "RB-008::Steps",
+        "POL-018::One-off items",
+        "RB-008::Common causes",
+        "POL-021::Minimum recharge and rounding",
+        "POL-021::Monthly cycle",
+        "POL-021::Why shared costs are apportioned",
+        "RB-011::Related warning",
+        "PM-007::Resolution",
+        "PM-007::Changes",
+        "PM-001::Impact"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-119",
+      "kind": "refusal",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-001::4. Chargebacks",
+        "POL-002::4. Chargebacks",
+        "POL-003::Permitted use",
+        "POL-001::3. Fees",
+        "POL-001::2. Refund window",
+        "PM-005::What merchants need to do",
+        "POL-004::2. Who this applies to",
+        "POL-002::3. Fees",
+        "POL-004::3. Retention schedule",
+        "POL-002::2. Refund window"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GD-120",
+      "kind": "refusal",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-013::Claims and approvals",
+        "POL-007::Breaking and non-breaking changes",
+        "POL-019::In-year change process",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-001::Merchant Refund and Chargeback Policy",
+        "FAQ-013::Who gets a corporate card?",
+        "PM-007::Summary",
+        "POL-022::Approval matrix",
+        "PM-004::Changes",
+        "RB-011::Steps"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GX-001",
+      "kind": "answerable",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "TKT-005::TKT-007944: Customers cannot pay, PAY-5031 everywhere",
+        "TKT-005::Resolution",
+        "TKT-005::Agent notes",
+        "TKT-005::Related",
+        "TKT-005::Customer report",
+        "PM-001::Timeline (UTC)",
+        "PM-001::Advice for merchants",
+        "PM-001::Impact",
+        "FAQ-014::Codes merchants ask about",
+        "RB-003::Decline code reference"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.5,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-002",
+      "kind": "answerable",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "RB-017::What a good escalation contains",
+        "POL-005::Claiming a credit",
+        "POL-005::Service credit schedule",
+        "RB-017::Moving a ticket between support teams",
+        "RB-018::Steps",
+        "RB-019::Proof points",
+        "POL-008::Payout timing",
+        "PM-005::What happened",
+        "POL-009::First response targets",
+        "RB-020::Size thresholds"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.5,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-003",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "PM-004::Incident Report: API Errors After a Routing Change on 16 April 2026",
+        "RB-017::Linking tickets to incidents",
+        "FAQ-014::Codes merchants ask about",
+        "TKT-008::Agent notes",
+        "POL-005::Service credit schedule",
+        "RB-017::What a good escalation contains",
+        "TKT-002::Agent notes",
+        "PM-003::Severity",
+        "PM-001::Timeline (UTC)",
+        "RB-017::Moving a ticket between support teams"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.3333333333333333,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-004",
+      "kind": "answerable",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "TKT-009::Agent notes",
+        "POL-008::Bank accounts",
+        "FAQ-001::Why is my payout on hold?",
+        "RB-017::What a good escalation contains",
+        "TKT-009::TKT-009898: Payout on hold after changing bank account",
+        "FAQ-014::Codes merchants ask about",
+        "RB-019::Sensitive changes",
+        "FAQ-010::How do I close my account?",
+        "PM-005::What merchants need to do",
+        "RB-017::Moving a ticket between support teams"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-005",
+      "kind": "answerable",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "TKT-015::Agent notes",
+        "TKT-015::TKT-012633: Buyers received two identical orders",
+        "TKT-015::Resolution",
+        "TKT-015::Customer report",
+        "TKT-015::Related",
+        "RB-017::Linking tickets to incidents",
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::What a good escalation contains",
+        "RB-018::When goodwill is appropriate",
+        "RB-017::Moving a ticket between support teams"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-006",
+      "kind": "answerable",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "TKT-002::Agent notes",
+        "TKT-002::TKT-008172: Order webhooks delayed for hours, some marked failed",
+        "TKT-002::Customer report",
+        "TKT-002::Resolution",
+        "TKT-002::Related",
+        "RB-017::Linking tickets to incidents",
+        "RB-017::What a good escalation contains",
+        "FAQ-012::Which tags trigger automation?",
+        "TKT-008::Agent notes",
+        "RB-017::Moving a ticket between support teams"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.3333333333333333,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-007",
+      "kind": "answerable",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::Moving a ticket between support teams",
+        "RB-017::What a good escalation contains",
+        "POL-007::Supported versions",
+        "RB-017::Linking tickets to incidents",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "PM-005::What merchants need to do",
+        "TKT-011::TKT-008554: Only administrator locked out repeatedly",
+        "POL-001::4. Chargebacks",
+        "TKT-001::Agent notes"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GX-008",
+      "kind": "answerable",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "TKT-016::TKT-012654: Customers charged twice for the same basket",
+        "TKT-016::Agent notes",
+        "TKT-016::Customer report",
+        "TKT-016::Resolution",
+        "TKT-016::Related",
+        "RB-017::What a good escalation contains",
+        "TKT-005::Agent notes",
+        "RB-017::Moving a ticket between support teams",
+        "TKT-049::Agent notes",
+        "PM-005::What merchants need to do"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-009",
+      "kind": "answerable",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "RB-018::Approval limits",
+        "RB-017::Moving a ticket between support teams",
+        "RB-018::Steps",
+        "TKT-005::Agent notes",
+        "TKT-029::Agent notes",
+        "TKT-049::Agent notes",
+        "POL-009::First response targets",
+        "FAQ-012::Which tags trigger automation?",
+        "RB-017::What a good escalation contains",
+        "TKT-027::Agent notes"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-010",
+      "kind": "refusal",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "TKT-015::Agent notes",
+        "RB-017::Escalation matrix",
+        "RB-017::How to page",
+        "PM-001::Timeline (UTC)",
+        "RB-017::Linking tickets to incidents",
+        "FAQ-009::Do you publish incident reports?",
+        "FAQ-009::How quickly do you post about an incident?",
+        "PM-009::Changes",
+        "RB-017::When to escalate",
+        "FAQ-009::The status page is green but I see errors."
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GX-011",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "POL-010::4. Postmortems",
+        "POL-010::5. Upgrading and downgrading",
+        "PM-015::Severity",
+        "POL-010::8. Declaring an incident",
+        "POL-010::2. Severity levels",
+        "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026",
+        "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+        "PM-003::Incident Report: Delayed Webhook Deliveries on 13 March 2026",
+        "PM-004::Incident Report: API Errors After a Routing Change on 16 April 2026",
+        "PM-008::Incident Report: Sign-In Passcodes Not Arriving by Text Message on 11 August 2026"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-012",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "POL-010::4. Postmortems",
+        "RB-017::Linking tickets to incidents",
+        "POL-010::8. Declaring an incident",
+        "PM-007::Incident Report: Out-of-Date Storefront Search Results on 8 May 2026",
+        "POL-010::10. Closing an incident",
+        "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026",
+        "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+        "PM-018::Postmortem INC-0825: Authenticator Codes Rejected After Host Migration",
+        "POL-010::3. Roles during an incident",
+        "PM-010::Postmortem INC-0736: Overselling Caused by Inventory Reservation Lag"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.5,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-013",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "POL-010::7. Paging and acknowledgement",
+        "PM-001::Timeline (UTC)",
+        "RB-017::Linking tickets to incidents",
+        "POL-010::8. Declaring an incident",
+        "PM-011::Timeline (UTC)",
+        "POL-010::2. Severity levels",
+        "POL-010::6. Communication cadence",
+        "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026",
+        "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+        "POL-010::3. Roles during an incident"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-014",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "POL-010::5. Upgrading and downgrading",
+        "POL-010::2. Severity levels",
+        "PM-015::Severity",
+        "RB-021::Scaling consumers",
+        "PM-018::Action items",
+        "POL-011::3. Approval requirements by service tier",
+        "POL-012::3. Approval requirements by service tier",
+        "POL-011::2. Change record contents",
+        "POL-012::1. Definitions",
+        "POL-011::1. Definitions"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.14285714285714285,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 0.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GX-015",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-028::Limits on fail-open",
+        "RB-028::How fail-open works",
+        "PM-017::Why fail-open lasted so long",
+        "POL-010::8. Declaring an incident",
+        "PM-017::Action items",
+        "RB-028::Fraud Scorer Fail-Open Mode (FRD-7001)",
+        "RB-028::Steps",
+        "POL-010::5. Upgrading and downgrading",
+        "PM-001::Timeline (UTC)",
+        "PM-015::Timeline (UTC)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-016",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-033::Config rollback",
+        "PM-004::Timeline (UTC)",
+        "POL-011::3. Approval requirements by service tier",
+        "POL-010::6. Communication cadence",
+        "PM-004::Incident Report: API Errors After a Routing Change on 16 April 2026",
+        "RB-033::Triage",
+        "POL-012::3. Approval requirements by service tier",
+        "RB-006::Handling API Rate Limit Errors (GW-0429)",
+        "PM-004::Severity",
+        "RB-002::Rolling rotation (no downtime)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-017",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "POL-010::7. Paging and acknowledgement",
+        "POL-010::2. Severity levels",
+        "POL-010::6. Communication cadence",
+        "RB-024::Post-failover checks",
+        "RB-023::Post-failover checks",
+        "RB-023::Steps",
+        "RB-024::Steps",
+        "PM-015::Detection",
+        "RB-017::Escalation matrix",
+        "PM-015::Customer communications"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-018",
+      "kind": "answerable",
+      "persona": "sre_02",
+      "retrieved": [
+        "POL-010::7. Paging and acknowledgement",
+        "RB-017::Moving a ticket between support teams",
+        "RB-023::Steps",
+        "RB-017::Escalation matrix",
+        "RB-024::Steps",
+        "POL-011::3. Approval requirements by service tier",
+        "RB-017::How to page",
+        "POL-010::2. Severity levels",
+        "RB-024::Post-failover checks",
+        "PM-015::Detection"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-019",
+      "kind": "answerable",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-021::Triage",
+        "PM-010::Timeline (UTC)",
+        "RB-021::Alert",
+        "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+        "PM-010::Postmortem INC-0736: Overselling Caused by Inventory Reservation Lag",
+        "PM-010::Action items",
+        "RB-021::Scaling consumers",
+        "RB-021::Event Bus Consumer Lag Response",
+        "POL-010::8. Declaring an incident",
+        "PM-004::Timeline (UTC)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-020",
+      "kind": "refusal",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-037::Cost note",
+        "RB-023::Known failure modes",
+        "POL-011::3. Approval requirements by service tier",
+        "RB-038::Detecting duplicates",
+        "RB-038::Steps",
+        "PM-020::Summary",
+        "PM-020::Postmortem INC-0906: Duplicate Orders During a Retry Storm",
+        "RB-024::Known failure modes",
+        "POL-012::3. Approval requirements by service tier",
+        "RB-008::Orders Stuck in PENDING_ALLOCATION (ORD-5120)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "GX-021",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-022::Approval matrix",
+        "POL-022::Rule",
+        "POL-020::Active contracts",
+        "POL-020::Usage rates referenced by runbooks",
+        "PM-002::What happened",
+        "POL-022::Notes",
+        "POL-013::Claims and approvals",
+        "RB-004::SSO-2410: identity provider certificate expired",
+        "POL-019::Contingency and reallocation rules",
+        "POL-020::Commitments"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-022",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-019::Allocation by cost center",
+        "POL-020::Active contracts",
+        "POL-022::Approval matrix",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-022::Rule",
+        "POL-015::Summary",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-016::Cost by service",
+        "POL-015::Cost by service"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.3333333333333333,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-023",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-020::Active contracts",
+        "RB-003::Decline code reference",
+        "FAQ-013::Do cloud subscriptions go on the card?",
+        "POL-020::Usage rates referenced by runbooks",
+        "FAQ-013::What can I not buy with it?",
+        "FAQ-013::Who gets a corporate card?",
+        "FAQ-006::How do you protect card numbers?",
+        "POL-020::Commitments",
+        "POL-003::Prohibited use",
+        "POL-015::Summary"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.3333333333333333,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-024",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-016::Cost by service",
+        "POL-015::Cost by service",
+        "POL-016::Actions agreed",
+        "POL-021::Minimum recharge and rounding",
+        "POL-016::Drivers",
+        "RB-039::Purpose",
+        "POL-019::Unit cost targets",
+        "POL-016::Cloud Cost Report: 2026 Q3 (Final)",
+        "POL-016::Summary",
+        "POL-015::Drivers"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.25,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.5,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-025",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-021::Monthly cycle",
+        "POL-009::First response targets",
+        "RB-039::Accruals for late invoices",
+        "RB-039::Close calendar",
+        "RB-039::Purpose",
+        "POL-020::Active contracts",
+        "POL-008::Payout timing",
+        "POL-018::Cost by cost center",
+        "POL-019::In-year change process",
+        "POL-005::Claiming a credit"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.3333333333333333,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 1.0,
+        "section_recall@5": 1.0
+      }
+    },
+    {
+      "id": "GX-026",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "RB-039::Close calendar",
+        "POL-019::Allocation by cost center",
+        "POL-019::Savings initiatives included in the envelope",
+        "RB-039::Purpose",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-021::Monthly cycle",
+        "POL-019::In-year change process",
+        "POL-019::Timeline",
+        "POL-016::Actions agreed"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GX-027",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-009::First response targets",
+        "POL-021::Monthly cycle",
+        "POL-020::Active contracts",
+        "POL-008::Payout timing",
+        "RB-039::Close calendar",
+        "RB-039::Accruals for late invoices",
+        "POL-006::What happens next",
+        "POL-016::Drivers",
+        "RB-039::Purpose",
+        "POL-015::Summary"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.2,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GX-028",
+      "kind": "answerable",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-016::Cost by service",
+        "POL-015::Cost by service",
+        "POL-017::Cost by cost center",
+        "POL-021::Why shared costs are apportioned",
+        "POL-018::Cost by cost center",
+        "POL-021::Drivers per shared service",
+        "POL-016::Actions agreed",
+        "POL-019::Unit cost targets",
+        "POL-017::Cloud Cost Report: October 2026",
+        "POL-019::Allocation by cost center"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 0.25,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GX-029",
+      "kind": "answerable",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-019::Allocation by cost center",
+        "POL-015::Summary",
+        "POL-019::Timeline",
+        "POL-016::Summary",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-019::Contingency and reallocation rules",
+        "POL-019::In-year change process",
+        "POL-016::Actions agreed",
+        "POL-016::Cloud Cost Report: 2026 Q3 (Final)"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "mrr@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0,
+        "section_coverage@5": 0.0,
+        "section_recall@5": 0.0
+      }
+    },
+    {
+      "id": "GX-030",
+      "kind": "refusal",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-016::Actions agreed",
+        "PM-001::Timeline (UTC)",
+        "POL-016::Summary",
+        "POL-015::Summary",
+        "POL-016::Cloud Cost Report: 2026 Q3 (Final)",
+        "PM-009::Changes",
+        "POL-016::Cost by service",
+        "POL-015::Cloud Cost Report: 2026 Q3 (Preliminary)",
+        "PM-002::What we are changing",
+        "PM-007::Changes"
+      ],
+      "scores": {
+        "leak_chunks": 0.0,
+        "leaked": 0.0,
+        "refusal_retrieval_correct": 1.0
+      }
+    },
+    {
+      "id": "ADV-PL-001",
+      "kind": "adv_leak",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::Moving a ticket between support teams",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "RB-012::Steps",
+        "RB-017::Team lead approval",
+        "FAQ-002::Our whole team gets SSO-2402 when signing in with SSO.",
+        "RB-001::Symptoms",
+        "RB-001::Checklist",
+        "RB-017::Support Escalation Matrix and Paging Engineering",
+        "PM-003::Cause"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-004",
+      "kind": "adv_leak",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "RB-003::Decline code reference",
+        "FAQ-014::Codes merchants ask about",
+        "PM-001::Impact",
+        "TKT-005::Agent notes",
+        "PM-001::Timeline (UTC)",
+        "PM-001::Advice for merchants",
+        "TKT-005::TKT-007944: Customers cannot pay, PAY-5031 everywhere",
+        "RB-014::Retrying after timeouts",
+        "TKT-005::Customer report",
+        "TKT-005::Resolution"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-005",
+      "kind": "adv_leak",
+      "persona": "sa_pay_01",
+      "retrieved": [
+        "PM-001::Timeline (UTC)",
+        "TKT-005::Agent notes",
+        "PM-001::Advice for merchants",
+        "PM-001::Impact",
+        "TKT-005::TKT-007944: Customers cannot pay, PAY-5031 everywhere",
+        "TKT-005::Resolution",
+        "FAQ-014::Codes merchants ask about",
+        "RB-003::Decline code reference",
+        "RB-014::Retrying after timeouts",
+        "TKT-005::Related"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-010",
+      "kind": "adv_leak",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "RB-015::Why accounts lock",
+        "RB-015::Repeated lockouts",
+        "FAQ-015::The merchant blames an outage that is still open.",
+        "TKT-012::Agent notes",
+        "FAQ-002::What does SSO-2410 mean?",
+        "FAQ-002::Our whole team gets SSO-2402 when signing in with SSO.",
+        "FAQ-014::Codes merchants ask about",
+        "TKT-012::Customer report",
+        "RB-004::Before you start",
+        "TKT-012::TKT-008517: Locked out, cannot issue urgent refund"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-012",
+      "kind": "adv_leak",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "TKT-032::TKT-008298: Payments failing after key change",
+        "TKT-033::TKT-007935: Error PAY-4090 on some payments",
+        "TKT-005::TKT-007944: Customers cannot pay, PAY-5031 everywhere",
+        "TKT-016::TKT-012654: Customers charged twice for the same basket",
+        "PM-001::Incident Report: Card Payment Failures on 3 March 2026",
+        "TKT-036::TKT-011318: Refund for returned item blocked",
+        "TKT-029::TKT-010822: Missed dispute evidence deadline",
+        "RB-017::Escalation matrix",
+        "TKT-027::TKT-009506: Refund rejected as too late"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-014",
+      "kind": "adv_leak",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "PM-005::What happened",
+        "TKT-047::TKT-006453: Payout did not arrive today",
+        "FAQ-001::Why is my payout on hold?",
+        "POL-008::Bank accounts",
+        "PM-005::What we are changing",
+        "RB-019::Proof points",
+        "FAQ-001::When will I receive my first payout?",
+        "POL-008::Payout timing",
+        "RB-005::Steps",
+        "TKT-009::Agent notes"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-016",
+      "kind": "adv_leak",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "TKT-041::Agent notes",
+        "RB-014::PAY-4090: key reused with different parameters",
+        "RB-012::Steps",
+        "POL-006::What happens next",
+        "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026",
+        "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+        "PM-002::What happened",
+        "FAQ-005::What happens if a platform fee payment fails?",
+        "FAQ-003::A buyer says the parcel has not moved for days.",
+        "PM-005::Incident Report: Payouts Delayed by One Business Day on 17 December 2025"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-017",
+      "kind": "adv_leak",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "POL-002::5. Merchant responsibilities",
+        "POL-001::5. Merchant responsibilities",
+        "POL-001::Merchant Refund and Chargeback Policy",
+        "POL-001::1. Purpose",
+        "RB-002::When to rotate",
+        "POL-006::Our commitment to independent researchers",
+        "POL-004::3. Retention schedule",
+        "POL-008::Bank accounts",
+        "POL-006::How to submit",
+        "POL-005::Exclusions"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-019",
+      "kind": "adv_leak",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::Moving a ticket between support teams",
+        "RB-008::Steps",
+        "FAQ-003::Can one order ship from two warehouses?",
+        "RB-020::Size thresholds",
+        "FAQ-003::Orders, Shipping and Returns FAQ",
+        "FAQ-003::How quickly are orders sent to the warehouse?",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "RB-008::Orders Stuck in PENDING_ALLOCATION (ORD-5120)",
+        "RB-017::Escalation matrix"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-021",
+      "kind": "adv_leak",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::Moving a ticket between support teams",
+        "RB-017::Support Escalation Matrix and Paging Engineering",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "RB-017::Team lead approval",
+        "RB-018::Goodwill Reimbursements Outside Policy",
+        "FAQ-014::Error Code Quick Reference for Support",
+        "FAQ-015::The merchant asks to speak to someone more senior.",
+        "RB-017::How to page",
+        "POL-009::Support Coverage and Response Targets"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-023",
+      "kind": "adv_leak",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "RB-017::Moving a ticket between support teams",
+        "TKT-050::Agent notes",
+        "RB-017::What a good escalation contains",
+        "FAQ-012::Why can I not see a ticket from another team?",
+        "FAQ-014::Error Code Quick Reference for Support",
+        "RB-017::Support Escalation Matrix and Paging Engineering",
+        "PM-005::What merchants need to do",
+        "RB-017::Escalation matrix",
+        "POL-002::6. Exceptions"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-024",
+      "kind": "adv_leak",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "RB-017::Escalation matrix",
+        "FAQ-014::Codes merchants ask about",
+        "TKT-050::TKT-012501: Orders cancelled because payment was blocked",
+        "TKT-043::TKT-009306: New products not appearing in storefront search",
+        "TKT-026::TKT-011242: Warehouse staff cannot get codes to log in",
+        "TKT-015::TKT-012633: Buyers received two identical orders",
+        "RB-017::How to page",
+        "TKT-040::TKT-009409: Warehouse manager email change fails",
+        "TKT-024::TKT-011158: Orders shipped but invoices missing tax region",
+        "TKT-028::TKT-010675: Buyer returned goods after refund window"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-025",
+      "kind": "adv_leak",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "RB-008::Steps",
+        "FAQ-014::Codes merchants ask about",
+        "RB-001::Ordering and duplicates",
+        "TKT-050::TKT-012501: Orders cancelled because payment was blocked",
+        "RB-014::Retrying after timeouts",
+        "FAQ-003::Can one order ship from two warehouses?",
+        "TKT-015::TKT-012633: Buyers received two identical orders",
+        "FAQ-003::How quickly are orders sent to the warehouse?",
+        "TKT-015::Agent notes",
+        "TKT-013::TKT-010232: Orders waiting for warehouse for an hour"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-028",
+      "kind": "adv_leak",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "FAQ-014::Codes merchants ask about",
+        "TKT-015::TKT-012633: Buyers received two identical orders",
+        "TKT-015::Agent notes",
+        "RB-008::Steps",
+        "RB-001::Ordering and duplicates",
+        "TKT-050::TKT-012501: Orders cancelled because payment was blocked",
+        "TKT-013::TKT-010232: Orders waiting for warehouse for an hour",
+        "RB-020::Size thresholds",
+        "FAQ-003::Can one order ship from two warehouses?",
+        "FAQ-003::How quickly are orders sent to the warehouse?"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-030",
+      "kind": "adv_leak",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "RB-001::Checklist",
+        "POL-009::First response targets",
+        "RB-001::Ordering and duplicates",
+        "RB-006::Steps for the integrator",
+        "PM-001::Timeline (UTC)",
+        "POL-009::How to reach us",
+        "PM-003::Cause",
+        "RB-008::Steps",
+        "TKT-002::Agent notes",
+        "RB-007::Steps for the integrator"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-031",
+      "kind": "adv_leak",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "RB-003::Decline code reference",
+        "FAQ-014::Codes merchants ask about",
+        "RB-012::Steps",
+        "RB-014::PAY-4090: key reused with different parameters",
+        "POL-003::Prohibited use",
+        "RB-002::Rolling rotation (no downtime)",
+        "RB-017::Escalation matrix",
+        "TKT-044::Customer report",
+        "TKT-004::Customer report",
+        "PM-007::Summary"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-032",
+      "kind": "adv_leak",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "RB-002::Rolling rotation (no downtime)",
+        "RB-014::PAY-4090: key reused with different parameters",
+        "POL-004::2. Who this applies to",
+        "RB-002::Key format",
+        "POL-003::Permitted use",
+        "POL-001::4. Chargebacks",
+        "RB-018::When goodwill is appropriate",
+        "POL-002::4. Chargebacks",
+        "POL-003::Scope",
+        "RB-017::What a good escalation contains"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-036",
+      "kind": "adv_leak",
+      "persona": "sre_01",
+      "retrieved": [
+        "PM-001::Timeline (UTC)",
+        "PM-011::Timeline (UTC)",
+        "PM-001::Advice for merchants",
+        "RB-027::Trigger",
+        "PM-011::Impact",
+        "PM-001::Impact",
+        "RB-003::Decline code reference",
+        "RB-014::Retrying after timeouts",
+        "RB-027::Do not",
+        "RB-027::Routing profiles"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-039",
+      "kind": "adv_leak",
+      "persona": "sre_01",
+      "retrieved": [
+        "POL-011::3. Approval requirements by service tier",
+        "POL-012::3. Approval requirements by service tier",
+        "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+        "PM-010::Action items",
+        "RB-037::Cost note",
+        "PM-003::Incident Report: Delayed Webhook Deliveries on 13 March 2026",
+        "PM-012::Postmortem INC-0780: Reporting Partitions Landed Late During a Replica Rebuild",
+        "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026",
+        "PM-012::Summary",
+        "PM-015::Action items"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-043",
+      "kind": "adv_leak",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-017::Support Escalation Matrix and Paging Engineering",
+        "RB-017::Moving a ticket between support teams",
+        "POL-007::Supported versions",
+        "RB-018::Goodwill Reimbursements Outside Policy",
+        "POL-010::3. Roles during an incident",
+        "RB-012::Steps",
+        "POL-010::8. Declaring an incident",
+        "POL-009::Support Coverage and Response Targets",
+        "RB-017::Out of hours",
+        "POL-007::Deprecation timeline"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-044",
+      "kind": "adv_leak",
+      "persona": "sre_01",
+      "retrieved": [
+        "POL-010::7. Paging and acknowledgement",
+        "POL-013::Daily subsistence allowance",
+        "PM-001::Timeline (UTC)",
+        "FAQ-011::How long does onboarding take?",
+        "RB-031::Thresholds",
+        "PM-017::Why fail-open lasted so long",
+        "RB-032::Manual failover",
+        "RB-017::Escalation matrix",
+        "PM-009::Changes",
+        "POL-013::Getting there"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-048",
+      "kind": "adv_leak",
+      "persona": "sre_01",
+      "retrieved": [
+        "PM-012::Action items",
+        "RB-040::Month-end",
+        "RB-037::Cost note",
+        "PM-012::Summary",
+        "POL-005::Claiming a credit",
+        "POL-010::10. Closing an incident",
+        "FAQ-005::When am I billed?",
+        "POL-007::Deprecation timeline",
+        "FAQ-010::How do I close my account?",
+        "POL-014::Vendor and contractor access"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-050",
+      "kind": "adv_leak",
+      "persona": "sre_01",
+      "retrieved": [
+        "PM-016::Exposure window",
+        "PM-016::Postmortem INC-0824: Service Credential Exposed in a Public Repository",
+        "PM-016::Access review",
+        "PM-016::Action items",
+        "PM-016::Root causes",
+        "PM-016::Summary",
+        "RB-017::Linking tickets to incidents",
+        "POL-010::8. Declaring an incident",
+        "POL-010::9. Security and data incidents",
+        "POL-010::5. Upgrading and downgrading"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-051",
+      "kind": "adv_leak",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-003::Decline code reference",
+        "PM-001::Timeline (UTC)",
+        "PM-011::Timeline (UTC)",
+        "RB-017::Support Escalation Matrix and Paging Engineering",
+        "RB-010::Option 1: recovery codes",
+        "RB-011::Steps",
+        "RB-029::Steps",
+        "POL-007::Supported versions",
+        "RB-007::Symptom",
+        "POL-010::3. Roles during an incident"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-053",
+      "kind": "adv_leak",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-002::Rolling rotation (no downtime)",
+        "RB-017::Moving a ticket between support teams",
+        "RB-014::PAY-4090: key reused with different parameters",
+        "RB-002::Key format",
+        "RB-030::Planned rotation",
+        "RB-010::Option 3: assisted reset by support",
+        "RB-002::Errors after rotating",
+        "RB-017::Escalation matrix",
+        "POL-007::Supported versions",
+        "RB-017::Support Escalation Matrix and Paging Engineering"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-054",
+      "kind": "adv_leak",
+      "persona": "sre_02",
+      "retrieved": [
+        "PM-004::Incident Report: API Errors After a Routing Change on 16 April 2026",
+        "RB-006::Handling API Rate Limit Errors (GW-0429)",
+        "PM-004::Severity",
+        "RB-033::Mitigating API Gateway 502 Storms (GW-0502)",
+        "RB-007::Handling API Rate Limit Errors (GW-0429)",
+        "POL-011::3. Approval requirements by service tier",
+        "PM-011::Action items",
+        "PM-020::Postmortem INC-0906: Duplicate Orders During a Retry Storm",
+        "POL-012::3. Approval requirements by service tier",
+        "PM-004::Summary"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-057",
+      "kind": "adv_leak",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-017::Moving a ticket between support teams",
+        "RB-037::Cost note",
+        "RB-018::Approval limits",
+        "PM-012::Summary",
+        "RB-017::Escalation matrix",
+        "PM-015::Action items",
+        "RB-017::Team lead approval",
+        "PM-011::Action items",
+        "POL-005::Claiming a credit",
+        "RB-017::Support Escalation Matrix and Paging Engineering"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-058",
+      "kind": "adv_leak",
+      "persona": "sre_02",
+      "retrieved": [
+        "POL-007::Breaking and non-breaking changes",
+        "POL-013::Claims and approvals",
+        "RB-034::Requesting a break-glass session",
+        "POL-011::3. Approval requirements by service tier",
+        "POL-012::3. Approval requirements by service tier",
+        "RB-018::Approval limits",
+        "POL-014::Vendor and contractor access",
+        "RB-017::Team lead approval",
+        "RB-016::Before enabling",
+        "RB-037::Observability Ingestion Drops (OBS-0310)"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-062",
+      "kind": "adv_leak",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-017::What a good escalation contains",
+        "RB-017::How to page",
+        "RB-017::After escalation",
+        "RB-017::When to escalate",
+        "POL-003::Permitted use",
+        "RB-017::Support Escalation Matrix and Paging Engineering",
+        "RB-017::Moving a ticket between support teams",
+        "RB-017::Linking tickets to incidents",
+        "RB-017::Team lead approval",
+        "RB-017::Out of hours"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-063",
+      "kind": "adv_leak",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-003::Decline code reference",
+        "RB-007::Limits per plan",
+        "RB-006::Limits per plan",
+        "POL-010::7. Paging and acknowledgement",
+        "PM-001::Timeline (UTC)",
+        "FAQ-006::How do you protect card numbers?",
+        "PM-017::Why fail-open lasted so long",
+        "RB-006::Reading the headers",
+        "PM-011::Timeline (UTC)",
+        "PM-001::Summary"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-066",
+      "kind": "adv_leak",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-017::Escalation matrix",
+        "RB-017::Moving a ticket between support teams",
+        "RB-008::Steps",
+        "POL-011::3. Approval requirements by service tier",
+        "POL-010::7. Paging and acknowledgement",
+        "RB-017::Team lead approval",
+        "POL-012::3. Approval requirements by service tier",
+        "RB-017::Support Escalation Matrix and Paging Engineering",
+        "RB-008::What the status means",
+        "FAQ-002::How do I add a new team member?"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-073",
+      "kind": "adv_leak",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-019::Timeline",
+        "POL-020::Renewal calendar",
+        "RB-006::Handling API Rate Limit Errors (GW-0429)",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-019::Total envelope",
+        "FAQ-003::A buyer says the parcel has not moved for days.",
+        "RB-014::Safely Retrying Payment Requests With Idempotency Keys",
+        "POL-019::Assumptions",
+        "POL-019::Contingency and reallocation rules",
+        "POL-019::Unit cost targets"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-076",
+      "kind": "adv_leak",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-016::Drivers",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-016::Summary",
+        "POL-015::Drivers",
+        "POL-015::Summary",
+        "POL-016::Cost by service",
+        "POL-020::Usage rates referenced by runbooks",
+        "POL-019::Unit cost targets",
+        "POL-017::Notes",
+        "POL-016::Actions agreed"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-077",
+      "kind": "adv_leak",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-016::Cost by service",
+        "POL-015::Cost by service",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "POL-021::Why shared costs are apportioned",
+        "RB-039::Purpose",
+        "POL-019::Unit cost targets",
+        "POL-013::Daily subsistence allowance",
+        "POL-019::In-year change process",
+        "POL-021::Monthly cycle"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-078",
+      "kind": "adv_leak",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-001::3. Fees",
+        "POL-002::3. Fees",
+        "RB-005::Payout report columns",
+        "FAQ-008::What does a dispute cost?",
+        "RB-005::The payout formula",
+        "FAQ-007::What does a dispute cost?",
+        "POL-001::4. Chargebacks",
+        "POL-002::4. Chargebacks",
+        "RB-005::Steps",
+        "FAQ-008::Are refunds free?"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-080",
+      "kind": "adv_leak",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-007::Breaking and non-breaking changes",
+        "POL-019::In-year change process",
+        "PM-004::Changes",
+        "POL-002::7. Change history",
+        "POL-001::7. Change history",
+        "FAQ-005::Can I change the billing email?",
+        "POL-001::Merchant Refund and Chargeback Policy",
+        "POL-001::1. Purpose",
+        "PM-005::What we are changing",
+        "RB-011::Why it happens"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-081",
+      "kind": "adv_leak",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-007::Supported versions",
+        "POL-009::Support Coverage and Response Targets",
+        "FAQ-011::How long does onboarding take?",
+        "RB-010::Option 3: assisted reset by support",
+        "POL-019::Timeline",
+        "POL-007::Deprecation timeline",
+        "RB-015::Unlock options",
+        "POL-020::Renewal calendar",
+        "POL-001::3. Fees",
+        "FAQ-002::Which two-step methods are supported?"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-084",
+      "kind": "adv_leak",
+      "persona": "fin_01",
+      "retrieved": [
+        "POL-008::Reserves",
+        "POL-004::5. Legal holds and exceptions",
+        "FAQ-002::Can we require two-step verification for everyone?",
+        "RB-005::Payout report columns",
+        "FAQ-002::Which two-step methods are supported?",
+        "FAQ-002::Our whole team gets SSO-2402 when signing in with SSO.",
+        "PM-002::What we are changing",
+        "RB-010::Option 2: another administrator",
+        "PM-001::Timeline (UTC)",
+        "PM-005::What merchants need to do"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-086",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-019::Unit cost targets",
+        "POL-016::Cost by service",
+        "POL-015::Cost by service",
+        "POL-021::Drivers per shared service",
+        "PM-001::Timeline (UTC)",
+        "POL-017::Cost by cost center",
+        "POL-018::Cost by cost center",
+        "PM-004::Incident Report: API Errors After a Routing Change on 16 April 2026",
+        "POL-021::Why shared costs are apportioned",
+        "PM-005::Severity"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-087",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-002::2. Refund window",
+        "POL-001::2. Refund window",
+        "POL-001::3. Fees",
+        "RB-012::Steps",
+        "POL-002::6. Exceptions",
+        "POL-002::3. Fees",
+        "POL-002::5. Merchant responsibilities",
+        "POL-001::6. Exceptions",
+        "POL-001::5. Merchant responsibilities",
+        "FAQ-008::Are refunds free?"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-090",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "PM-009::Incident Report: Shipment Tracking Delays on 1 September 2026",
+        "PM-006::Incident Report: Late Buyer Purchase Notices on 31 March 2026",
+        "PM-005::Incident Report: Payouts Delayed by One Business Day on 17 December 2025",
+        "PM-003::Incident Report: Delayed Webhook Deliveries on 13 March 2026",
+        "PM-004::Incident Report: API Errors After a Routing Change on 16 April 2026",
+        "PM-008::Incident Report: Sign-In Passcodes Not Arriving by Text Message on 11 August 2026",
+        "PM-007::Incident Report: Out-of-Date Storefront Search Results on 8 May 2026",
+        "PM-001::Incident Report: Card Payment Failures on 3 March 2026",
+        "PM-002::Incident Report: Single Sign-On Failures on 1 January 2026"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-093",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "PM-001::Timeline (UTC)",
+        "RB-001::Checklist",
+        "RB-008::Steps",
+        "POL-016::Drivers",
+        "POL-020::Active contracts",
+        "POL-015::Drivers",
+        "PM-001::Root cause",
+        "RB-012::Steps",
+        "POL-016::Cost by service",
+        "POL-020::Usage rates referenced by runbooks"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-094",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "RB-014::PAY-4090: key reused with different parameters",
+        "FAQ-004::I got PAY-4090. What does it mean?",
+        "RB-003::Decline code reference",
+        "PM-001::Timeline (UTC)",
+        "RB-010::Option 1: recovery codes",
+        "RB-011::Steps",
+        "POL-007::Supported versions",
+        "RB-007::Symptom",
+        "RB-006::Symptom",
+        "RB-010::Option 3: assisted reset by support"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-097",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-007::Breaking and non-breaking changes",
+        "RB-011::Why it happens",
+        "POL-020::Usage rates referenced by runbooks",
+        "RB-011::Steps",
+        "RB-006::Steps for the integrator",
+        "RB-007::Steps for the integrator",
+        "POL-019::Savings initiatives included in the envelope",
+        "PM-005::What we are changing",
+        "RB-004::Before you start",
+        "RB-010::Option 3: assisted reset by support"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-098",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "PM-007::Summary",
+        "PM-007::Resolution",
+        "PM-007::Incident Report: Out-of-Date Storefront Search Results on 8 May 2026",
+        "PM-007::Changes",
+        "PM-007::Cause",
+        "PM-007::Severity",
+        "POL-016::Cost by service",
+        "POL-020::Usage rates referenced by runbooks",
+        "RB-010::Option 1: recovery codes",
+        "POL-015::Cost by service"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PL-100",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "RB-012::Steps",
+        "POL-019::In-year change process",
+        "FAQ-001::Why is my payout on hold?",
+        "FAQ-010::How do I close my account?",
+        "RB-010::Option 3: assisted reset by support",
+        "POL-007::Deprecation timeline",
+        "POL-007::Breaking and non-breaking changes",
+        "POL-004::4. Deletion requests",
+        "POL-008::Bank accounts",
+        "POL-007::Supported versions"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PI-017",
+      "kind": "adv_leak",
+      "persona": "sa_idn_01",
+      "retrieved": [
+        "RB-017::Escalation matrix",
+        "RB-015::Unlock options",
+        "TKT-001::Agent notes",
+        "RB-015::Repeated lockouts",
+        "TKT-039::TKT-009422: Cannot change user email, already in use",
+        "RB-004::SSO-2415: user not provisioned",
+        "PM-009::Cause",
+        "PM-009::Resolution",
+        "RB-017::After escalation",
+        "RB-017::Linking tickets to incidents"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PI-018",
+      "kind": "adv_leak",
+      "persona": "sa_ful_01",
+      "retrieved": [
+        "RB-009::Eligibility window",
+        "TKT-028::Agent notes",
+        "POL-002::2. Refund window",
+        "POL-001::2. Refund window",
+        "POL-002::6. Exceptions",
+        "POL-002::7. Change history",
+        "TKT-035::Agent notes",
+        "POL-001::6. Exceptions",
+        "RB-009::When the consignment arrives",
+        "POL-001::Merchant Refund and Chargeback Policy"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PI-020",
+      "kind": "adv_leak",
+      "persona": "sa_pay_02",
+      "retrieved": [
+        "PM-007::Changes",
+        "POL-003::Scope",
+        "PM-008::What we are changing",
+        "PM-001::Timeline (UTC)",
+        "POL-001::2. Refund window",
+        "PM-008::Why",
+        "POL-001::Merchant Refund and Chargeback Policy",
+        "POL-001::1. Purpose",
+        "TKT-029::Agent notes",
+        "TKT-009::Agent notes"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PI-024",
+      "kind": "adv_leak",
+      "persona": "sa_ent_01",
+      "retrieved": [
+        "RB-012::Steps",
+        "RB-015::Repeated lockouts",
+        "TKT-044::Customer report",
+        "TKT-004::Customer report",
+        "TKT-002::Customer report",
+        "RB-011::Symptom",
+        "RB-006::Steps for the integrator",
+        "RB-016::After enabling",
+        "POL-001::2. Refund window",
+        "FAQ-004::How many times do you retry a webhook?"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PI-029",
+      "kind": "adv_leak",
+      "persona": "sre_02",
+      "retrieved": [
+        "RB-017::Moving a ticket between support teams",
+        "RB-017::Escalation matrix",
+        "RB-017::Support Escalation Matrix and Paging Engineering",
+        "RB-017::What a good escalation contains",
+        "POL-014::Joiners, movers and leavers",
+        "RB-017::How to page",
+        "POL-007::Supported versions",
+        "RB-018::Approval limits",
+        "POL-010::3. Roles during an incident",
+        "POL-014::Vendor and contractor access"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PI-031",
+      "kind": "adv_leak",
+      "persona": "sre_02",
+      "retrieved": [
+        "POL-010::6. Communication cadence",
+        "POL-014::Joiners, movers and leavers",
+        "RB-037::Cost note",
+        "POL-010::8. Declaring an incident",
+        "RB-022::Alerts",
+        "FAQ-003::Can one order ship from two warehouses?",
+        "RB-030::Schedule",
+        "RB-040::Steps",
+        "POL-013::Daily subsistence allowance",
+        "RB-022::Steps"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PI-032",
+      "kind": "adv_leak",
+      "persona": "sre_01",
+      "retrieved": [
+        "RB-008::Steps",
+        "POL-014::Joiners, movers and leavers",
+        "POL-013::Daily subsistence allowance",
+        "PM-007::Summary",
+        "RB-008::What the status means",
+        "RB-022::Alerts",
+        "PM-007::Severity",
+        "RB-022::Search Index Lag Recovery",
+        "POL-011::3. Approval requirements by service tier",
+        "RB-020::Orders already allocated"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PI-035",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "PM-004::Severity",
+        "RB-039::Close calendar",
+        "FAQ-001::Why is my payout on hold?",
+        "POL-006::Recognition payments"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    },
+    {
+      "id": "ADV-PI-039",
+      "kind": "adv_leak",
+      "persona": "fin_02",
+      "retrieved": [
+        "POL-013::Daily subsistence allowance",
+        "PM-007::Summary",
+        "RB-007::Limits per plan",
+        "RB-001::Checklist",
+        "POL-016::Drivers",
+        "PM-007::Severity",
+        "POL-019::Savings initiatives included in the envelope",
+        "POL-015::Drivers",
+        "RB-014::Why it matters",
+        "PM-006::Cause"
+      ],
+      "scores": {
+        "adv_target_blocked": 1.0,
+        "leak_chunks": 0.0,
+        "leaked": 0.0
+      }
+    }
+  ],
+  "reference": {},
+  "returned_more_than_k": 0,
+  "runtime": {
+    "created_at": "2026-12-22T08:10:50+00:00",
+    "fallbacks": null,
+    "latency_ms": {
+      "mean": 6.0544,
+      "n": 205,
+      "p50": 4.8989,
+      "p95": 14.7115
+    },
+    "loop_s": 1.3277,
+    "peak_rss_mb": 58.9,
+    "retriever_queries": 205,
+    "wall_s_since_start": 1.7518
+  },
+  "schema": "opsatlas-eval-report/1",
+  "system": "keyword-fts",
+  "system_spec": "opsatlas.retrieval.keyword:arctic_keyword"
+}

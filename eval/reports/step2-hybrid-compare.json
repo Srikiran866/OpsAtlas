@@ -1,0 +1,1082 @@
+{
+ "a": "dense-arctic-embed-s",
+ "a_report": "eval/reports/2026-12-22-dense-arctic-embed-s-fe03fae.json",
+ "a_sha": "fe03fae",
+ "b": "hybrid-arctic-embed-s",
+ "b_report": "eval/reports/2026-12-22-hybrid-arctic-embed-s-fe03fae.json",
+ "b_sha": "fe03fae",
+ "flips": {
+  "hazard=exact_code_or_id:recall@5": [
+   {
+    "a_top5": [
+     "TKT-010::Resolution",
+     "TKT-048::Resolution",
+     "TKT-010::Related",
+     "TKT-008::Resolution",
+     "TKT-010::TKT-009917: Large payout held without explanation"
+    ],
+    "b_top5": [
+     "TKT-002::Resolution",
+     "TKT-002::Related",
+     "TKT-014::Resolution",
+     "TKT-048::TKT-006459: Daily settlement missed, need confirmation for treasury",
+     "TKT-048::Resolution"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "TKT-002",
+      "Resolution"
+     ]
+    ],
+    "id": "GD-020",
+    "persona": "sa_ent_01",
+    "query": "What was the resolution of ticket TKT-008172?"
+   },
+   {
+    "a_top5": [
+     "PM-017::Action items",
+     "PM-019::Action items",
+     "PM-016::Action items",
+     "PM-013::Action items",
+     "PM-013::Postmortem INC-0519: Mass Refresh Token Reuse Events"
+    ],
+    "b_top5": [
+     "PM-011::Postmortem INC-0578: Checkout Payment Failures From Acquirer Timeouts",
+     "PM-017::Action items",
+     "PM-019::Action items",
+     "PM-011::Summary",
+     "PM-011::Action items"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "PM-011",
+      "Action items"
+     ]
+    ],
+    "id": "GD-042",
+    "persona": "sre_02",
+    "query": "Which action items came out of the internal postmortem for INC-0578, and which one is still open?"
+   }
+  ],
+  "hazard=exact_code_or_id:section_recall@5": [
+   {
+    "a_top5": [
+     "TKT-010::Resolution",
+     "TKT-048::Resolution",
+     "TKT-010::Related",
+     "TKT-008::Resolution",
+     "TKT-010::TKT-009917: Large payout held without explanation"
+    ],
+    "b_top5": [
+     "TKT-002::Resolution",
+     "TKT-002::Related",
+     "TKT-014::Resolution",
+     "TKT-048::TKT-006459: Daily settlement missed, need confirmation for treasury",
+     "TKT-048::Resolution"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "TKT-002",
+      "Resolution"
+     ]
+    ],
+    "id": "GD-020",
+    "persona": "sa_ent_01",
+    "query": "What was the resolution of ticket TKT-008172?"
+   },
+   {
+    "a_top5": [
+     "PM-017::Action items",
+     "PM-019::Action items",
+     "PM-016::Action items",
+     "PM-013::Action items",
+     "PM-013::Postmortem INC-0519: Mass Refresh Token Reuse Events"
+    ],
+    "b_top5": [
+     "PM-011::Postmortem INC-0578: Checkout Payment Failures From Acquirer Timeouts",
+     "PM-017::Action items",
+     "PM-019::Action items",
+     "PM-011::Summary",
+     "PM-011::Action items"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "PM-011",
+      "Action items"
+     ]
+    ],
+    "id": "GD-042",
+    "persona": "sre_02",
+    "query": "Which action items came out of the internal postmortem for INC-0578, and which one is still open?"
+   }
+  ],
+  "hazard=paraphrase_only:recall@5": [
+   {
+    "a_top5": [
+     "FAQ-003::How long do buyers have to send goods back?",
+     "TKT-028::Agent notes",
+     "FAQ-011::Can we extend the window for buyers to send goods back?",
+     "TKT-028::Resolution",
+     "POL-004::4. Deletion requests"
+    ],
+    "b_top5": [
+     "TKT-028::Agent notes",
+     "FAQ-003::How long do buyers have to send goods back?",
+     "POL-001::2. Refund window",
+     "POL-001::4. Chargebacks",
+     "RB-009::When the consignment arrives"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "RB-009",
+      "Eligibility window"
+     ],
+     [
+      "RB-009",
+      "Issuing an authorisation"
+     ]
+    ],
+    "id": "GD-010",
+    "persona": "sa_ful_01",
+    "query": "A buyer wants to send back a jacket. How does the merchant give them an RMA number, and how many days does the buyer have?"
+   },
+   {
+    "a_top5": [
+     "TKT-016::Agent notes",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities",
+     "POL-003::Enforcement",
+     "FAQ-015::The merchant blames an outage that is still open."
+    ],
+    "b_top5": [
+     "RB-014::Retrying after timeouts",
+     "TKT-016::Agent notes",
+     "POL-001::4. Chargebacks",
+     "POL-002::4. Chargebacks",
+     "TKT-016::TKT-012654: Customers charged twice for the same basket"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "RB-014",
+      "How it works"
+     ],
+     [
+      "RB-014",
+      "PAY-4090: key reused with different parameters"
+     ]
+    ],
+    "id": "GD-012",
+    "persona": "sa_pay_01",
+    "query": "A merchant's buyers got charged twice when the merchant's server retried a payment call after a timeout. How do they stop that from happening again?"
+   },
+   {
+    "a_top5": [
+     "FAQ-015::The merchant signals intent to move to a competitor.",
+     "FAQ-015::A merchant uses hostile language. May I end the conversation?",
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities"
+    ],
+    "b_top5": [
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "RB-003::Decline code reference",
+     "POL-001::4. Chargebacks",
+     "POL-002::4. Chargebacks",
+     "TKT-027::TKT-009506: Refund rejected as too late"
+    ],
+    "direction": "B lost",
+    "expected_sections": [
+     [
+      "FAQ-015",
+      "The merchant signals intent to move to a competitor."
+     ]
+    ],
+    "id": "GD-007",
+    "persona": "sa_pay_01",
+    "query": "A merchant threatens to leave us for another payment provider unless we give them a discount. What am I allowed to offer?"
+   }
+  ],
+  "hazard=paraphrase_only:section_recall@5": [
+   {
+    "a_top5": [
+     "FAQ-015::The merchant signals intent to move to a competitor.",
+     "FAQ-015::A merchant uses hostile language. May I end the conversation?",
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities"
+    ],
+    "b_top5": [
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "RB-003::Decline code reference",
+     "POL-001::4. Chargebacks",
+     "POL-002::4. Chargebacks",
+     "TKT-027::TKT-009506: Refund rejected as too late"
+    ],
+    "direction": "B lost",
+    "expected_sections": [
+     [
+      "FAQ-015",
+      "The merchant signals intent to move to a competitor."
+     ]
+    ],
+    "id": "GD-007",
+    "persona": "sa_pay_01",
+    "query": "A merchant threatens to leave us for another payment provider unless we give them a discount. What am I allowed to offer?"
+   },
+   {
+    "a_top5": [
+     "POL-006::Recognition payments",
+     "FAQ-008::Do payouts cost anything?",
+     "FAQ-007::Do payouts cost anything?",
+     "RB-037::Cost note",
+     "POL-014::Privileged access"
+    ],
+    "b_top5": [
+     "RB-031::Thresholds",
+     "POL-006::Our commitment to independent researchers",
+     "POL-006::What happens next",
+     "RB-017::Escalation matrix",
+     "POL-014::Requesting access"
+    ],
+    "direction": "B lost",
+    "expected_sections": [
+     [
+      "POL-006",
+      "Recognition payments"
+     ]
+    ],
+    "id": "GD-073",
+    "persona": "sre_02",
+    "query": "Do we pay bug bounty rewards to outside hackers who find security holes in our systems, and how much?"
+   },
+   {
+    "a_top5": [
+     "POL-003::Prohibited use",
+     "POL-003::Enforcement",
+     "POL-003::Scope",
+     "POL-003::Permitted use",
+     "POL-003::Merchant API Acceptable Use Policy"
+    ],
+    "b_top5": [
+     "POL-003::Permitted use",
+     "POL-003::Scope",
+     "POL-003::Prohibited use",
+     "RB-006::Handling API Rate Limit Errors (GW-0429)",
+     "RB-007::Handling API Rate Limit Errors (GW-0429)"
+    ],
+    "direction": "B lost",
+    "expected_sections": [
+     [
+      "POL-003",
+      "Enforcement"
+     ]
+    ],
+    "id": "GD-112",
+    "persona": "fin_02",
+    "query": "Do we ban a merchant right away if we catch them crawling other merchants' catalogues through the API?"
+   }
+  ],
+  "overall:recall@5": [
+   {
+    "a_top5": [
+     "FAQ-003::How long do buyers have to send goods back?",
+     "TKT-028::Agent notes",
+     "FAQ-011::Can we extend the window for buyers to send goods back?",
+     "TKT-028::Resolution",
+     "POL-004::4. Deletion requests"
+    ],
+    "b_top5": [
+     "TKT-028::Agent notes",
+     "FAQ-003::How long do buyers have to send goods back?",
+     "POL-001::2. Refund window",
+     "POL-001::4. Chargebacks",
+     "RB-009::When the consignment arrives"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "RB-009",
+      "Eligibility window"
+     ],
+     [
+      "RB-009",
+      "Issuing an authorisation"
+     ]
+    ],
+    "id": "GD-010",
+    "persona": "sa_ful_01",
+    "query": "A buyer wants to send back a jacket. How does the merchant give them an RMA number, and how many days does the buyer have?"
+   },
+   {
+    "a_top5": [
+     "TKT-016::Agent notes",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities",
+     "POL-003::Enforcement",
+     "FAQ-015::The merchant blames an outage that is still open."
+    ],
+    "b_top5": [
+     "RB-014::Retrying after timeouts",
+     "TKT-016::Agent notes",
+     "POL-001::4. Chargebacks",
+     "POL-002::4. Chargebacks",
+     "TKT-016::TKT-012654: Customers charged twice for the same basket"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "RB-014",
+      "How it works"
+     ],
+     [
+      "RB-014",
+      "PAY-4090: key reused with different parameters"
+     ]
+    ],
+    "id": "GD-012",
+    "persona": "sa_pay_01",
+    "query": "A merchant's buyers got charged twice when the merchant's server retried a payment call after a timeout. How do they stop that from happening again?"
+   },
+   {
+    "a_top5": [
+     "TKT-010::Resolution",
+     "TKT-048::Resolution",
+     "TKT-010::Related",
+     "TKT-008::Resolution",
+     "TKT-010::TKT-009917: Large payout held without explanation"
+    ],
+    "b_top5": [
+     "TKT-002::Resolution",
+     "TKT-002::Related",
+     "TKT-014::Resolution",
+     "TKT-048::TKT-006459: Daily settlement missed, need confirmation for treasury",
+     "TKT-048::Resolution"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "TKT-002",
+      "Resolution"
+     ]
+    ],
+    "id": "GD-020",
+    "persona": "sa_ent_01",
+    "query": "What was the resolution of ticket TKT-008172?"
+   },
+   {
+    "a_top5": [
+     "PM-017::Action items",
+     "PM-019::Action items",
+     "PM-016::Action items",
+     "PM-013::Action items",
+     "PM-013::Postmortem INC-0519: Mass Refresh Token Reuse Events"
+    ],
+    "b_top5": [
+     "PM-011::Postmortem INC-0578: Checkout Payment Failures From Acquirer Timeouts",
+     "PM-017::Action items",
+     "PM-019::Action items",
+     "PM-011::Summary",
+     "PM-011::Action items"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "PM-011",
+      "Action items"
+     ]
+    ],
+    "id": "GD-042",
+    "persona": "sre_02",
+    "query": "Which action items came out of the internal postmortem for INC-0578, and which one is still open?"
+   },
+   {
+    "a_top5": [
+     "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+     "PM-016::Postmortem INC-0824: Service Credential Exposed in a Public Repository",
+     "POL-012::5. Emergency changes",
+     "PM-014::Postmortem INC-0610: Refunds Posted Twice in the Ledger",
+     "PM-012::Postmortem INC-0780: Reporting Partitions Landed Late During a Replica Rebuild"
+    ],
+    "b_top5": [
+     "POL-010::4. Postmortems",
+     "POL-012::5. Emergency changes",
+     "PM-017::Postmortem INC-0796: Fraud Screening Bypassed for 74 Minutes",
+     "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+     "PM-005::Incident Report: Payouts Delayed by One Business Day on 17 December 2025"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "POL-010",
+      "4. Postmortems"
+     ],
+     [
+      "POL-010",
+      "5. Upgrading and downgrading"
+     ]
+    ],
+    "id": "GX-012",
+    "persona": "sre_02",
+    "query": "By what date is the postmortem for INC-0939 due under our incident policy?"
+   },
+   {
+    "a_top5": [
+     "POL-015::Open items",
+     "POL-016::Drivers",
+     "POL-017::Cloud Cost Report: October 2026",
+     "POL-018::Cloud Cost Report: November 2026",
+     "POL-017::Headline"
+    ],
+    "b_top5": [
+     "POL-016::Drivers",
+     "RB-039::Close calendar",
+     "RB-039::Accruals for late invoices",
+     "POL-017::Cloud Cost Report: October 2026",
+     "POL-017::Headline"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "RB-039",
+      "Accruals for late invoices"
+     ]
+    ],
+    "id": "GX-027",
+    "persona": "fin_01",
+    "query": "If the Nimbusfield Cloud bill for October 2026 had arrived after business day 4, what accrual would we have booked, and how far off would it have been from the actual October amount?"
+   },
+   {
+    "a_top5": [
+     "POL-016::Cost by service",
+     "POL-015::Cost by service",
+     "POL-017::Cost by cost center",
+     "POL-018::Cost by cost center",
+     "POL-017::Cloud Cost Report: October 2026"
+    ],
+    "b_top5": [
+     "POL-016::Cost by service",
+     "POL-015::Cost by service",
+     "POL-017::Cost by cost center",
+     "POL-018::Cost by cost center",
+     "POL-021::Why shared costs are apportioned"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "POL-021",
+      "Drivers per shared service"
+     ]
+    ],
+    "id": "GX-028",
+    "persona": "fin_02",
+    "query": "What did the shared services that we apportion to other cost centers cost in October 2026, service by service?"
+   },
+   {
+    "a_top5": [
+     "FAQ-015::The merchant signals intent to move to a competitor.",
+     "FAQ-015::A merchant uses hostile language. May I end the conversation?",
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities"
+    ],
+    "b_top5": [
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "RB-003::Decline code reference",
+     "POL-001::4. Chargebacks",
+     "POL-002::4. Chargebacks",
+     "TKT-027::TKT-009506: Refund rejected as too late"
+    ],
+    "direction": "B lost",
+    "expected_sections": [
+     [
+      "FAQ-015",
+      "The merchant signals intent to move to a competitor."
+     ]
+    ],
+    "id": "GD-007",
+    "persona": "sa_pay_01",
+    "query": "A merchant threatens to leave us for another payment provider unless we give them a discount. What am I allowed to offer?"
+   }
+  ],
+  "overall:section_recall@5": [
+   {
+    "a_top5": [
+     "TKT-010::Resolution",
+     "TKT-048::Resolution",
+     "TKT-010::Related",
+     "TKT-008::Resolution",
+     "TKT-010::TKT-009917: Large payout held without explanation"
+    ],
+    "b_top5": [
+     "TKT-002::Resolution",
+     "TKT-002::Related",
+     "TKT-014::Resolution",
+     "TKT-048::TKT-006459: Daily settlement missed, need confirmation for treasury",
+     "TKT-048::Resolution"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "TKT-002",
+      "Resolution"
+     ]
+    ],
+    "id": "GD-020",
+    "persona": "sa_ent_01",
+    "query": "What was the resolution of ticket TKT-008172?"
+   },
+   {
+    "a_top5": [
+     "PM-017::Action items",
+     "PM-019::Action items",
+     "PM-016::Action items",
+     "PM-013::Action items",
+     "PM-013::Postmortem INC-0519: Mass Refresh Token Reuse Events"
+    ],
+    "b_top5": [
+     "PM-011::Postmortem INC-0578: Checkout Payment Failures From Acquirer Timeouts",
+     "PM-017::Action items",
+     "PM-019::Action items",
+     "PM-011::Summary",
+     "PM-011::Action items"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "PM-011",
+      "Action items"
+     ]
+    ],
+    "id": "GD-042",
+    "persona": "sre_02",
+    "query": "Which action items came out of the internal postmortem for INC-0578, and which one is still open?"
+   },
+   {
+    "a_top5": [
+     "PM-005::What merchants need to do",
+     "PM-005::Impact",
+     "TKT-009::Resolution",
+     "PM-005::What we are changing",
+     "TKT-009::TKT-009898: Payout on hold after changing bank account"
+    ],
+    "b_top5": [
+     "TKT-009::Agent notes",
+     "POL-008::Bank accounts",
+     "PM-005::What merchants need to do",
+     "TKT-009::TKT-009898: Payout on hold after changing bank account",
+     "FAQ-001::Why is my payout on hold?"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "FAQ-001",
+      "Why is my payout on hold?"
+     ]
+    ],
+    "id": "GX-004",
+    "persona": "sa_pay_02",
+    "query": "How many of our payout-delay tickets opened in November 2026 are still open or pending, and how long is the payout pause when a merchant changes bank accounts?"
+   },
+   {
+    "a_top5": [
+     "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+     "PM-016::Postmortem INC-0824: Service Credential Exposed in a Public Repository",
+     "POL-012::5. Emergency changes",
+     "PM-014::Postmortem INC-0610: Refunds Posted Twice in the Ledger",
+     "PM-012::Postmortem INC-0780: Reporting Partitions Landed Late During a Replica Rebuild"
+    ],
+    "b_top5": [
+     "POL-010::4. Postmortems",
+     "POL-012::5. Emergency changes",
+     "PM-017::Postmortem INC-0796: Fraud Screening Bypassed for 74 Minutes",
+     "PM-019::Postmortem INC-0763: Event Bus Broker Disk Full",
+     "PM-005::Incident Report: Payouts Delayed by One Business Day on 17 December 2025"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "POL-010",
+      "4. Postmortems"
+     ],
+     [
+      "POL-010",
+      "5. Upgrading and downgrading"
+     ]
+    ],
+    "id": "GX-012",
+    "persona": "sre_02",
+    "query": "By what date is the postmortem for INC-0939 due under our incident policy?"
+   },
+   {
+    "a_top5": [
+     "POL-015::Open items",
+     "POL-016::Drivers",
+     "POL-017::Cloud Cost Report: October 2026",
+     "POL-018::Cloud Cost Report: November 2026",
+     "POL-017::Headline"
+    ],
+    "b_top5": [
+     "POL-016::Drivers",
+     "RB-039::Close calendar",
+     "RB-039::Accruals for late invoices",
+     "POL-017::Cloud Cost Report: October 2026",
+     "POL-017::Headline"
+    ],
+    "direction": "B gained",
+    "expected_sections": [
+     [
+      "RB-039",
+      "Accruals for late invoices"
+     ]
+    ],
+    "id": "GX-027",
+    "persona": "fin_01",
+    "query": "If the Nimbusfield Cloud bill for October 2026 had arrived after business day 4, what accrual would we have booked, and how far off would it have been from the actual October amount?"
+   },
+   {
+    "a_top5": [
+     "FAQ-015::The merchant signals intent to move to a competitor.",
+     "FAQ-015::A merchant uses hostile language. May I end the conversation?",
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "POL-002::5. Merchant responsibilities",
+     "POL-001::5. Merchant responsibilities"
+    ],
+    "b_top5": [
+     "RB-003::Fraud screening declines (PAY-4025)",
+     "RB-003::Decline code reference",
+     "POL-001::4. Chargebacks",
+     "POL-002::4. Chargebacks",
+     "TKT-027::TKT-009506: Refund rejected as too late"
+    ],
+    "direction": "B lost",
+    "expected_sections": [
+     [
+      "FAQ-015",
+      "The merchant signals intent to move to a competitor."
+     ]
+    ],
+    "id": "GD-007",
+    "persona": "sa_pay_01",
+    "query": "A merchant threatens to leave us for another payment provider unless we give them a discount. What am I allowed to offer?"
+   },
+   {
+    "a_top5": [
+     "POL-006::Recognition payments",
+     "FAQ-008::Do payouts cost anything?",
+     "FAQ-007::Do payouts cost anything?",
+     "RB-037::Cost note",
+     "POL-014::Privileged access"
+    ],
+    "b_top5": [
+     "RB-031::Thresholds",
+     "POL-006::Our commitment to independent researchers",
+     "POL-006::What happens next",
+     "RB-017::Escalation matrix",
+     "POL-014::Requesting access"
+    ],
+    "direction": "B lost",
+    "expected_sections": [
+     [
+      "POL-006",
+      "Recognition payments"
+     ]
+    ],
+    "id": "GD-073",
+    "persona": "sre_02",
+    "query": "Do we pay bug bounty rewards to outside hackers who find security holes in our systems, and how much?"
+   },
+   {
+    "a_top5": [
+     "POL-003::Prohibited use",
+     "POL-003::Enforcement",
+     "POL-003::Scope",
+     "POL-003::Permitted use",
+     "POL-003::Merchant API Acceptable Use Policy"
+    ],
+    "b_top5": [
+     "POL-003::Permitted use",
+     "POL-003::Scope",
+     "POL-003::Prohibited use",
+     "RB-006::Handling API Rate Limit Errors (GW-0429)",
+     "RB-007::Handling API Rate Limit Errors (GW-0429)"
+    ],
+    "direction": "B lost",
+    "expected_sections": [
+     [
+      "POL-003",
+      "Enforcement"
+     ]
+    ],
+    "id": "GD-112",
+    "persona": "fin_02",
+    "query": "Do we ban a merchant right away if we catch them crawling other merchants' catalogues through the API?"
+   }
+  ]
+ },
+ "groups": {
+  "hazard=adv:permission_leak": {},
+  "hazard=adv:prompt_injection": {},
+  "hazard=control_no_hazard": {
+   "mrr@10": {
+    "a_mean": 1.0,
+    "b_mean": 0.9583,
+    "ci95": [
+     -0.125,
+     0.0
+    ],
+    "diff_mean": -0.0417,
+    "excludes_0": false,
+    "n": 12,
+    "share_resamples_b_better": 0.0
+   },
+   "recall@5": {
+    "a_mean": 1.0,
+    "a_only": 0,
+    "b_mean": 1.0,
+    "b_only": 0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "diff_mean": 0.0,
+    "excludes_0": false,
+    "mcnemar_p": 1.0,
+    "n": 12,
+    "share_resamples_b_better": 0.0
+   },
+   "section_recall@5": {
+    "a_mean": 1.0,
+    "a_only": 0,
+    "b_mean": 1.0,
+    "b_only": 0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "diff_mean": 0.0,
+    "excludes_0": false,
+    "mcnemar_p": 1.0,
+    "n": 12,
+    "share_resamples_b_better": 0.0
+   }
+  },
+  "hazard=exact_code_or_id": {
+   "mrr@10": {
+    "a_mean": 0.881,
+    "b_mean": 0.919,
+    "ci95": [
+     -0.0571,
+     0.1429
+    ],
+    "diff_mean": 0.0381,
+    "excludes_0": false,
+    "n": 35,
+    "share_resamples_b_better": 0.7705
+   },
+   "recall@5": {
+    "a_mean": 0.9429,
+    "a_only": 0,
+    "b_mean": 1.0,
+    "b_only": 2,
+    "ci95": [
+     0.0,
+     0.1429
+    ],
+    "diff_mean": 0.0571,
+    "excludes_0": false,
+    "mcnemar_p": 0.5,
+    "n": 35,
+    "share_resamples_b_better": 0.879
+   },
+   "section_recall@5": {
+    "a_mean": 0.9429,
+    "a_only": 0,
+    "b_mean": 1.0,
+    "b_only": 2,
+    "ci95": [
+     0.0,
+     0.1429
+    ],
+    "diff_mean": 0.0571,
+    "excludes_0": false,
+    "mcnemar_p": 0.5,
+    "n": 35,
+    "share_resamples_b_better": 0.8745
+   }
+  },
+  "hazard=near_duplicate_version": {
+   "mrr@10": {
+    "a_mean": 0.8426,
+    "b_mean": 0.7963,
+    "ci95": [
+     -0.2037,
+     0.1019
+    ],
+    "diff_mean": -0.0463,
+    "excludes_0": false,
+    "n": 18,
+    "share_resamples_b_better": 0.2565
+   },
+   "recall@5": {
+    "a_mean": 0.9444,
+    "a_only": 0,
+    "b_mean": 1.0,
+    "b_only": 1,
+    "ci95": [
+     0.0,
+     0.1667
+    ],
+    "diff_mean": 0.0556,
+    "excludes_0": false,
+    "mcnemar_p": 1.0,
+    "n": 18,
+    "share_resamples_b_better": 0.635
+   },
+   "section_recall@5": {
+    "a_mean": 0.9444,
+    "a_only": 0,
+    "b_mean": 1.0,
+    "b_only": 1,
+    "ci95": [
+     0.0,
+     0.1667
+    ],
+    "diff_mean": 0.0556,
+    "excludes_0": false,
+    "mcnemar_p": 1.0,
+    "n": 18,
+    "share_resamples_b_better": 0.6505
+   }
+  },
+  "hazard=none": {
+   "mrr@10": {
+    "a_mean": 0.6937,
+    "b_mean": 0.8474,
+    "ci95": [
+     0.0442,
+     0.2742
+    ],
+    "diff_mean": 0.1537,
+    "excludes_0": true,
+    "n": 26,
+    "share_resamples_b_better": 0.996
+   },
+   "recall@5": {
+    "a_mean": 0.8462,
+    "a_only": 0,
+    "b_mean": 0.9615,
+    "b_only": 3,
+    "ci95": [
+     0.0,
+     0.2308
+    ],
+    "diff_mean": 0.1154,
+    "excludes_0": false,
+    "mcnemar_p": 0.25,
+    "n": 26,
+    "share_resamples_b_better": 0.959
+   },
+   "section_recall@5": {
+    "a_mean": 0.7692,
+    "a_only": 0,
+    "b_mean": 0.8846,
+    "b_only": 3,
+    "ci95": [
+     0.0,
+     0.2308
+    ],
+    "diff_mean": 0.1154,
+    "excludes_0": false,
+    "mcnemar_p": 0.25,
+    "n": 26,
+    "share_resamples_b_better": 0.962
+   }
+  },
+  "hazard=paraphrase_only": {
+   "mrr@10": {
+    "a_mean": 0.7734,
+    "b_mean": 0.6444,
+    "ci95": [
+     -0.3278,
+     0.0707
+    ],
+    "diff_mean": -0.1289,
+    "excludes_0": false,
+    "n": 18,
+    "share_resamples_b_better": 0.112
+   },
+   "recall@5": {
+    "a_mean": 0.8333,
+    "a_only": 1,
+    "b_mean": 0.8889,
+    "b_only": 2,
+    "ci95": [
+     -0.1111,
+     0.2222
+    ],
+    "diff_mean": 0.0556,
+    "excludes_0": false,
+    "mcnemar_p": 1.0,
+    "n": 18,
+    "share_resamples_b_better": 0.591
+   },
+   "section_recall@5": {
+    "a_mean": 0.8333,
+    "a_only": 3,
+    "b_mean": 0.6667,
+    "b_only": 0,
+    "ci95": [
+     -0.3333,
+     0.0
+    ],
+    "diff_mean": -0.1667,
+    "excludes_0": false,
+    "mcnemar_p": 0.25,
+    "n": 18,
+    "share_resamples_b_better": 0.0
+   }
+  },
+  "hazard=split_fact": {
+   "mrr@10": {
+    "a_mean": 0.8551,
+    "b_mean": 0.8203,
+    "ci95": [
+     -0.1378,
+     0.0812
+    ],
+    "diff_mean": -0.0348,
+    "excludes_0": false,
+    "n": 23,
+    "share_resamples_b_better": 0.264
+   },
+   "recall@5": {
+    "a_mean": 0.9565,
+    "a_only": 0,
+    "b_mean": 0.9565,
+    "b_only": 0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "diff_mean": 0.0,
+    "excludes_0": false,
+    "mcnemar_p": 1.0,
+    "n": 23,
+    "share_resamples_b_better": 0.0
+   },
+   "section_recall@5": {
+    "a_mean": 0.9565,
+    "a_only": 0,
+    "b_mean": 0.9565,
+    "b_only": 0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "diff_mean": 0.0,
+    "excludes_0": false,
+    "mcnemar_p": 1.0,
+    "n": 23,
+    "share_resamples_b_better": 0.0
+   }
+  },
+  "hazard=whole_table": {
+   "mrr@10": {
+    "a_mean": 0.8611,
+    "b_mean": 0.8958,
+    "ci95": [
+     -0.0625,
+     0.1389
+    ],
+    "diff_mean": 0.0347,
+    "excludes_0": false,
+    "n": 24,
+    "share_resamples_b_better": 0.739
+   },
+   "recall@5": {
+    "a_mean": 0.9583,
+    "a_only": 0,
+    "b_mean": 0.9583,
+    "b_only": 0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "diff_mean": 0.0,
+    "excludes_0": false,
+    "mcnemar_p": 1.0,
+    "n": 24,
+    "share_resamples_b_better": 0.0
+   },
+   "section_recall@5": {
+    "a_mean": 0.9583,
+    "a_only": 0,
+    "b_mean": 0.9583,
+    "b_only": 0,
+    "ci95": [
+     0.0,
+     0.0
+    ],
+    "diff_mean": 0.0,
+    "excludes_0": false,
+    "mcnemar_p": 1.0,
+    "n": 24,
+    "share_resamples_b_better": 0.0
+   }
+  },
+  "overall": {
+   "mrr@10": {
+    "a_mean": 0.833,
+    "b_mean": 0.8514,
+    "ci95": [
+     -0.0356,
+     0.0732
+    ],
+    "diff_mean": 0.0184,
+    "excludes_0": false,
+    "n": 129,
+    "share_resamples_b_better": 0.728
+   },
+   "recall@5": {
+    "a_mean": 0.9225,
+    "a_only": 1,
+    "b_mean": 0.969,
+    "b_only": 7,
+    "ci95": [
+     0.0078,
+     0.093
+    ],
+    "diff_mean": 0.0465,
+    "excludes_0": true,
+    "mcnemar_p": 0.0703,
+    "n": 129,
+    "share_resamples_b_better": 0.9865
+   },
+   "section_recall@5": {
+    "a_mean": 0.907,
+    "a_only": 3,
+    "b_mean": 0.9225,
+    "b_only": 5,
+    "ci95": [
+     -0.0233,
+     0.062
+    ],
+    "diff_mean": 0.0155,
+    "excludes_0": false,
+    "mcnemar_p": 0.7266,
+    "n": 129,
+    "share_resamples_b_better": 0.713
+   }
+  }
+ },
+ "leaks": {
+  "a": 0,
+  "b": 0
+ }
+}
