@@ -195,6 +195,14 @@ def _threshold(key: str) -> float:
     return float(raw["value"])
 
 
+@pytest.mark.parametrize("key", ["max_question_cosine", "max_sql_jaccard"])
+def test_fewshot_thresholds_final_per_apr010(key: str) -> None:
+    raw = yaml.safe_load(THRESHOLDS.read_text(encoding="utf-8"))["fewshot"][key]
+    assert raw["provisional"] is False and raw["approved"] == "APR-010"
+    assert raw["evidence"] == "eval/reports/step3-text2sql.md"
+    assert all((THRESHOLDS.parents[1] / f).is_file() for f in raw["evidence_files"])
+
+
 def test_examples_do_not_overlap_golden_sql() -> None:
     """Token Jaccard of example SQL vs every golden expected_sql stays under fewshot.max_sql_jaccard."""
     limit = _threshold("max_sql_jaccard")

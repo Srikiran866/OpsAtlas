@@ -1,7 +1,7 @@
 ---
 id: APR-010
 gate: G2
-status: pending
+status: approved
 requested_by: manager
 blocks: [Step 3 exit]
 ---
@@ -22,3 +22,5 @@ Mark the Step 3 thresholds final or provisional per eval/reports/step3-threshold
 - llm.num_ctx 4096, num_predict 384, timeout_s 180, retries 2: confirm on the laptop.
 
 ## Human response
+
+Approved by kiran on 2026-12-23 (decision card: Approve as proposed).

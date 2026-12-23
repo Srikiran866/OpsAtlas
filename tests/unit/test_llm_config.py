@@ -41,12 +41,19 @@ def test_repo_values() -> None:
     assert cfg.temperature == 0.0  # fixed by APR-009
     assert cfg.num_predict < cfg.num_ctx
     raw = yaml.safe_load(THRESHOLDS.read_text(encoding="utf-8"))
-    for key in ("temperature", "seed"):
-        assert raw["llm"][key]["evidence"], key  # spec-fixed values cite the approved spec
-    for key in ("num_ctx", "num_predict", "timeout_s", "retries"):
-        assert raw["llm"][key]["provisional"] is True, key
+    root = THRESHOLDS.parents[1]
+    for key in ("temperature", "seed"):  # APR-010: final; primary evidence stays the spec that fixes them
+        entry = raw["llm"][key]
+        assert entry["provisional"] is False and entry["approved"] == "APR-010", key
+        assert entry["evidence"] == "work/approvals/APR-009-step-3-spec.md", key
+        assert "eval/reports/step3-text2sql.md" in entry["evidence_files"], key
+        assert all((root / f).is_file() for f in entry["evidence_files"]), key
+    for key in ("num_ctx", "num_predict", "timeout_s", "retries"):  # APR-010: pending the laptop check
+        assert raw["llm"][key]["provisional"] is True and "approved" not in raw["llm"][key], key
+        assert raw["llm"][key]["rationale"].lstrip().startswith("PROVISIONAL (APR-010)"), key
     assert 0 <= load_repair_max_retries(THRESHOLDS) <= 5
-    assert raw["sql"]["repair_max_retries"]["provisional"] is True
+    assert raw["sql"]["repair_max_retries"]["provisional"] is False
+    assert raw["sql"]["repair_max_retries"]["approved"] == "APR-010"
 
 
 def test_loads_valid_section(tmp_path: Path) -> None:

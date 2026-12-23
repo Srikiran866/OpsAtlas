@@ -35,14 +35,37 @@ def _section(**over: object) -> dict[str, Any]:
     return base
 
 
-def test_repo_config_loads_and_is_provisional() -> None:
+# APR-010 (G2, approved): these sql.* values are final; row_cap stays provisional until Step 4.
+SQL_FINAL = ("linker_top_k", "linker_keyword_weight", "statement_timeout_ms", "allowed_functions", "repair_max_retries")
+SQL_PROVISIONAL = ("row_cap",)
+STEP3_REPORT = "eval/reports/step3-text2sql.md"
+
+
+def test_repo_config_loads() -> None:
     cfg = load_sql_config(THRESHOLDS)
     assert cfg.linker_top_k >= 1 and cfg.row_cap >= 17  # 17 = largest golden result
     assert {"count", "sum", "date_trunc"} <= cfg.allowed_functions
     raw = yaml.safe_load(THRESHOLDS.read_text(encoding="utf-8"))["sql"]
+    assert set(raw) == set(SQL_FINAL) | set(SQL_PROVISIONAL)
     for key, entry in raw.items():
-        assert entry["provisional"] is True, key
         assert entry["rationale"].strip(), key
+
+
+@pytest.mark.parametrize("key", SQL_FINAL)
+def test_repo_final_values_cite_apr010_and_step3_report(key: str) -> None:
+    entry = yaml.safe_load(THRESHOLDS.read_text(encoding="utf-8"))["sql"][key]
+    assert entry["provisional"] is False and entry["approved"] == "APR-010", key
+    assert entry["evidence"] == STEP3_REPORT and entry["evidence_section"].strip(), key
+    assert entry["rationale"].lstrip().startswith("FINAL (APR-010)"), key
+    root = THRESHOLDS.parents[1]
+    assert entry["evidence_files"] and all((root / f).is_file() for f in entry["evidence_files"]), key
+
+
+@pytest.mark.parametrize("key", SQL_PROVISIONAL)
+def test_repo_provisional_values_stay_provisional(key: str) -> None:
+    entry = yaml.safe_load(THRESHOLDS.read_text(encoding="utf-8"))["sql"][key]
+    assert entry["provisional"] is True and entry["evidence"] is None and "approved" not in entry, key
+    assert entry["rationale"].lstrip().startswith("PROVISIONAL (APR-010)"), key
 
 
 def test_repo_allow_list_excludes_state_functions() -> None:
